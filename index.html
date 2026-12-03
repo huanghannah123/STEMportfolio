@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Hannah Huang: STEM and art portfolio. Industrial engineering and product design, plus paintings and drawings.">
+<meta name="description" content="Hannah Huang: engineering and art portfolio. Industrial engineering with a focus on human factors: Medi-Pod, pre-college engineering programs, Rubik's Cube search research, paintings and drawings.">
 <title>Hannah Huang</title>
 <link rel="canonical" href="https://huanghannah123.github.io/STEMportfolio/">
 <meta property="og:type" content="website">
@@ -21,10 +21,10 @@
   "name": "Hannah Huang",
   "url": "https://huanghannah123.github.io/STEMportfolio/",
   "image": "https://huanghannah123.github.io/STEMportfolio/og-image.jpg",
-  "description": "Industrial engineering and product design student at Friends Academy (Class of 2027), web editor of The Inkwell, painter and illustrator.",
+  "description": "Aspiring industrial engineer focused on human factors. Friends Academy (Class of 2027), web editor of The Inkwell, painter and illustrator.",
   "affiliation": { "@type": "HighSchool", "name": "Friends Academy", "url": "https://www.friendsacademy.org/" },
   "homeLocation": { "@type": "Place", "name": "Manhasset, NY" },
-  "knowsAbout": ["Industrial engineering", "Product design", "CAD modeling", "Prototyping", "Human-centered design", "Painting", "Drawing"],
+  "knowsAbout": ["Industrial engineering", "Human factors engineering", "Product design", "Search algorithms", "CAD modeling", "Prototyping", "Human-centered design", "Painting", "Drawing"],
   "sameAs": [
     "https://www.linkedin.com/in/hannah-h-a89bb93b3",
     "https://fa-inkwell.org/staff_name/hannah-h/",
@@ -779,6 +779,37 @@
   .entry.proj .record { margin-top: 1rem; scroll-margin-top: 1.5rem; }
   .entry.proj .stage { grid-template-columns: 9rem 1fr; }
   @media (max-width: 760px) { .entry.proj .stage { grid-template-columns: 1fr; } }
+
+  /* Clean pass (Dec 3): one quiet hero, an at-a-glance row, fewer floating extras */
+  .stamp, .dock, .ticker { display: none !important; }
+  body { padding-bottom: 0; }
+  .hero2 { padding-top: 3.5rem; }
+  .hero-kicker { font-size: var(--fs-sm); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 0.9rem; }
+  .hero-sub { font-family: var(--body); font-size: clamp(1.2rem, 2vw, 1.45rem); line-height: 1.45; max-width: 44ch; margin-top: 1.1rem; }
+  .chip, .chip:nth-child(3n+1), .chip:nth-child(3n+2), .chip:nth-child(3n) { background: #fff; }
+  .chip-hot { background: var(--ink) !important; }
+  .stats { margin: 2.75rem 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge); }
+  .stats a { display: grid; gap: 0.45rem; align-content: start; padding: 1.4rem 1.25rem 1.5rem 0; text-decoration: none; color: var(--ink); }
+  .stats a + a { padding-left: 1.25rem; border-left: 1px solid var(--edge); }
+  .stats b { font-family: var(--display); font-weight: 400; font-size: clamp(2.3rem, 4.2vw, 3.3rem); line-height: 1; font-variant-numeric: lining-nums; }
+  .stats span { font-size: var(--fs-sm); line-height: 1.4; max-width: 26ch; }
+  .stats a:active { opacity: .55; }
+  @media (max-width: 760px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats a:nth-child(3) { padding-left: 0; border-left: 0; }
+    .stats a:nth-child(n+3) { border-top: 1px solid var(--edge); }
+  }
+  .desk { margin-top: 2.75rem; background-image: none; background-color: #f6f6f6; }
+  .desk-note { transform: none; border-radius: 8px; }
+  .proj-thumb { background-image: none; }
+  /* Process steps: titles in the display face, body text stays in the body face at one size */
+  .steps span strong { font-family: var(--body); font-size: inherit; font-weight: 600; line-height: inherit; letter-spacing: 0; }
+  .steps span { font-size: var(--fs-base); line-height: 1.45; }
+  /* Programs run the full content width, lined up with Medi-Pod */
+  #experience .log { max-width: none; }
+  /* The art wheel now opens the Art chapter */
+  #art .spin-wrap { margin: 0 0 1rem; padding-top: 0; }
+  #art .gallery-title { margin-bottom: 1rem; }
 </style>
 </head>
 <body>
@@ -802,13 +833,12 @@
   <header class="hero2">
     <div class="hero2-top">
       <div class="hero2-text">
-        <h1 id="name"><span class="w">Hannah's desk.</span></h1>
-        <p class="hero-sub">Hannah Huang; industrial engineering and product design, plus painting and drawing. Based in Manhasset, NY.</p>
+        <p class="hero-kicker">Industrial engineering · Human factors · Art</p>
+        <h1 id="name"><span class="w">Hannah Huang</span></h1>
+        <p class="hero-sub">Aspiring industrial engineer focused on <strong>human factors</strong>. I interview the people who will use a product, then model it in CAD and build the prototype.</p>
         <ul class="chips">
-          <li class="chip chip-hot"><a href="#medi-pod">Medi-Pod story ↓</a></li>
-          <li class="chip">CAD modeling</li>
-          <li class="chip">Prototyping</li>
-          <li class="chip">Human-centered design</li>
+          <li class="chip chip-hot"><a href="#medi-pod">See Medi-Pod ↓</a></li>
+          <li class="chip"><a href="research.html">Read my research →</a></li>
           <li class="chip"><a href="https://www.linkedin.com/in/hannah-h-a89bb93b3" target="_blank" rel="noopener">LinkedIn ↗</a></li>
           <li class="chip"><a href="#contact">Email</a></li>
         </ul>
@@ -825,27 +855,25 @@
         </svg>
       </div>
     </div>
+    <div class="stats" aria-label="At a glance">
+      <a href="#medi-pod"><b>55</b><span>elders and caregivers tested <strong>Medi-Pod</strong>, my medicine dispenser for memory loss</span></a>
+      <a href="#experience"><b>4</b><span>pre-college programs: <strong>Georgia Tech</strong>, Cooper Union, UPenn, and Girls Who Code</span></a>
+      <a href="#girls-who-code"><b>150+</b><span>girls mentored in coding fundamentals with <strong>Girls Who Code</strong></span></a>
+      <a href="research.html"><b>3,674,160</b><span>cube positions mapped for my <strong>LISEF capstone</strong> on search algorithms</span></a>
+    </div>
     <div class="desk" id="desk" aria-label="Desk: drag the work around, or tap a piece to go to it">
       <p class="desk-note">Drag my work around the desk. Tap a piece to jump to it.</p>
       <button class="copy desk-reset" type="button" id="desk-reset">Reset desk ↺</button>
     </div>
   </header>
 
-  <section class="spin-wrap" id="gallery" aria-labelledby="gallery-title">
-    <h2 class="chapter-title gallery-title" id="gallery-title">The Gallery</h2>
-    <div class="spin" id="art-spin">
-      <div class="spin-row"></div>
-      <div class="spin-row"></div>
-    </div>
-    <p class="cap spin-note">My paintings and drawings on one wheel. Drag it to spin, or select a piece to find it in my art portfolio.</p>
-  </section>
 
 
   <div class="chapter" id="stem" data-panel>
     <header class="chapter-head">
       <h2 class="chapter-title">STEM</h2>
       <div class="chapter-side">
-        <p class="chapter-lede">Engineering and product design, from interviews with the people who will use a product to CAD models and working prototypes.</p>
+        <p class="chapter-lede">Engineering and product design, built on interviews with the people who will use each product.</p>
         <ol class="proj-index" id="stem-index" aria-label="STEM projects"></ol>
       </div>
     </header>
@@ -854,7 +882,7 @@
     <header class="mp-head proj-card">
       <div class="proj-head">
         <span class="proj-num" aria-hidden="true">1</span>
-        <div class="proj-name"><h3 class="mp-title">Medi-Pod</h3><span class="proj-meta">Passion project, Sep to Oct 2026</span></div>
+        <div class="proj-name"><h3 class="mp-title">Medi-Pod</h3><span class="proj-meta">Independent project, Sep to Oct 2026</span></div>
         <a class="proj-btn" href="#medi-pod-cad">Engineering drawings ↓</a>
       </div>
       <div class="mp-jump" role="navigation" aria-label="Medi-Pod sections">
@@ -925,6 +953,15 @@
         <ol class="proj-index two" id="art-index" aria-label="Art"></ol>
       </div>
     </header>
+
+  <section class="spin-wrap" id="gallery" aria-labelledby="gallery-title">
+    <h3 class="sub-head gallery-title" id="gallery-title">Every piece</h3>
+    <div class="spin" id="art-spin">
+      <div class="spin-row"></div>
+      <div class="spin-row"></div>
+    </div>
+    <p class="cap spin-note">My paintings and drawings on one wheel. Drag it to spin, or select a piece to find it in my art portfolio.</p>
+  </section>
 
   <section id="paintings" class="art-sec">
     <div class="row">
