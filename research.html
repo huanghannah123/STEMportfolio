@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Hannah Huang's capstone research: comparing BFS, A*, IDA* with pattern databases, and Monte Carlo Tree Search for solving the 2x2x2 Rubik's Cube in Python.">
+<title>Capstone research · Hannah Huang</title>
+<link rel="canonical" href="https://huanghannah123.github.io/STEMportfolio/research.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Capstone research: solving the Rubik's Cube with search">
+<meta property="og:description" content="BFS, A*, IDA*, and MCTS tested on 178 positions of the 2x2x2 Rubik's Cube.">
+<meta property="og:url" content="https://huanghannah123.github.io/STEMportfolio/research.html">
+<meta property="og:image" content="https://huanghannah123.github.io/STEMportfolio/research/fig1_success_rate.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' fill='%23fff' text-anchor='middle'%3EHH%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Afacad:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+  /* Same look as the homepage: white page, black text, one light grey, hairline grey borders, no shadows */
+  :root {
+    --ink: #000; --bg: #fff; --panel: #f4f4f4; --edge: #dcdcdc; --line: rgba(0, 0, 0, .12);
+    --display: "Instrument Serif", ui-serif, Georgia, serif;
+    --body: "Afacad", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --material: rgba(255, 255, 255, .62);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; overflow-x: clip; }
+  body { margin: 0; padding: 0 1.25rem 4rem; background: var(--bg); color: var(--ink); font: 400 1.1875rem/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 67.5rem; margin: 0 auto; }
+  a { color: var(--ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  h1, h2, h3, h4 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; }
+  p { margin: 0; }
+  strong { font-weight: 600; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .85em; background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: .05em .35em; }
+
+  /* Nav, same as the homepage */
+  nav { position: sticky; top: 0; z-index: 5; margin-inline: -1.25rem; padding: .875rem 1.25rem; background: var(--material);
+    -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+  nav .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem 1.5rem; flex-wrap: wrap; }
+  .mark { font-family: var(--display); font-size: 1.6rem; text-decoration: none; }
+  .navlinks { display: flex; gap: .5rem; flex-wrap: wrap; font-family: var(--display); font-size: 1.15rem; }
+  .navlinks a { border: 1px solid var(--edge); border-radius: 8px; padding: .15rem 1rem .25rem; background: var(--panel); text-decoration: none; }
+  .navlinks a[aria-current="page"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  @media (max-width: 600px) { nav .wrap { flex-direction: column; gap: .25rem; } .navlinks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1.25rem; padding: .25rem 1.25rem .375rem; } .navlinks a { flex: none; } }
+
+  /* Page head: the same numbered card the projects use */
+  .head { margin-top: 2.5rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--edge); border-radius: 12px; display: grid; gap: 1.25rem; }
+  .proj-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .5rem 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+  .proj-num { display: grid; place-items: center; width: 4rem; height: 4rem; border: 1px solid var(--edge); border-radius: 50%; background: var(--panel); font-family: var(--display); font-size: 2.4rem; line-height: 1; }
+  .proj-name { display: grid; gap: .15rem; min-width: 0; }
+  .proj-name h1 { font-size: clamp(2.6rem, 6vw, 4.25rem); line-height: .98; }
+  .meta { font-size: .875rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .btn { justify-self: end; white-space: nowrap; border: 1px solid var(--edge); border-radius: 8px; padding: .3rem 1rem .4rem; background: #fff; text-decoration: none; font-weight: 500; font-size: .95rem; transition: transform 120ms ease-out; }
+  .btn:active { transform: scale(.97); }
+  .btn.dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+  @media (max-width: 600px) { .proj-head { grid-template-columns: auto minmax(0, 1fr); } .head .btn { grid-column: 1 / -1; justify-self: start; } .proj-num { width: 2.9rem; height: 2.9rem; font-size: 1.7rem; } }
+  .full-title { font-family: var(--display); font-size: clamp(1.35rem, 2.6vw, 1.85rem); line-height: 1.2; max-width: 40ch; }
+  .jump { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .jump a { border: 1px solid var(--edge); border-radius: 8px; padding: .2rem .9rem .3rem; background: #fff; text-decoration: none; font-size: 1rem; }
+  .top { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2rem; align-items: start; }
+  .top .intro { display: grid; gap: 1rem; }
+  .callouts { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  .callouts li { padding: .8rem 1rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--panel); display: grid; gap: .1rem; }
+  .callouts .label { font-size: .875rem; }
+  .callouts li > span:last-child { font-weight: 600; }
+  @media (max-width: 880px) { .top { grid-template-columns: 1fr; } }
+
+  /* Sections */
+  section { padding-top: 3.5rem; scroll-margin-top: 4.5rem; display: grid; gap: 1.25rem; }
+  .sec-title { justify-self: start; font-size: 1.55rem; line-height: 1.1; padding: .3rem 1rem .4rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
+  .lede { max-width: 66ch; }
+  .question { font-family: var(--display); font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.2; max-width: 34ch; }
+
+  /* Four solvers, numbered */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; counter-reset: s; }
+  .steps li { counter-increment: s; padding: 1rem; border: 1px solid var(--edge); border-radius: 10px; display: grid; gap: .35rem; align-content: start; }
+  .steps li::before { content: counter(s); display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 1px solid var(--edge); border-radius: 50%; background: var(--panel); font-family: var(--display); font-size: 1.25rem; }
+  .steps li > strong { font-family: var(--display); font-weight: 400; font-size: 1.6rem; line-height: 1.1; }
+  .steps span { font-size: 1.0625rem; }
+  @media (max-width: 880px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+
+  /* Results tables */
+  .table-card { border: 1px solid var(--edge); border-radius: 12px; overflow: hidden; }
+  .table-card h3 { font-size: 1.5rem; padding: 1rem 1.25rem .25rem; }
+  .table-card .note { padding: 0 1.25rem .75rem; font-size: .95rem; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 1rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: .6rem 1.25rem; border-top: 1px solid var(--line); white-space: nowrap; }
+  th { background: var(--panel); font-weight: 600; font-size: .875rem; letter-spacing: .03em; text-transform: uppercase; }
+  td.best { font-weight: 600; }
+  tbody tr.group td { border-top: 1px solid var(--edge); }
+
+  /* Figures in pairs, captions centered underneath */
+  .pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
+  .pairs figure, .wide { margin: 0; display: grid; gap: .5rem; align-content: start; }
+  .pairs a, .wide a { display: block; border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; background: #fff; cursor: zoom-in; }
+  .pairs img, .wide img { display: block; width: 100%; height: auto; }
+  figcaption { text-align: center; font-size: .95rem; line-height: 1.4; padding-inline: .25rem; }
+  @media (max-width: 600px) { .pairs { grid-template-columns: 1fr; } }
+
+  /* Findings */
+  .findings { margin: 0; padding: 0; list-style: none; display: grid; gap: .75rem; counter-reset: f; }
+  .findings li { counter-increment: f; display: grid; grid-template-columns: 2.6rem 1fr; gap: 1rem; padding: 1rem 1.25rem; border: 1px solid var(--edge); border-radius: 10px; }
+  .findings li::before { content: counter(f); font-family: var(--display); font-size: 2rem; line-height: 1; }
+
+  /* Method and code */
+  .spec { margin: 0; display: grid; grid-template-columns: 11rem 1fr; border-top: 1px solid var(--line); max-width: 60rem; }
+  .spec dt, .spec dd { margin: 0; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+  .spec dt { font-weight: 600; font-size: .95rem; padding-top: .85rem; }
+  @media (max-width: 600px) { .spec { grid-template-columns: 1fr; } .spec dt { border-bottom: 0; padding-bottom: 0; } }
+  .road { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; max-width: 60rem; }
+  .road li { display: grid; grid-template-columns: 1.5rem 1fr; gap: .75rem; align-items: baseline; }
+  .box { width: 1rem; height: 1rem; border: 1px solid var(--ink); border-radius: 3px; display: inline-grid; place-items: center; font-size: .75rem; line-height: 1; transform: translateY(2px); }
+  .box.done { background: var(--ink); color: #fff; }
+  .files td:first-child a { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9rem; }
+  .files td { white-space: normal; vertical-align: top; }
+  .files td:first-child { white-space: nowrap; }
+  .sources { margin: 0; padding-left: 1.4em; display: grid; gap: .5rem; max-width: 66ch; font-size: 1.0625rem; }
+
+  footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: .875rem; display: flex; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<nav aria-label="Pages">
+  <div class="wrap">
+    <a class="mark" href="./">Hannah Huang</a>
+    <div class="navlinks">
+      <a href="./#stem">STEM</a>
+      <a href="./#art">Art</a>
+      <a href="research.html" aria-current="page">Research</a>
+      <a href="./#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" id="top">
+  <header class="head">
+    <div class="proj-head">
+      <span class="proj-num" aria-hidden="true">R</span>
+      <div class="proj-name"><h1>Capstone research</h1><span class="meta">Friends Academy capstone, Aug 2026 to present. Presenting at LISEF</span></div>
+      <a class="btn dark" href="https://github.com/huanghannah123/rubiks_cube_solver" target="_blank" rel="noopener">Code on GitHub ↗</a>
+    </div>
+    <div class="top">
+      <div class="intro">
+        <p class="full-title">A Comparative Analysis of Heuristic and Pattern Database Search Algorithms for Optimal Solving of the Rubik's Cube State Space</p>
+        <p class="lede">I compete in Rubik's Cube competitions, and this project asks how a computer should solve one. In Python, I measured how much each step up in search strategy helps on the <strong>2x2x2 Rubik's Cube</strong> (the Pocket Cube). <strong>Breadth-first search, A*, IDA* with a pattern database, and Monte Carlo Tree Search</strong> each try to solve the same cube positions. The 2x2x2 is the pilot puzzle because its whole state space can be searched, so I can check every solver's answer against the true shortest solution. The 3x3x3 comes next.</p>
+      </div>
+      <ul class="callouts" aria-label="Project facts">
+        <li><span class="label">Puzzle</span><span>2x2x2 cube, all 3,674,160 positions mapped</span></li>
+        <li><span class="label">Solvers</span><span>BFS, A*, IDA*, and two versions of MCTS</span></li>
+        <li><span class="label">Benchmark</span><span>178 positions, 1 to 9 moves from solved</span></li>
+        <li><span class="label">Tools</span><span>Python, matplotlib, tracemalloc</span></li>
+        <li><span class="label">ISEF category</span><span>Systems Design</span></li>
+      </ul>
+    </div>
+    <div class="jump" role="navigation" aria-label="Sections on this page">
+      <a href="#question">Question</a>
+      <a href="#solvers">Solvers</a>
+      <a href="#results">Results</a>
+      <a href="#findings">Findings</a>
+      <a href="#method">Method</a>
+      <a href="#code">Code</a>
+      <a href="#sources">Sources</a>
+    </div>
+  </header>
+
+  <section id="question" aria-labelledby="q-title">
+    <h2 class="sec-title" id="q-title">Research question</h2>
+    <p class="question">Do more advanced search methods solve the cube more efficiently?</p>
+    <p class="lede">I measure efficiency three ways. <strong>Accuracy</strong> is how often a solver finds a solution and whether it is the shortest one. <strong>Run time</strong> is how long the search takes. <strong>Memory</strong> is the peak the search uses while it runs.</p>
+  </section>
+
+  <section id="solvers" aria-labelledby="s-title">
+    <h2 class="sec-title" id="s-title">The four solvers</h2>
+    <ol class="steps">
+      <li><strong>BFS</strong><span>Checks every position one move away, then two, then three. It always finds the shortest solution, but it has to remember every position it has seen.</span></li>
+      <li><strong>A*</strong><span>Uses a priority queue to expand the most promising position first, ranked by moves so far plus an estimate of the moves left.</span></li>
+      <li><strong>IDA*</strong><span>Repeats depth-first searches with a rising move limit. A <strong>pattern database</strong> of all 40,320 corner arrangements gives the estimate, so it stays optimal while using almost no memory.</span></li>
+      <li><strong>MCTS</strong><span>Plays random 20-move rollouts and steers toward the moves that score best. I tested two scoring rules, a sticker count and a corner-aware version.</span></li>
+    </ol>
+  </section>
+
+  <section id="results" aria-labelledby="r-title">
+    <h2 class="sec-title" id="r-title">Results</h2>
+    <p class="lede">The main benchmark tested <strong>178 cube positions</strong>, 20 at each optimal distance from 1 to 9 moves (18 at distance 1, one for each of the 18 moves). I grouped positions by their true optimal distance, because a 7-move scramble can be only 4 moves from solved.</p>
+
+    <div class="table-card">
+      <h3>Main benchmark, by optimal distance</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Distance</th><th>Solver</th><th>Solved</th><th>Median time</th><th>Median peak memory</th></tr></thead>
+          <tbody>
+            <tr><td>5 moves</td><td>BFS</td><td>20 of 20</td><td>0.51 s</td><td>40 MB</td></tr>
+            <tr><td>5 moves</td><td class="best">IDA*</td><td class="best">20 of 20</td><td class="best">0.0020 s</td><td class="best">2.7 KB</td></tr>
+            <tr><td>5 moves</td><td>MCTS, sticker</td><td>12 of 20</td><td>1.34 s</td><td>28 MB</td></tr>
+            <tr><td>5 moves</td><td>MCTS, corner</td><td>4 of 20</td><td>1.76 s</td><td>16 MB</td></tr>
+            <tr class="group"><td>9 moves</td><td class="best">IDA*</td><td class="best">20 of 20</td><td>14.7 s</td><td class="best">5.1 KB</td></tr>
+            <tr><td>9 moves</td><td>MCTS, either</td><td>0 of 20</td><td>none solved</td><td>14 to 28 MB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="padding-top:.75rem">Time is for solved runs only. IDA*'s memory leaves out its 5.6 MB pattern database, which is built once.</p>
+    </div>
+
+    <div class="pairs">
+      <figure><a href="research/fig1_success_rate.png" target="_blank" rel="noopener"><img src="research/fig1_success_rate.png" alt="Line graph of positions solved by optimal distance. IDA* stays at 100 percent; both MCTS versions fall to zero by 7 moves." loading="lazy" width="1600" height="1040"></a><figcaption>1. Success rate, with 95% confidence intervals</figcaption></figure>
+      <figure><a href="research/fig2_runtime.png" target="_blank" rel="noopener"><img src="research/fig2_runtime.png" alt="Runtime on solved positions, log scale. IDA* is fastest at every distance." loading="lazy" width="1600" height="1040"></a><figcaption>2. Run time on solved positions</figcaption></figure>
+      <figure><a href="research/fig3_extra_moves.png" target="_blank" rel="noopener"><img src="research/fig3_extra_moves.png" alt="Moves above optimal. IDA* is always zero; MCTS solutions run up to 5 moves long." loading="lazy" width="1600" height="1040"></a><figcaption>3. Moves above optimal (0 means optimal)</figcaption></figure>
+      <figure><a href="research/fig4_states_generated.png" target="_blank" rel="noopener"><img src="research/fig4_states_generated.png" alt="Cube states generated, log scale, for each solver by distance." loading="lazy" width="1600" height="1040"></a><figcaption>4. Search work, cube states generated</figcaption></figure>
+      <figure><a href="research/fig5_peak_memory.png" target="_blank" rel="noopener"><img src="research/fig5_peak_memory.png" alt="Peak memory, log scale. IDA* stays under 6 KB; BFS reaches 40 MB at 5 moves." loading="lazy" width="1600" height="1040"></a><figcaption>5. Peak memory during the search</figcaption></figure>
+      <figure><a href="research/fig6_heuristic_accuracy.png" target="_blank" rel="noopener"><img src="research/fig6_heuristic_accuracy.png" alt="Pattern database estimate against true distance. Estimates fall further below the true distance on harder positions." loading="lazy" width="1600" height="1040"></a><figcaption>6. Pattern-database estimate vs. true distance</figcaption></figure>
+    </div>
+
+    <div class="table-card">
+      <h3>Head-to-head with A*</h3>
+      <p class="note">All four solvers on the same 24 scrambles, 3 at each scramble length from 1 to 8 (seed 2026).</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Solver</th><th>Solved</th><th>Shortest path</th><th>Median states</th><th>Slowest solve</th><th>Peak memory</th></tr></thead>
+          <tbody>
+            <tr><td>BFS</td><td>23 of 24</td><td>23 of 24</td><td>21,533</td><td>9.74 s</td><td>540 MB</td></tr>
+            <tr><td>A*</td><td>24 of 24</td><td>24 of 24</td><td>144</td><td class="best">0.06 s</td><td>5.8 MB</td></tr>
+            <tr><td class="best">IDA*</td><td>24 of 24</td><td>24 of 24</td><td class="best">42</td><td>0.08 s</td><td class="best">0.003 MB</td></tr>
+            <tr><td>MCTS</td><td>17 of 24</td><td>12 of 24</td><td>120,232</td><td>5.00 s</td><td>23 MB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="padding-top:.75rem">BFS missed one scramble because I capped it at 3,000,000 states. MCTS hit its 5-second limit on 7 scrambles.</p>
+    </div>
+    <figure class="wide"><a href="research/four_solver_plots.png" target="_blank" rel="noopener"><img src="research/four_solver_plots.png" alt="Four graphs comparing BFS, A*, IDA*, and MCTS on percent solved, nodes generated, run time, and peak memory by scramble length." loading="lazy" width="2140" height="1507"></a><figcaption>Four solvers on the same scrambles. Select any graph to open it full size.</figcaption></figure>
+  </section>
+
+  <section id="findings" aria-labelledby="f-title">
+    <h2 class="sec-title" id="f-title">Findings so far</h2>
+    <ol class="findings">
+      <li><p><strong>IDA* solved all 178 positions, and every solution was optimal.</strong> BFS agreed with IDA* on the optimal length of every position it ran on (distances 1 to 5).</p></li>
+      <li><p><strong>BFS is optimal but expensive.</strong> At distance 5 it already used 40 MB, while IDA* used under 3 KB of search memory. I stopped BFS at distance 5 because its visited set grows into the millions of states.</p></li>
+      <li><p><strong>MCTS breaks down past 4 moves.</strong> The sticker version solved 19 of 20 positions at 4 moves, then 12 at 5, 3 at 6, and none from 7 to 9 within 5 seconds. The corner version did worse from 4 moves on. When MCTS did solve a position, its solution averaged up to 5 moves longer than optimal.</p></li>
+      <li><p><strong>Heuristic quality drives IDA*'s speed.</strong> The corner pattern database ignores orientation, so it underestimates more as positions get harder (graph 6). Adding a second database for corner orientation and taking the larger value cut the search for <code>R U R2 F D F2 U</code> from <strong>3,126 nodes to 70</strong>, with the same 6-move optimal solution.</p></li>
+    </ol>
+  </section>
+
+  <section id="method" aria-labelledby="m-title">
+    <h2 class="sec-title" id="m-title">Method</h2>
+    <dl class="spec">
+      <dt>Cube model</dt><dd>24 stickers (8 corners, 3 stickers each) and 18 moves, each of the 6 faces turned clockwise, counterclockwise, or 180 degrees.</dd>
+      <dt>IDA*</dt><dd>An admissible heuristic, so its first solution is always a shortest one. Move pruning skips turning the same face twice in a row and keeps one order for opposite faces, which commute.</dd>
+      <dt>MCTS</dt><dd>UCT selection with exploration constant √2, random rollouts of 20 moves, and a budget of 5 seconds or 50,000 iterations per position.</dd>
+      <dt>Statistics</dt><dd>Success rates carry 95% Wilson confidence intervals. Run time counts solved runs only, since a failed MCTS run always lasts its full time limit. Peak memory comes from Python's <code>tracemalloc</code> in a separate, untimed rerun of the same search.</dd>
+      <dt>Reproducible</dt><dd>Every random choice is seeded (seed 2026). All runs used my laptop, an Asus Zenbook 14 with an AMD Ryzen 7.</dd>
+      <dt>Limitations</dt><dd>IDA* had no time limit, and 24 of its 178 solves took longer than the 5 seconds MCTS received (the slowest took 118 seconds). The two MCTS versions ran at different speeds, so they did not search equal amounts. <code>tracemalloc</code> does not count Python's recursion stack, so IDA*'s memory reads slightly low.</dd>
+    </dl>
+
+    <h3 style="font-size:1.6rem;margin-top:1rem">Roadmap</h3>
+    <ul class="road">
+      <li><span class="box done" aria-label="Done">✓</span><span>BFS solver and full state-space map (3,674,160 positions; every one solvable in 11 moves or fewer)</span></li>
+      <li><span class="box done" aria-label="Done">✓</span><span>IDA* with pattern-database heuristics</span></li>
+      <li><span class="box done" aria-label="Done">✓</span><span>MCTS with two rollout heuristics</span></li>
+      <li><span class="box done" aria-label="Done">✓</span><span>Benchmark grouped by optimal distance, with confidence intervals and memory</span></li>
+      <li><span class="box done" aria-label="Done">✓</span><span>A* with a priority queue, compared head to head with BFS, IDA*, and MCTS</span></li>
+      <li><span class="box" aria-label="To do"></span><span>Combined permutation and orientation pattern database in the main benchmark</span></li>
+      <li><span class="box" aria-label="To do"></span><span>Weighted A* (f = 0.5g + h) as an extra comparison</span></li>
+      <li><span class="box" aria-label="To do"></span><span>Extend to the 3x3x3 cube</span></li>
+    </ul>
+  </section>
+
+  <section id="code" aria-labelledby="c-title">
+    <h2 class="sec-title" id="c-title">The code</h2>
+    <p class="lede">Everything is public on <a href="https://github.com/huanghannah123/rubiks_cube_solver" target="_blank" rel="noopener">GitHub</a>. Running <code>python isef_rubiks_cube.py --demo</code> solves one cube with IDA* in under a second.</p>
+    <div class="table-card">
+      <div class="scroll">
+        <table class="files">
+          <thead><tr><th>File</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/isef_rubiks_cube.py" target="_blank" rel="noopener">isef_rubiks_cube.py</a></td><td>The whole benchmark in one file: cube model, IDA*, both MCTS versions, BFS, benchmark, and graphs</td></tr>
+            <tr><td><a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/cube_solver/rubiks_cube_analysis.py" target="_blank" rel="noopener">rubiks_cube_analysis.py</a></td><td>24-sticker cube model, the corner pattern database, and the IDA* solver</td></tr>
+            <tr><td><a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/cube_solver/rubiks_cube_mcts.py" target="_blank" rel="noopener">rubiks_cube_mcts.py</a></td><td>MCTS with UCT selection and random rollouts</td></tr>
+            <tr><td><a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/cube_solver/four_solver_benchmark.py" target="_blank" rel="noopener">four_solver_benchmark.py</a></td><td>Head-to-head of BFS, A*, IDA*, and MCTS on 24 scrambles</td></tr>
+            <tr><td><a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/standalone_solvers/cube2x2_ida.py" target="_blank" rel="noopener">cube2x2_ida.py</a></td><td>IDA* with two pattern databases (corner position and corner orientation)</td></tr>
+            <tr><td><a href="https://github.com/huanghannah123/rubiks_cube_solver/tree/main/graph_search_basics" target="_blank" rel="noopener">graph_search_basics/</a></td><td>BFS, DFS, and A* on small graphs and a grid, where I started before the cube</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="sources" aria-labelledby="src-title">
+    <h2 class="sec-title" id="src-title">Key sources</h2>
+    <ol class="sources">
+      <li>Hart, Nilsson, and Raphael (1968), A formal basis for the heuristic determination of minimum cost paths. The original A* paper.</li>
+      <li>Korf (1985), Depth-first iterative-deepening: an optimal admissible tree search. Introduces IDA*.</li>
+      <li>Culberson and Schaeffer (1998), Pattern databases; and Korf (1997), Finding optimal solutions to Rubik's Cube using pattern databases.</li>
+      <li>Kocsis and Szepesvári (2006), Bandit based Monte-Carlo planning; and Browne et al. (2012), A survey of Monte Carlo tree search methods.</li>
+      <li>Agostinelli et al. (2019), Solving the Rubik's cube with deep reinforcement learning and search (DeepCubeA), a learned heuristic I use for comparison.</li>
+    </ol>
+    <p>The full annotated list of 20 sources is in <a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/docs/research_sources.md" target="_blank" rel="noopener">research_sources.md</a>.</p>
+  </section>
+
+  <footer><span>© 2026 Hannah Huang</span><span><a href="./">Back to the portfolio</a> · <a href="mailto:hannahhuang0407@gmail.com">hannahhuang0407@gmail.com</a></span></footer>
+</main>
+</body>
+</html>
