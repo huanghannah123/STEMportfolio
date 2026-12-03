@@ -792,6 +792,7 @@
     <div class="navlinks">
       <a href="#stem">STEM</a>
       <a href="#art">Art</a>
+      <a href="research.html">Research</a>
       <a href="#contact">Contact</a>
     </div>
   </div>
@@ -1332,7 +1333,8 @@
     ...EXPERIENCE.map((e, k) => {
       const pic = e.id === "georgia-tech" ? MEDIPOD.stages[4].shots[2] : (e.media || []).find(m => !/^data:video|\.(mp4|mov|webm)$/i.test(m.src));
       return tile(k + 2, e.short || e.org, "#" + e.id, pic ? url(pic.src) : "", pic ? pic.caption : e.role);
-    })
+    }),
+    tile(EXPERIENCE.length + 2, "Capstone research", "research.html", "research/fig1_success_rate.png", "Graph of how often each search algorithm solved the 2x2x2 Rubik's Cube")
   ].join("");
   document.getElementById("art-index").innerHTML = [
     tile(1, "Paintings", "#paintings", ART.paintings[0].src, ART.paintings[0].alt),
