@@ -811,6 +811,14 @@
   #art .spin-wrap { margin: 0 0 1rem; padding-top: 0; }
   #art .gallery-title { margin-bottom: 1rem; }
   .hero-bio { font-size: var(--fs-body); line-height: 1.55; max-width: 58ch; margin-top: 0.9rem; }
+  /* Jump box under the bio: every section one tap away */
+  .jump { margin-top: 2rem; padding: 1rem 1.25rem; display: grid; gap: 0.75rem; background: #f4f4f4; border: 1px solid var(--edge); border-radius: 12px; }
+  .jump-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .jump-label { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; min-width: 3.5rem; }
+  .jump-gap { margin-left: 1rem; min-width: 0; }
+  .jump a { display: inline-flex; align-items: baseline; gap: 0.4rem; padding: 0.3rem 0.8rem 0.35rem; background: #fff; border: 1px solid var(--edge); border-radius: 8px; font-size: var(--fs-sm); font-weight: 500; text-decoration: none; color: var(--ink); }
+  .jump a b { font-family: var(--display); font-weight: 400; font-size: 1.05rem; line-height: 1; }
+  @media (max-width: 600px) { .jump-label { width: 100%; } .jump-gap { margin-left: 0; } }
 </style>
 </head>
 <body>
@@ -855,6 +863,25 @@
           </g>
           <text class="core" x="80" y="92" text-anchor="middle">HH</text>
         </svg>
+      </div>
+    </div>
+    <div class="jump" role="navigation" aria-label="Jump to a section">
+      <div class="jump-group">
+        <span class="jump-label">STEM</span>
+        <a href="#medi-pod"><b>1</b>Medi-Pod</a>
+        <a href="#georgia-tech"><b>2</b>Georgia Tech</a>
+        <a href="#cooper-union"><b>3</b>Cooper Union</a>
+        <a href="#upenn"><b>4</b>UPenn</a>
+        <a href="#girls-who-code"><b>5</b>Girls Who Code</a>
+        <a href="#hyperbike"><b>6</b>Hyperbike</a>
+        <a href="research.html"><b>7</b>Capstone research</a>
+      </div>
+      <div class="jump-group">
+        <span class="jump-label">Art</span>
+        <a href="#paintings">Paintings</a>
+        <a href="#drawings">Drawings</a>
+        <span class="jump-label jump-gap">More</span>
+        <a href="#contact">Contact</a>
       </div>
     </div>
     <div class="desk" id="desk" aria-label="Desk: drag the work around, or tap a piece to go to it">
