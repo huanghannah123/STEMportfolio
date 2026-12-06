@@ -18,150 +18,138 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Afacad:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap">
 <style>
-  /* Same look as the homepage: white page, black text, one light grey, hairline grey borders, no shadows */
-  :root {
-    --ink: #000; --bg: #fff; --panel: #f4f4f4; --edge: #dcdcdc; --line: rgba(0, 0, 0, .12);
-    --display: "Instrument Serif", ui-serif, Georgia, serif;
-    --body: "Afacad", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --material: rgba(255, 255, 255, .62);
-    color-scheme: light;
-  }
+  /* Matches the portfolio home page: white, black text, 1px #dcdcdc lines, #f4f4f4 panels. */
+  :root { --ink: #111; --muted: #5c5c5c; --edge: #dcdcdc; --panel: #f4f4f4; --page: #fff;
+    --display: "Instrument Serif", Georgia, serif; --body: "Afacad", system-ui, sans-serif; --max: 1180px; }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; overflow-x: clip; }
-  body { margin: 0; padding: 0 1.25rem 4rem; background: var(--bg); color: var(--ink); font: 400 1.1875rem/1.55 var(--body); -webkit-font-smoothing: antialiased; }
-  .wrap { max-width: 67.5rem; margin: 0 auto; }
-  a { color: var(--ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-  a:hover { text-decoration-thickness: 2px; }
-  a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-  h1, h2, h3, h4 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; }
-  p { margin: 0; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--body); font-size: 1.08rem; line-height: 1.55; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
   strong { font-weight: 600; }
-  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .85em; background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: .05em .35em; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88em; background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: .05em .35em; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 clamp(1.1rem, 4vw, 2.5rem); }
 
-  /* Nav, same as the homepage */
-  nav { position: sticky; top: 0; z-index: 5; margin-inline: -1.25rem; padding: .875rem 1.25rem; background: var(--material);
-    -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
-  nav .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem 1.5rem; flex-wrap: wrap; }
-  .mark { font-family: var(--display); font-size: 1.6rem; text-decoration: none; }
-  .navlinks { display: flex; gap: .5rem; flex-wrap: wrap; font-family: var(--display); font-size: 1.15rem; }
-  .navlinks a { border: 1px solid var(--edge); border-radius: 8px; padding: .15rem 1rem .25rem; background: var(--panel); text-decoration: none; }
-  .navlinks a[aria-current="page"] { background: var(--ink); color: #fff; border-color: var(--ink); }
-  @media (max-width: 600px) { nav .wrap { flex-direction: column; gap: .25rem; } .navlinks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1.25rem; padding: .25rem 1.25rem .375rem; } .navlinks a { flex: none; } }
+  .site-head { border-bottom: 1px solid var(--edge); position: sticky; top: 0; background: rgba(255,255,255,.96); z-index: 5; }
+  .site-head .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; padding-top: 1.1rem; padding-bottom: 1rem; flex-wrap: wrap; }
+  .mark { font-family: var(--display); font-size: 1.75rem; line-height: 1; text-decoration: none; }
+  .site-head nav { display: flex; gap: 1.6rem; flex-wrap: wrap; font-size: .98rem; }
+  .site-head nav a { text-decoration: none; color: var(--muted); }
+  .site-head nav a:hover, .site-head nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 
-  /* Page head: the same numbered card the projects use */
-  .head { margin-top: 2.5rem; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--edge); border-radius: 12px; display: grid; gap: 1.25rem; }
-  .proj-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .5rem 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
-  .proj-num { display: grid; place-items: center; width: 4rem; height: 4rem; border: 1px solid var(--edge); border-radius: 50%; background: var(--panel); font-family: var(--display); font-size: 2.4rem; line-height: 1; }
-  .proj-name { display: grid; gap: .15rem; min-width: 0; }
-  .proj-name h1 { font-size: clamp(2.6rem, 6vw, 4.25rem); line-height: .98; }
-  .meta { font-size: .875rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-  .btn { justify-self: end; white-space: nowrap; border: 1px solid var(--edge); border-radius: 8px; padding: .3rem 1rem .4rem; background: #fff; text-decoration: none; font-weight: 500; font-size: .95rem; transition: transform 120ms ease-out; }
-  .btn:active { transform: scale(.97); }
-  .btn.dark { background: var(--ink); color: #fff; border-color: var(--ink); }
-  @media (max-width: 600px) { .proj-head { grid-template-columns: auto minmax(0, 1fr); } .head .btn { grid-column: 1 / -1; justify-self: start; } .proj-num { width: 2.9rem; height: 2.9rem; font-size: 1.7rem; } }
-  .full-title { font-family: var(--display); font-size: clamp(1.35rem, 2.6vw, 1.85rem); line-height: 1.2; max-width: 40ch; }
-  .jump { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .jump a { border: 1px solid var(--edge); border-radius: 8px; padding: .2rem .9rem .3rem; background: #fff; text-decoration: none; font-size: 1rem; }
-  .top { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2rem; align-items: start; }
-  .top .intro { display: grid; gap: 1rem; }
-  .callouts { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
-  .callouts li { padding: .8rem 1rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--panel); display: grid; gap: .1rem; }
-  .callouts .label { font-size: .875rem; }
-  .callouts li > span:last-child { font-weight: 600; }
-  @media (max-width: 880px) { .top { grid-template-columns: 1fr; } }
+  .p-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.4rem 0 0; font-size: .98rem; }
+  .p-bar a { text-decoration: none; color: var(--muted); }
+  .p-bar a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  .p-head { padding: clamp(1.8rem, 4vw, 2.8rem) 0 1.4rem; max-width: 62rem; }
+  .p-head .kick { font-size: .95rem; color: var(--muted); margin: 0 0 .6rem; }
+  .p-head h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.5rem, 5.5vw, 4rem); line-height: 1; margin: 0 0 .8rem; }
+  .p-head .sub { font-size: 1.25rem; margin: 0; max-width: 56ch; }
 
-  /* Sections */
-  section { padding-top: 3.5rem; scroll-margin-top: 4.5rem; display: grid; gap: 1.25rem; }
-  .sec-title { justify-self: start; font-size: 1.55rem; line-height: 1.1; padding: .3rem 1rem .4rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); }
-  .lede { max-width: 66ch; }
-  .question { font-family: var(--display); font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.2; max-width: 34ch; }
+  .top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2.5rem; padding: 1.6rem 0 2rem; border-top: 1px solid var(--edge); }
+  .lede { margin: 0 0 1rem; max-width: 68ch; }
+  .callouts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--edge); align-self: start; }
+  .callouts li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1rem; padding: .65rem 0; border-bottom: 1px solid var(--edge); }
+  .callouts .label { color: var(--muted); font-size: .93rem; }
+  .jump { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0 0 1rem; }
+  .jump a { text-decoration: none; font-size: .95rem; border: 1px solid var(--edge); border-radius: 8px; padding: .35rem .8rem; }
+  .jump a:hover { border-color: #b9b9b9; }
 
-  /* Four solvers, numbered */
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; counter-reset: s; }
-  .steps li { counter-increment: s; padding: 1rem; border: 1px solid var(--edge); border-radius: 10px; display: grid; gap: .35rem; align-content: start; }
-  .steps li::before { content: counter(s); display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 1px solid var(--edge); border-radius: 50%; background: var(--panel); font-family: var(--display); font-size: 1.25rem; }
-  .steps li > strong { font-family: var(--display); font-weight: 400; font-size: 1.6rem; line-height: 1.1; }
-  .steps span { font-size: 1.0625rem; }
-  @media (max-width: 880px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+  section { padding: 2.6rem 0 1rem; border-top: 1px solid var(--edge); }
+  .sec-title { font-family: var(--display); font-weight: 400; font-size: clamp(1.9rem, 3.4vw, 2.5rem); line-height: 1.05; margin: 0 0 1.1rem; }
+  .question { font-family: var(--display); font-size: 1.7rem; line-height: 1.2; margin: 0 0 .9rem; max-width: 40ch; }
 
-  /* Results tables */
-  .table-card { border: 1px solid var(--edge); border-radius: 12px; overflow: hidden; }
-  .table-card h3 { font-size: 1.5rem; padding: 1rem 1.25rem .25rem; }
-  .table-card .note { padding: 0 1.25rem .75rem; font-size: .95rem; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; counter-reset: s; }
+  .steps li { border: 1px solid var(--edge); border-radius: 10px; padding: 1rem 1.1rem; counter-increment: s; }
+  .steps li::before { content: counter(s); font-family: var(--display); font-size: 1.6rem; line-height: 1; display: block; margin-bottom: .45rem; color: var(--muted); }
+  .steps li > strong { display: block; font-size: 1.1rem; margin-bottom: .3rem; }
+  .steps li > span { font-size: .98rem; }
+
+  .table-card { border: 1px solid var(--edge); border-radius: 10px; padding: 1.1rem 1.2rem; margin: 1.4rem 0; }
+  .table-card h3 { font-family: var(--display); font-weight: 400; font-size: 1.4rem; margin: 0 0 .5rem; }
   .scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 1rem; font-variant-numeric: tabular-nums; }
-  th, td { text-align: left; padding: .6rem 1.25rem; border-top: 1px solid var(--line); white-space: nowrap; }
-  th { background: var(--panel); font-weight: 600; font-size: .875rem; letter-spacing: .03em; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; font-size: .97rem; }
+  th { text-align: left; font-weight: 500; color: var(--muted); font-size: .88rem; padding: .55rem .7rem .55rem 0; border-bottom: 1px solid var(--edge); white-space: nowrap; }
+  td { padding: .55rem .7rem .55rem 0; border-bottom: 1px solid var(--edge); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  tr.group td { border-top: 1px solid var(--ink); }
   td.best { font-weight: 600; }
-  tbody tr.group td { border-top: 1px solid var(--edge); }
+  .note { color: var(--muted); font-size: .93rem; margin: 0 0 .5rem; }
+  .scroll + .note { margin: .75rem 0 0; }
 
-  /* Figures in pairs, captions centered underneath */
-  .pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
-  .pairs figure, .wide { margin: 0; display: grid; gap: .5rem; align-content: start; }
-  .pairs a, .wide a { display: block; border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; background: #fff; cursor: zoom-in; }
-  .pairs img, .wide img { display: block; width: 100%; height: auto; }
-  figcaption { text-align: center; font-size: .95rem; line-height: 1.4; padding-inline: .25rem; }
-  @media (max-width: 600px) { .pairs { grid-template-columns: 1fr; } }
+  .pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; margin: 1.4rem 0; align-items: start; }
+  figure { margin: 0; }
+  figure a { display: block; border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; background: #fff; }
+  figcaption { font-size: .93rem; color: var(--muted); margin-top: .5rem; text-align: center; }
+  figure.wide { margin: 1.4rem 0; }
 
-  /* Findings */
-  .findings { margin: 0; padding: 0; list-style: none; display: grid; gap: .75rem; counter-reset: f; }
-  .findings li { counter-increment: f; display: grid; grid-template-columns: 2.6rem 1fr; gap: 1rem; padding: 1rem 1.25rem; border: 1px solid var(--edge); border-radius: 10px; }
-  .findings li::before { content: counter(f); font-family: var(--display); font-size: 2rem; line-height: 1; }
+  .findings { list-style: none; margin: 0; padding: 0; counter-reset: f; border-top: 1px solid var(--edge); }
+  .findings li { counter-increment: f; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: .8rem; padding: 1rem 0; border-bottom: 1px solid var(--edge); }
+  .findings li::before { content: counter(f); font-family: var(--display); font-size: 1.6rem; line-height: 1.1; color: var(--muted); }
+  .findings p { margin: 0; max-width: 72ch; }
 
-  /* Method and code */
-  .spec { margin: 0; display: grid; grid-template-columns: 11rem 1fr; border-top: 1px solid var(--line); max-width: 60rem; }
-  .spec dt, .spec dd { margin: 0; padding-block: .75rem; border-bottom: 1px solid var(--line); }
-  .spec dt { font-weight: 600; font-size: .95rem; padding-top: .85rem; }
-  @media (max-width: 600px) { .spec { grid-template-columns: 1fr; } .spec dt { border-bottom: 0; padding-bottom: 0; } }
-  .road { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; max-width: 60rem; }
-  .road li { display: grid; grid-template-columns: 1.5rem 1fr; gap: .75rem; align-items: baseline; }
-  .box { width: 1rem; height: 1rem; border: 1px solid var(--ink); border-radius: 3px; display: inline-grid; place-items: center; font-size: .75rem; line-height: 1; transform: translateY(2px); }
-  .box.done { background: var(--ink); color: #fff; }
-  .files td:first-child a { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9rem; }
-  .files td { white-space: normal; vertical-align: top; }
-  .files td:first-child { white-space: nowrap; }
-  .sources { margin: 0; padding-left: 1.4em; display: grid; gap: .5rem; max-width: 66ch; font-size: 1.0625rem; }
+  .spec { display: grid; grid-template-columns: 10rem minmax(0, 1fr); margin: 0 0 2rem; border-top: 1px solid var(--edge); }
+  .spec dt, .spec dd { padding: .8rem 0; border-bottom: 1px solid var(--edge); margin: 0; }
+  .spec dt { color: var(--muted); font-size: .95rem; }
+  .spec dd { max-width: 70ch; }
+  .road { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .45rem; }
+  .road li { display: flex; gap: .7rem; align-items: baseline; }
+  .road .box { flex: 0 0 auto; width: 1.05rem; height: 1.05rem; border: 1px solid #9a9a9a; border-radius: 4px; display: inline-grid; place-items: center; font-size: .72rem; line-height: 1; position: relative; top: .12rem; }
+  .road .box.done { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .sub-h { font-family: var(--display); font-weight: 400; font-size: 1.6rem; margin: 1rem 0 .8rem; }
 
-  footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: .875rem; display: flex; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
-  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+  table.files td:first-child { white-space: nowrap; }
+  .sources { margin: 0 0 1rem; padding-left: 1.2rem; display: grid; gap: .5rem; max-width: 76ch; }
+
+  .site-foot { border-top: 1px solid var(--edge); margin-top: 2.5rem; padding: 1.4rem 0 2rem; font-size: .92rem; color: var(--muted); }
+  .site-foot .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+
+  @media (max-width: 900px) {
+    .top { grid-template-columns: 1fr; gap: 1.5rem; }
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .steps, .pairs { grid-template-columns: 1fr; }
+    .site-head nav { gap: 1rem; }
+    .spec { grid-template-columns: 1fr; }
+    .spec dt { border-bottom: 0; padding-bottom: 0; }
+    .callouts li { grid-template-columns: 1fr; gap: .1rem; }
+  }
 </style>
 </head>
 <body>
 
-<nav aria-label="Pages">
+<header class="site-head">
   <div class="wrap">
     <a class="mark" href="./">Hannah Huang</a>
-    <div class="navlinks">
-      <a href="./#stem">STEM</a>
+    <nav aria-label="Sections">
+      <a href="./#work">Work</a>
       <a href="./#art">Art</a>
       <a href="research.html" aria-current="page">Research</a>
+      <a href="./#about">About</a>
       <a href="./#contact">Contact</a>
-    </div>
+    </nav>
   </div>
-</nav>
+</header>
 
 <main class="wrap" id="top">
-  <header class="head">
-    <div class="proj-head">
-      <span class="proj-num" aria-hidden="true">R</span>
-      <div class="proj-name"><h1>Capstone research</h1><span class="meta">Friends Academy capstone, Aug 2026 to present. Presenting at LISEF</span></div>
-      <a class="btn dark" href="https://github.com/huanghannah123/rubiks_cube_solver" target="_blank" rel="noopener">Code on GitHub ↗</a>
-    </div>
-    <div class="top">
-      <div class="intro">
-        <p class="full-title">A Comparative Analysis of Heuristic and Pattern Database Search Algorithms for Optimal Solving of the Rubik's Cube State Space</p>
-        <p class="lede">I compete in Rubik's Cube competitions, and this project asks how a computer should solve one. In Python, I measured how much each step up in search strategy helps on the <strong>2x2x2 Rubik's Cube</strong> (the Pocket Cube). <strong>Breadth-first search, A*, IDA* with a pattern database, and Monte Carlo Tree Search</strong> each try to solve the same cube positions. The 2x2x2 is the pilot puzzle because its whole state space can be searched, so I can check every solver's answer against the true shortest solution. The 3x3x3 comes next.</p>
-      </div>
-      <ul class="callouts" aria-label="Project facts">
+  <div class="p-bar"><a href="./#work">← All work</a><a href="https://github.com/huanghannah123/rubiks_cube_solver" target="_blank" rel="noopener">Code on GitHub ↗</a></div>
+  <header class="p-head">
+    <p class="kick">07 · Friends Academy capstone · Aug 2026 to present · Presenting at LISEF</p>
+    <h1>Capstone research</h1>
+    <p class="sub">A Comparative Analysis of Heuristic and Pattern Database Search Algorithms for Optimal Solving of the Rubik's Cube State Space</p>
+  </header>
+  <div class="top">
+    <div><p class="lede">I compete in Rubik's Cube competitions, and this project asks how a computer should solve one. In Python, I measured how much each step up in search strategy helps on the <strong>2x2x2 Rubik's Cube</strong> (the Pocket Cube). <strong>Breadth-first search, A*, IDA* with a pattern database, and Monte Carlo Tree Search</strong> each try to solve the same cube positions. The 2x2x2 is the pilot puzzle because its whole state space can be searched, so I can check every solver's answer against the true shortest solution. The 3x3x3 comes next.</p></div>
+    <ul class="callouts" aria-label="Project facts">
         <li><span class="label">Puzzle</span><span>2x2x2 cube, all 3,674,160 positions mapped</span></li>
         <li><span class="label">Solvers</span><span>BFS, A*, IDA*, and two versions of MCTS</span></li>
         <li><span class="label">Benchmark</span><span>178 positions, 1 to 9 moves from solved</span></li>
         <li><span class="label">Tools</span><span>Python, matplotlib, tracemalloc</span></li>
         <li><span class="label">ISEF category</span><span>Systems Design</span></li>
       </ul>
-    </div>
-    <div class="jump" role="navigation" aria-label="Sections on this page">
+  </div>
+  <div class="jump" role="navigation" aria-label="Sections on this page">
       <a href="#question">Question</a>
       <a href="#solvers">Solvers</a>
       <a href="#results">Results</a>
@@ -170,7 +158,6 @@
       <a href="#code">Code</a>
       <a href="#sources">Sources</a>
     </div>
-  </header>
 
   <section id="question" aria-labelledby="q-title">
     <h2 class="sec-title" id="q-title">Research question</h2>
@@ -209,7 +196,7 @@
           </tbody>
         </table>
       </div>
-      <p class="note" style="padding-top:.75rem">Time is for solved runs only. A* and IDA* use the same 5.6 MB pattern database, which is built once. IDA*'s memory leaves it out.</p>
+      <p class="note">Time is for solved runs only. A* and IDA* use the same 5.6 MB pattern database, which is built once. IDA*'s memory leaves it out.</p>
     </div>
 
     <div class="pairs">
@@ -235,7 +222,7 @@
           </tbody>
         </table>
       </div>
-      <p class="note" style="padding-top:.75rem">BFS missed one scramble because I capped it at 3,000,000 states. MCTS hit its 5-second limit on 7 scrambles.</p>
+      <p class="note">BFS missed one scramble because I capped it at 3,000,000 states. MCTS hit its 5-second limit on 7 scrambles.</p>
     </div>
     <figure class="wide"><a href="research/four_solver_plots.png" target="_blank" rel="noopener"><img src="research/four_solver_plots.png" alt="Four graphs comparing BFS, A*, IDA*, and MCTS on percent solved, nodes generated, run time, and peak memory by scramble length." loading="lazy" width="2140" height="1507"></a><figcaption>Four solvers on the same scrambles. Select any graph to open it full size.</figcaption></figure>
   </section>
@@ -262,7 +249,7 @@
       <dt>Limitations</dt><dd>IDA* had no time limit, and 24 of its 178 solves took longer than the 5 seconds MCTS received (the slowest took 118 seconds). On failed positions, the sticker MCTS reached a median of about 44,000 iterations and the slower corner version about 25,000, so the two did not search equal amounts. <code>tracemalloc</code> does not count Python's recursion stack, so IDA*'s memory reads slightly low.</dd>
     </dl>
 
-    <h3 style="font-size:1.6rem;margin-top:1rem">Roadmap</h3>
+    <h3 class="sub-h">Roadmap</h3>
     <ul class="road">
       <li><span class="box done" aria-label="Done">✓</span><span>BFS solver and full state-space map (3,674,160 positions; every one solvable in 11 moves or fewer)</span></li>
       <li><span class="box done" aria-label="Done">✓</span><span>IDA* with pattern-database heuristics</span></li>
@@ -311,7 +298,14 @@
     <p>The full annotated list of 20 sources is in <a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/docs/research_sources.md" target="_blank" rel="noopener">research_sources.md</a>.</p>
   </section>
 
-  <footer><span>© 2026 Hannah Huang</span><span><a href="./">Back to the portfolio</a> · <a href="mailto:hannahhuang0407@gmail.com">hannahhuang0407@gmail.com</a></span></footer>
+
 </main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span>© 2026 Hannah Huang</span>
+    <span><a href="./">Back to the portfolio</a> · <a href="mailto:hannahhuang0407@gmail.com">hannahhuang0407@gmail.com</a></span>
+  </div>
+</footer>
 </body>
 </html>
