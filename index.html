@@ -37,1023 +37,313 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Afacad:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap">
 <style>
-  /* Single light theme on purpose. Layout: a drafting sheet. Section labels sit in a left margin column like drawing callouts,
-     the hero carries a title block, and thin dimension lines replace decoration. Square edges only. */
+  /* Layout after davidsmiller.com: a quiet header, a grid of picture tiles with short descriptions,
+     and one page per project with a slideshow and a write-up. Black and white; only the work is in color. */
   :root {
-    --bg: #ffffff;        /* drafting paper, grey-green */
-    --sheet: #f2f2f2;     /* slightly lighter panel, still not white */
-    --fg: #000000;
-    --muted: #000000;   /* secondary text is black too, for readability */
-    --drift: #888888;   /* background construction lines only */
-    --line: #cccccc;
-    --grid: #ececec;
-    --accent: #000000;    /* ink teal */
-    --mark: #000000;      /* marker orange, used sparingly */
-    color-scheme: light;
-    /* System faces first: they ship optical sizing and tracking tables. Web fonts only where the system has no match. */
-    --display: ui-serif, "Newsreader", Georgia, "Times New Roman", serif;
-    --body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    /* Tracking is size-specific: tighter as type grows, slightly open when it is small */
-    --track-hero: -0.03em;
-    --track-2xl: -0.022em;
-    --track-xl: -0.015em;
-    --track-lg: -0.01em;
-    --track-md: -0.005em;
-    --track-sm: 0.01em;
-    --material: rgba(255, 255, 255, .72);   /* translucent paper for floating chrome */
-    /* Type ramp: one scale, used everywhere */
-    --fs-xs: .8125rem;  /* small labels */
-    --fs-sm: .875rem;   /* meta text */
-    --fs-base: 1rem;    /* secondary body */
-    --fs-body: 1.0625rem;
-    --fs-md: 1.25rem;   /* small headings */
-    --fs-lg: 1.5rem;    /* entry headings */
-    --fs-xl: clamp(1.5rem, 3.2vw, 2.25rem);
-    --fs-2xl: clamp(2.5rem, 5.5vw, 3.75rem);
-    --fs-hero: clamp(3rem, 11vw, 7rem);
-    /* Spacing: 4-point scale, written in rem so the layout grows with the reader's text size */
+    --ink: #111; --muted: #5c5c5c; --edge: #dcdcdc; --panel: #f4f4f4; --page: #fff;
+    --display: "Instrument Serif", Georgia, serif;
+    --body: "Afacad", system-ui, sans-serif;
+    --max: 1180px;
   }
-
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; touch-action: manipulation; scroll-padding-top: 4.5rem; }
-  html.viewing, html.viewing body { overflow: hidden; }
-  body {
-    margin: 0; background: var(--bg); color: var(--fg);
-    font-family: var(--body); font-size: var(--fs-body); line-height: 1.55; letter-spacing: 0;
-    font-optical-sizing: auto; padding-inline: 1.25rem; -webkit-font-smoothing: antialiased;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .wrap { max-width: 67.5rem; margin: 0 auto; }
-  a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-  a:hover { text-decoration-thickness: 2px; }
-  /* Feedback on press, not on release */
-  a:active { opacity: .55; }
-  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  h1, h2, h3, h4, h5 { font-family: var(--display); text-wrap: balance; margin: 0; font-optical-sizing: auto; }
-  p { margin: 0; }
-  strong, b { font-weight: 700; }
-  .points strong, .stage p strong, .lede strong, .spec strong, .steps span strong { color: var(--fg); background: linear-gradient(transparent 62%, rgba(0, 0, 0, .1) 62%); }
-  .label { font-size: var(--fs-sm); font-weight: 400; letter-spacing: var(--track-sm); color: var(--muted); }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--body); font-size: 1.08rem; line-height: 1.55; }
+  img, video, iframe { display: block; max-width: 100%; }
+  a { color: inherit; }
+  strong { font-weight: 600; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 clamp(1.1rem, 4vw, 2.5rem); }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 1rem; top: 1rem; background: var(--ink); color: #fff; padding: .5rem .8rem; z-index: 10; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
-  /* Nav */
-  nav {
-    position: sticky; top: 0; z-index: 5; margin-inline: -1.25rem; padding: 0.875rem 1.25rem;
-    background: var(--material);
-    -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
-  }
-  nav::after {
-    content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 0.75rem; pointer-events: none;
-    background: linear-gradient(rgba(255, 255, 255, .8), rgba(255, 255, 255, 0));
-    opacity: 0; transition: opacity .2s ease;
-  }
-  nav.edge::after { opacity: 1; }
-  nav .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem 1.5rem; flex-wrap: wrap; }
-  .mark { font-family: var(--display); font-weight: 600; font-size: var(--fs-md); letter-spacing: var(--track-md); color: var(--fg); text-decoration: none; }
-  /* Text on a translucent layer: a touch heavier and more open so it stays legible over whatever scrolls beneath */
-  .navlinks { display: flex; gap: 0.5rem 1.5rem; flex-wrap: wrap; font-size: var(--fs-sm); font-weight: 500; letter-spacing: var(--track-sm); }
-  .navlinks a { color: var(--fg); text-decoration: none; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: var(--mark); }
-  .navlinks a:hover { text-decoration-line: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; }
-  /* Where am I: the section on screen is marked in the nav */
-  .navlinks a[aria-current="true"] { text-decoration-line: underline; text-decoration-color: var(--mark); text-decoration-thickness: 2px; }
-  /* Phones: two compact rows; the links sit in one row you can swipe sideways */
-  @media (max-width: 600px) {
-    nav { padding-block: 0.625rem; }
-    nav .wrap { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0.25rem; }
-    .navlinks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 1.25rem; margin-inline: -1.25rem; padding: 0.25rem 1.25rem 0.375rem; overscroll-behavior-x: contain; }
-    .navlinks::-webkit-scrollbar { display: none; }
-    .navlinks a { flex: none; }
-    html { scroll-padding-top: 6rem; }
-  }
+  /* Header */
+  .site-head { border-bottom: 1px solid var(--edge); position: sticky; top: 0; background: rgba(255,255,255,.96); z-index: 5; }
+  .site-head .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; padding-top: 1.1rem; padding-bottom: 1rem; flex-wrap: wrap; }
+  .mark { font-family: var(--display); font-size: 1.75rem; line-height: 1; text-decoration: none; }
+  .site-head nav { display: flex; gap: 1.6rem; flex-wrap: wrap; font-size: .98rem; }
+  .site-head nav a { text-decoration: none; color: var(--muted); }
+  .site-head nav a:hover, .site-head nav a[aria-current="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 
-  /* Hero on grid paper */
-  .hero {
-    margin-top: 2rem; border: 1px solid var(--line);
-    background-color: var(--sheet);
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-  .hero-main { padding: clamp(2rem, 6vw, 4rem) clamp(1.25rem, 5vw, 3.5rem) clamp(2rem, 5vw, 3rem); display: grid; gap: 1.5rem; }
-  .hero h1 { font-size: var(--fs-hero); font-weight: 400; line-height: .98; letter-spacing: var(--track-hero); }
-  .hero .role { font-family: var(--display); font-size: var(--fs-xl); max-width: 30ch; line-height: 1.3; letter-spacing: var(--track-xl); }
+  /* Intro */
+  .intro { padding: clamp(2.6rem, 6vw, 4.5rem) 0 clamp(2rem, 4vw, 3rem); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2.5rem; align-items: end; }
+  .intro h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1; margin: 0 0 .9rem; letter-spacing: -.01em; }
+  .intro .role { font-size: 1.2rem; margin: 0; }
+  .intro .bio { margin: 0; color: var(--ink); max-width: 52ch; }
+  .intro .links { margin: 1.1rem 0 0; display: flex; gap: 1.3rem; flex-wrap: wrap; font-size: .98rem; }
 
-  /* Rotating inspection stamp in the hero corner */
-  .hero { position: relative; overflow: hidden; }
-  .stamp { position: absolute; top: clamp(18px, 4vw, 40px); right: clamp(18px, 4vw, 48px); width: clamp(120px, 16vw, 170px); aspect-ratio: 1; max-width: 100%; color: var(--mark); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; z-index: 1; }
-  .stamp.grabbing { cursor: grabbing; }
-  .stamp svg { width: 100%; height: 100%; display: block; overflow: visible; }
-  .stamp .ring { transform-origin: 50% 50%; transform-box: fill-box; will-change: transform; }
-  .stamp text { font-family: var(--body); font-size: 8.4px; font-weight: 600; letter-spacing: .14em; fill: currentColor; text-transform: uppercase; }
-  .stamp .core { font-family: var(--display); font-size: 30px; letter-spacing: 0; fill: currentColor; text-transform: none; }
-  @media (max-width: 700px) { .stamp { width: 92px; top: 16px; right: 16px; } .hero-main { padding-top: 8rem; } }
+  /* Section heads */
+  .sec { padding: clamp(2rem, 4vw, 3rem) 0 clamp(2.5rem, 5vw, 4rem); border-top: 1px solid var(--edge); scroll-margin-top: 4.5rem; }
+  .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1.8rem; flex-wrap: wrap; }
+  .sec-head h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 3.6vw, 2.7rem); line-height: 1.05; margin: 0; }
+  .sec-head p { margin: 0; color: var(--muted); max-width: 52ch; }
+  .sub-title { font-family: var(--display); font-weight: 400; font-size: 1.6rem; margin: 2.6rem 0 1.2rem; }
+  .sub-title:first-of-type { margin-top: 0; }
 
-  /* Dimension line: a rule with end ticks and a centred measurement label */
-  .dim { position: relative; display: flex; align-items: center; gap: 0.75rem; color: var(--muted); max-width: 38.75rem; }
-  .dim::before, .dim::after { content: ""; flex: 1; height: 1px; background: var(--fg); }
-  .dim span { font-size: var(--fs-sm); letter-spacing: var(--track-sm); text-align: center; min-width: 0; }
-  .hero-main > * { min-width: 0; }
-  .dim i { position: absolute; top: 50%; width: 2px; height: 14px; background: var(--mark); transform: translateY(-50%); }
-  .dim i:first-child { left: 0; } .dim i:last-child { right: 0; }
+  /* Tile grid */
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.6rem 1.8rem; }
+  .tile a { display: block; text-decoration: none; }
+  .thumb { aspect-ratio: 4 / 3; background: var(--panel); border-radius: 10px; overflow: hidden; border: 1px solid var(--edge); }
+  .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; }
+  .thumb.fit img { object-fit: contain; padding: 6%; }
+  .thumb.type { display: grid; align-content: space-between; padding: 1.3rem 1.4rem; }
+  .thumb.type b { font-family: var(--display); font-weight: 400; font-size: clamp(1.9rem, 2.8vw, 2.5rem); line-height: 1.05; max-width: 12ch; }
+  .thumb.type span { line-height: 1.45; }
+  .thumb.type span { font-size: .95rem; color: var(--muted); }
+  .tile-text { padding-top: .85rem; }
+  .tile-top { display: flex; gap: .6rem; align-items: baseline; }
+  .tile-num { font-size: .9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tile h3 { font-family: var(--display); font-weight: 400; font-size: 1.55rem; line-height: 1.1; margin: 0; }
+  .tile a:hover h3 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .tile .meta { font-size: .9rem; color: var(--muted); margin: .25rem 0 .45rem; }
+  .tile .desc { margin: 0; font-size: 1rem; line-height: 1.5; }
+  .tile .more { display: inline-block; margin-top: .55rem; font-size: .95rem; text-decoration: underline; text-underline-offset: 3px; }
+  .art .thumb img { object-fit: contain; padding: 5%; }
 
-  /* Title block, like the corner of an engineering drawing */
-  .titleblock { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); background: var(--sheet); }
-  .titleblock > div { padding: 1rem 1rem; border-left: 1px solid var(--line); display: grid; gap: 0.25rem; min-width: 0; }
-  .titleblock > div:first-child { border-left: 0; }
-  .titleblock .value { font-size: var(--fs-base); }
-  .titleblock a { color: var(--fg); }
-
-  /* Section rows: label in margin, content right */
-  section { padding-block: 3.5rem; border-bottom: 1px solid var(--line); }
-  .row { display: grid; grid-template-columns: 12.5rem 1fr; gap: 1.5rem 3rem; }
-  .row > aside { display: grid; gap: 0.5rem; align-content: start; }
-  .row > aside h2 { font-size: var(--fs-lg); font-weight: 600; line-height: 1.15; letter-spacing: var(--track-lg); }
-  .content { min-width: 0; display: grid; gap: 2rem; }
-  .lede { color: var(--muted); max-width: 60ch; }
-
-  /* Education */
-  .school { font-size: var(--fs-xl); font-weight: 400; }
-  .spec { margin: 0; display: grid; grid-template-columns: 8.125rem 1fr; border-top: 1px solid var(--line); }
-  .spec dt, .spec dd { margin: 0; padding-block: 0.75rem; border-bottom: 1px solid var(--line); }
-  .spec dt { font-size: var(--fs-sm); font-weight: 600; color: var(--muted); padding-top: 0.875rem; }
-  .spec dd { min-width: 0; }
-  .note { display: block; font-size: var(--fs-sm); color: var(--muted); }
-
-  /* Featured project */
-  .featured { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2.5rem; align-items: start; }
-  .featured h3 { font-size: var(--fs-2xl); font-weight: 400; line-height: 1; letter-spacing: var(--track-2xl); }
-  .featured .sub { font-size: var(--fs-base); color: var(--muted); }
-  .featured .intro { display: grid; gap: 1rem; min-width: 0; }
-  .featured .intro p.big { font-family: var(--display); font-size: var(--fs-md); line-height: 1.3; font-weight: 700; letter-spacing: var(--track-md); }
-  .callouts { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
-  .callouts li { position: relative; padding: 1rem 0 1rem 1.5rem; border-bottom: 1px solid var(--line); display: grid; gap: 0.25rem; }
-  .callouts li:last-child { border-bottom: 0; }
-  .callouts li::before { content: ""; position: absolute; left: 0; top: 24px; width: 14px; height: 2px; background: var(--mark); }
-  .callouts .label { font-size: var(--fs-sm); }
-  .callouts li > span:last-child { font-weight: 600; }
-
-  /* Process steps: a real sequence, so they are numbered */
-  .process { display: grid; gap: 1rem; }
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); counter-reset: step; border-top: 1px solid var(--line); }
-  .steps li { counter-increment: step; position: relative; padding: 1rem 1rem 0.5rem 0; display: grid; gap: 0.25rem; align-content: start; min-width: 0; }
-  .steps li + li { padding-left: 1rem; border-left: 1px solid var(--line); }
-  .steps li::before { content: counter(step); font-family: var(--display); font-size: var(--fs-lg); line-height: 1; color: var(--mark); font-variant-numeric: lining-nums; }
-  .steps strong { font-family: var(--display); font-size: var(--fs-md); font-weight: 700; line-height: 1.15; letter-spacing: var(--track-md); }
-  .steps span { font-size: var(--fs-base); color: var(--muted); }
-  .steps .when-s { font-size: var(--fs-sm); color: var(--muted); }
-  .media { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
-  .media figure { margin: 0; display: grid; gap: 0.5rem; border: 1px solid var(--line); background: var(--sheet); padding: 0.5rem; }
-  .media img, .media video { width: 100%; max-width: 100%; height: auto; display: block; }
-  .media figcaption { font-size: var(--fs-sm); color: var(--muted); }
-  .tools { font-size: var(--fs-sm); color: var(--muted); line-height: 1.5; max-width: 68ch; }
-  .tools b { font-weight: 700; color: var(--fg); margin-right: 0.375rem; }
-  @media (max-width: 880px) { .steps { grid-template-columns: repeat(2, 1fr); } .steps li:nth-child(3) { padding-left: 0; border-left: 0; } .steps li:nth-child(n+3) { border-top: 1px solid var(--line); } }
-  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } .steps li { padding-left: 0 !important; border-left: 0 !important; } .steps li + li { border-top: 1px solid var(--line); } }
-
-  /* Photo galleries */
-  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 0.5rem; }
-  .gallery figure { margin: 0; display: grid; gap: 0.5rem; align-content: start; min-width: 0; }
-  .gallery a, .gallery .frame { display: block; border: 1px solid var(--line); background: var(--sheet); aspect-ratio: 4 / 3; overflow: hidden; max-width: 100%; }
-  .gallery img, .gallery video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .gallery img.contain { object-fit: contain; background: #fff; }   /* CAD renders come on white; letterbox in their own colour */
-  .gallery button.frame { width: 100%; padding: 0; margin: 0; font: inherit; color: inherit; cursor: zoom-in; border-radius: 0; }
-  .gallery figcaption { font-size: var(--fs-sm); color: var(--muted); line-height: 1.45; }
-  .gallery.two { grid-template-columns: repeat(2, 1fr); }
-  .gallery:has(> figure:only-child) { grid-template-columns: minmax(0, 22.5rem); }
-  /* The finished build leads the gallery: a tall frame spanning two rows */
-  .gallery figure.feature { grid-row: span 2; }
-  .gallery figure.feature a, .gallery figure.feature .frame { aspect-ratio: 3 / 4; }
-  .gallery.two a { aspect-ratio: 4 / 5; }
-  @media (max-width: 600px) { .gallery, .gallery.two { grid-template-columns: 1fr 1fr; } .gallery figure.feature { grid-column: 1 / -1; grid-row: auto; } .gallery figure.feature a, .gallery figure.feature .frame { max-height: 70vh; } }
-
-
-  /* Medi-Pod: lead plate, process record, viewer */
-  .shot { display: block; width: 100%; padding: 0; margin: 0; border: 1px solid var(--line); background: var(--sheet); overflow: hidden; cursor: zoom-in; aspect-ratio: var(--r, 4 / 3); border-radius: 0; }
-  button.shot, .gallery button.frame { transition: transform 160ms ease-out; }
-  button.shot:active, .gallery button.frame:active { transform: scale(.985); transition-duration: 100ms; }
-  .shot img, .shot video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  div.shot { cursor: default; }
-  .cap { font-size: var(--fs-sm); color: var(--muted); line-height: 1.45; }
-  .lead { margin: 0; display: grid; gap: 0.5rem; }
-  .record { display: grid; counter-reset: stage; }
-  .record-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 1.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--line); }
-  .sub-head, .record-head h4 { font-family: var(--display); font-size: var(--fs-lg); font-weight: 600; line-height: 1.15; letter-spacing: var(--track-lg); }
-  .stage { counter-increment: stage; display: grid; grid-template-columns: 11rem 1fr; gap: 1rem 2rem; padding-block: 1.5rem; border-bottom: 1px solid var(--line); }
-  .stage-text { display: grid; gap: 0.5rem; align-content: start; min-width: 0; }
-  .stage-text::before { content: counter(stage); font-family: var(--display); font-size: var(--fs-lg); line-height: 1; color: var(--mark); font-variant-numeric: lining-nums; }
-  .stage h5 { margin: 0; font-family: var(--display); font-size: var(--fs-md); font-weight: 700; line-height: 1.15; letter-spacing: var(--track-md); }
-  .stage p { font-size: var(--fs-base); color: var(--muted); }
-  /* Switch: three large buttons under the hero. The chosen one is filled; the panel below changes to match. */
-  .switch { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 1.5rem; border: 1px solid var(--line); background: var(--sheet); }
-  .switch-btn { display: grid; gap: 0.25rem; align-content: start; padding: 1.25rem 1.25rem 1.125rem; color: var(--fg); text-decoration: none; border-left: 1px solid var(--line); transition: transform 160ms ease-out; -webkit-tap-highlight-color: transparent; }
-  .switch-btn:first-child { border-left: 0; }
-  .switch-name { font-family: var(--display); font-size: var(--fs-xl); line-height: 1.05; letter-spacing: var(--track-xl); }
-  .switch-note { font-size: var(--fs-sm); color: var(--muted); line-height: 1.35; }
-  .switch-btn[aria-selected="true"] { background: var(--fg); color: var(--bg); }
-  .switch-btn[aria-selected="true"] .switch-note { color: var(--bg); }
-  .switch-btn:hover .switch-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  .switch-btn[aria-selected="true"]:hover .switch-name { text-decoration: none; }
-  .switch-btn:active { transform: scale(.985); transition-duration: 100ms; }
-  .switch-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
-  [data-panel][hidden] { display: none; }
-  @media (max-width: 600px) {
-    .switch-btn { padding: 0.875rem 0.75rem; }
-    .switch-note { font-size: var(--fs-xs); }
-  }
-  .contact .chapter-side { gap: 0.75rem; }
-  .contact .email-line { border-top: 0; padding-top: 0; }
-  /* Chapters: the two halves of the portfolio */
-  .chapter-head { display: grid; grid-template-columns: minmax(12.5rem, auto) 1fr; gap: 1rem 3rem; align-items: end; padding-block: 4.5rem 2.5rem; border-bottom: 1px solid var(--line); }
-  .chapter-title { font-size: clamp(3.5rem, 9vw, 6.5rem); font-weight: 400; line-height: .9; letter-spacing: var(--track-hero); }
-  .chapter-side { display: grid; gap: 1rem; }
-  .chapter-lede { font-family: var(--display); font-size: var(--fs-md); line-height: 1.35; letter-spacing: var(--track-md); max-width: 46ch; }
-  .chapter-index { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: var(--fs-sm); font-weight: 500; }
-  .chapter-index a { color: var(--fg); }
-  /* Art board: works shown whole on a mat, in columns of mixed heights */
-  /* Art grid: columns of tiles, each tile shaped to the work's real proportions (18 x 24 in is 4:3, 24 x 20 in is 5:6) */
-  #paintings .row, #drawings .row { grid-template-columns: 1fr; gap: 1.5rem; }
-  .board { columns: 5; column-gap: 1.5rem; }
-  .art { break-inside: avoid; margin: 0 0 1.75rem; display: grid; gap: 0.625rem; }
-  .mat { display: block; position: relative; width: 100%; margin: 0; padding: 0; aspect-ratio: var(--a, 4 / 3); overflow: hidden; background: var(--sheet); border: 1px solid var(--line); border-radius: 0; cursor: zoom-in; transition: transform 160ms ease-out; }
-  .mat:active { transform: scale(.985); transition-duration: 100ms; }
-  .mat img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .art figcaption { display: grid; gap: 0.125rem; }
-  .art-title { font-size: var(--fs-base); font-weight: 600; line-height: 1.3; letter-spacing: var(--track-sm); }
-  .art-meta { font-size: var(--fs-xs); color: var(--muted); line-height: 1.4; font-variant-numeric: tabular-nums; }
-  @media (max-width: 1100px) { .board { columns: 4; } }
-  @media (max-width: 860px) { .board { columns: 3; } }
-  @media (max-width: 600px) { .board { columns: 2; column-gap: 1rem; } .art { margin-bottom: 1.25rem; } }
-  .strip { display: flex; gap: 0.75rem; align-items: flex-start; min-width: 0; }
-  .strip figure { margin: 0; flex: var(--r) 1 0%; min-width: 0; display: grid; gap: 0.5rem; }
-  @media (max-width: 600px) {
-    .stage { grid-template-columns: 1fr; }
-    .strip { display: grid; grid-template-columns: 1fr 1fr; }
-    .strip figure.wide { grid-column: 1 / -1; }
-    .strip figure.wide .shot { max-height: 70vh; }
-  }
-  dialog.viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--fg); overflow: hidden; }
-  dialog.viewer::backdrop { background: transparent; }
-  .viewer-scrim { position: absolute; inset: 0; background: var(--bg); opacity: 0; }
-  .viewer-stage { position: absolute; inset: 4.5rem 1rem 6rem; display: flex; align-items: center; justify-content: center; touch-action: none; }
-  .viewer-stage img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; border: 1px solid var(--line); background: var(--sheet); transform-origin: 50% 50%; cursor: zoom-in; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
-  .viewer-stage img:active { cursor: grabbing; }
-  .viewer-stage.zoomed img { cursor: grab; }
-  .viewer-stage.zoomed img:active { cursor: grabbing; }
-  .viewer-bar {
-    position: absolute; inset: 0 0 auto 0; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem;
-    padding: max(0.75rem, env(safe-area-inset-top)) 1rem 0.75rem;
-    background: var(--material); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
-  }
-  .viewer-left { justify-self: start; display: flex; gap: 0.5rem; }
-  .viewer-zoom { display: flex; gap: 0.5rem; }
-  .viewer-zoom button { min-width: 2.25rem; padding-inline: 0.5rem; font-size: var(--fs-base); line-height: 1; }
-  button.copy:disabled { opacity: .35; cursor: default; }
-  button.copy:disabled:active { background: transparent; color: var(--fg); transform: none; }
-  .viewer-bar .count { font-size: var(--fs-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .viewer-nav { justify-self: end; display: flex; gap: 0.5rem; }
-  .viewer-nav button[hidden] { display: none; }
-  .viewer-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom)); text-align: center; display: grid; gap: 0.25rem; justify-items: center; pointer-events: none;
-    background: var(--material); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
-  .viewer-foot .cap { max-width: 70ch; color: var(--fg); }
-  .viewer-foot .cap:has(+ .viewer-desc:not([hidden])) { font-weight: 600; }
-  .viewer-desc { margin: 0; max-width: 68ch; max-height: 26vh; overflow: auto; text-align: left; font-size: var(--fs-sm); line-height: 1.5; pointer-events: auto; }
-  .viewer-hint { margin: 0; font-size: var(--fs-xs); color: var(--muted); }
-  .viewer-hint .touch { display: none; }
-  /* Touch screens pinch instead of using buttons */
-  @media (hover: none) and (pointer: coarse) {
-    .viewer-zoom { display: none; }
-    .viewer-hint .mouse { display: none; }
-    .viewer-hint .touch { display: inline; }
-  }
-
-  /* Skip link for keyboard and screen-reader users */
-  .skip { position: absolute; left: 12px; top: -60px; z-index: 20; background: var(--fg); color: var(--bg); padding: 0.5rem 0.75rem; font-size: var(--fs-sm); }
-  .skip:focus { top: 12px; }
-
-  /* Experience log */
-  .log { list-style: none; margin: 0; padding: 0; }
-  .entry { display: grid; grid-template-columns: 10.625rem 1fr; gap: 0.5rem 2rem; padding-block: 1.5rem; border-top: 1px solid var(--line); }
-  .entry:first-child { border-top: 1px solid var(--line); }
-  .when { display: grid; gap: 0.25rem; align-content: start; font-size: var(--fs-sm); color: var(--muted); padding-top: 0.375rem; font-variant-numeric: tabular-nums; }
-  .when strong { color: var(--fg); font-weight: 700; }
-  .entry-body { min-width: 0; display: grid; gap: 0.75rem; }
-  .entry h3 { font-size: var(--fs-lg); font-weight: 600; line-height: 1.15; letter-spacing: var(--track-lg); }
-  .entry .prog { font-weight: 700; }
-  .points { margin: 0; padding-left: 1.1em; display: grid; gap: 0.5rem; color: var(--muted); max-width: 68ch; }
-  .points li::marker { content: "–  "; color: var(--mark); }
-
-  /* Activities */
-  .acts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 2.5rem; }
-  .act { padding-block: 1.25rem; border-top: 1px solid var(--line); display: grid; gap: 0.5rem; align-content: start; min-width: 0; }
-  .act h3 { font-size: var(--fs-md); font-weight: 500; }
-  .act p { color: var(--muted); font-size: var(--fs-base); }
-
-  /* Skills */
-  .skills { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13.75rem, 1fr)); border-top: 1px solid var(--line); }
-  .skills li { padding: 0.75rem 0; border-bottom: 1px solid var(--line); font-size: var(--fs-base); }
-  .certs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 1rem; }
-  .certs li { padding-top: 1rem; border-top: 1px solid var(--line); display: grid; gap: 0.25rem; align-content: start; min-width: 0; }
-  .certs strong { font-family: var(--display); font-size: var(--fs-md); font-weight: 600; line-height: 1.2; letter-spacing: var(--track-md); }
-  .certs span { color: var(--muted); font-size: var(--fs-base); }
+  /* About */
+  .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; }
+  .about p { margin: 0 0 1rem; max-width: 56ch; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--edge); align-self: start; }
+  .stats a { padding: 1.1rem 1rem 1.2rem 0; border-bottom: 1px solid var(--edge); text-decoration: none; display: grid; gap: .3rem; }
+  .stats a:nth-child(even) { padding-left: 1.1rem; border-left: 1px solid var(--edge); }
+  .stats b { font-family: var(--display); font-weight: 400; font-size: 2.4rem; line-height: 1; }
+  .stats span { font-size: .95rem; color: var(--muted); }
 
   /* Contact */
-  .contact h2.big { font-size: var(--fs-2xl); font-weight: 400; line-height: 1; letter-spacing: var(--track-2xl); }
-  .email-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem 1.25rem; padding-block: 1rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .email { font-family: var(--display); font-size: var(--fs-xl); letter-spacing: var(--track-xl); line-height: 1.2; user-select: all; word-break: break-all; min-width: 0; }
-  button.copy { font: 500 var(--fs-sm) var(--body); cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--fg); padding: 0.5rem 0.75rem; border-radius: 0; transition: transform 160ms ease-out; touch-action: manipulation; }
-  button.copy:active { background: var(--fg); color: var(--bg); transform: scale(.97); transition-duration: 100ms; }
-  footer { padding-block: 1.5rem 3rem; color: var(--muted); font-size: var(--fs-sm); display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+  .contact-line { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; font-size: 1.15rem; }
+  .btn { font: inherit; font-size: .95rem; background: var(--panel); color: var(--ink); border: 1px solid var(--edge); border-radius: 8px; padding: .45rem .85rem; cursor: pointer; text-decoration: none; }
+  .btn:hover { border-color: #b9b9b9; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .site-foot { border-top: 1px solid var(--edge); padding: 1.4rem 0 2rem; font-size: .92rem; color: var(--muted); }
+  .site-foot .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 
-  @media (max-width: 880px) {
-    .row { grid-template-columns: 1fr; }
-    .chapter-head { grid-template-columns: 1fr; padding-block: 3.5rem 2rem; }
-    .featured { grid-template-columns: 1fr; }
-    .certs { grid-template-columns: 1fr; gap: 1.25rem; }
-    .titleblock { grid-template-columns: repeat(2, 1fr); }
-    .titleblock > div:nth-child(3) { border-left: 0; }
-    .titleblock > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  /* Project page */
+  #project[hidden], #home[hidden] { display: none; }
+  .p-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.4rem 0 0; font-size: .98rem; }
+  .p-bar a { text-decoration: none; color: var(--muted); }
+  .p-bar a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  .p-bar .pn { display: flex; gap: .5rem; color: var(--muted); }
+  .p-head { padding: clamp(1.8rem, 4vw, 2.8rem) 0 1.6rem; max-width: 60rem; }
+  .p-head .kick { font-size: .95rem; color: var(--muted); margin: 0 0 .6rem; }
+  .p-head h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.5rem, 5.5vw, 4rem); line-height: 1; margin: 0 0 .7rem; }
+  .p-head .sub { font-size: 1.25rem; margin: 0; max-width: 46ch; }
+
+  .show { margin: .4rem 0 0; }
+  .show-stage { position: relative; background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 10; max-height: 74vh; width: 100%; display: grid; place-items: center; }
+  .show-stage img, .show-stage video { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+  .show-stage video { cursor: default; }
+  .show-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.2rem; padding: .85rem 0 0; }
+  .show-cap { margin: 0; font-size: 1rem; max-width: 70ch; }
+  .show-cap .d { display: block; color: var(--muted); margin-top: .3rem; font-size: .97rem; }
+  .show-ctrl { display: flex; gap: .5rem; align-items: center; flex-shrink: 0; }
+  .show-ctrl .count { font-size: .92rem; color: var(--muted); min-width: 3.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+  .thumbs { display: flex; gap: .55rem; margin: 1rem 0 0; padding: 0 0 .3rem; list-style: none; overflow-x: auto; }
+  .thumbs button { flex: 0 0 auto; width: 92px; height: 66px; padding: 0; border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; background: var(--panel); cursor: pointer; opacity: .55; }
+  .thumbs button[aria-current="true"] { opacity: 1; border-color: var(--ink); }
+  .thumbs img, .thumbs video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+  .p-body { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2.5rem; padding: 3rem 0 1rem; border-top: 1px solid var(--edge); margin-top: 2.6rem; }
+  .p-side dl { margin: 0; display: grid; gap: 1rem; font-size: .97rem; }
+  .p-side dt { color: var(--muted); font-size: .88rem; margin-bottom: .1rem; }
+  .p-side dd { margin: 0; }
+  .p-main h2 { font-family: var(--display); font-weight: 400; font-size: 1.85rem; line-height: 1.1; margin: 0 0 .9rem; }
+  .p-main section + section { margin-top: 2.8rem; }
+  .p-main p, .p-main li { max-width: 68ch; }
+  .p-main ul.pts { margin: 0; padding-left: 1.1rem; display: grid; gap: .8rem; }
+  .p-main .big { font-family: var(--display); font-size: 1.7rem; line-height: 1.2; margin: 0 0 .8rem; }
+  .features { list-style: none; margin: 1.2rem 0 0; padding: 0; border-top: 1px solid var(--edge); }
+  .features li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--edge); }
+  .features li span:first-child { color: var(--muted); font-size: .95rem; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; counter-reset: s; }
+  .steps li { background: var(--panel); border-radius: 10px; padding: 1rem 1.1rem; counter-increment: s; }
+  .steps li::before { content: counter(s); font-family: var(--display); font-size: 1.6rem; line-height: 1; display: block; margin-bottom: .4rem; }
+  .steps .when { display: block; font-size: .88rem; color: var(--muted); }
+  .steps b { display: block; font-weight: 600; margin: .15rem 0 .2rem; }
+  .pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin: 1rem 0 0; }
+  .pics.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pics figure { margin: 0; }
+  .pics .box { background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 3; }
+  .pics img, .pics video { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+  .pics video { cursor: default; }
+  .pics figcaption { font-size: .93rem; color: var(--muted); margin-top: .5rem; text-align: center; }
+  .stage + .stage { margin-top: 2.2rem; }
+  .stage h3 { font-family: var(--display); font-weight: 400; font-size: 1.4rem; margin: 0 0 .3rem; }
+  .stage p { margin: 0; }
+  .embed { margin-top: 1.2rem; border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; }
+  .embed iframe { width: 100%; height: 560px; border: 0; }
+  .p-next { border-top: 1px solid var(--edge); margin: 3rem 0 0; padding: 1.6rem 0 2.4rem; display: flex; justify-content: space-between; gap: 1rem; }
+  .p-next a { text-decoration: none; display: grid; gap: .2rem; }
+  .p-next a span { font-size: .88rem; color: var(--muted); }
+  .p-next a b { font-family: var(--display); font-weight: 400; font-size: 1.5rem; }
+  .p-next a:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .p-next .r { text-align: right; }
+
+  /* Lightbox */
+  .lb { border: 0; padding: 0; margin: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; background: rgba(255,255,255,.98); }
+  .lb::backdrop { background: rgba(255,255,255,.98); }
+  .lb-inner { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .lb-top { display: flex; justify-content: space-between; align-items: center; padding: .9rem 1.2rem; gap: 1rem; }
+  .lb-top .count { color: var(--muted); font-size: .92rem; }
+  .lb-top div { display: flex; gap: .5rem; }
+  .lb-stage { overflow: auto; display: grid; place-items: center; padding: 0 1.2rem; }
+  .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
+  .lb-stage.zoom { place-items: start center; }
+  .lb-stage.zoom img { max-width: none; max-height: none; width: 200%; cursor: zoom-out; }
+  .lb-foot { padding: .8rem 1.2rem 1.3rem; max-width: 62rem; margin: 0 auto; text-align: center; }
+  .lb-foot .t { font-family: var(--display); font-size: 1.35rem; margin: 0; }
+  .lb-foot .m { color: var(--muted); font-size: .93rem; margin: .1rem 0 0; }
+  .lb-foot .d { margin: .5rem auto 0; font-size: .98rem; max-width: 70ch; }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .intro, .about { grid-template-columns: 1fr; gap: 1.5rem; }
+    .p-body { grid-template-columns: 1fr; gap: 2rem; }
+    .pics.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 600px) {
-    .entry { grid-template-columns: 1fr; }
-    .when { padding-top: 0; grid-auto-flow: column; justify-content: start; gap: 0.75rem; }
-    .acts { grid-template-columns: 1fr; }
-    .spec { grid-template-columns: 1fr; }
-    .spec dt { border-bottom: 0; padding-bottom: 0; }
-    .titleblock > div { padding: 0.75rem; }
+    .grid { grid-template-columns: 1fr; gap: 2.2rem; }
+    .site-head nav { gap: 1rem; }
+    .steps, .pics, .pics.three { grid-template-columns: 1fr; }
+    .features li { grid-template-columns: 1fr; gap: .1rem; }
+    .show-bar { flex-direction: column; }
+    .show-stage { aspect-ratio: 4 / 3; }
+    .embed iframe { height: 460px; }
   }
-  /* ---------- Motion ---------- */
-  /* Background construction points are drawn once and stay still: no full-screen moving backgrounds */
-  #field { position: fixed; top: 0; left: 0; width: 100%; height: 100lvh; z-index: 0; pointer-events: none; }
-  main { position: relative; z-index: 1; }
-
-  /* Name: letters rise into place once on load */
-  .hero h1 .ch { display: inline-block; animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
-  @keyframes rise { from { transform: translateY(.45em); opacity: 0; } to { transform: none; opacity: 1; } }
-  .fade-in { animation: fadeUp .8s cubic-bezier(.2,.7,.2,1) both; }
-  @keyframes fadeUp { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
-
-  /* Dimension line draws outward from the label */
-  .dim::before { transform-origin: 100% 50%; animation: draw 1s .7s cubic-bezier(.6,0,.2,1) both; }
-  .dim::after { transform-origin: 0 50%; animation: draw 1s .7s cubic-bezier(.6,0,.2,1) both; }
-  .dim i { animation: fadeUp .4s 1.6s both; }
-  @keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-
-  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-  /* Reduced motion keeps feedback, as short cross-fades instead of slides and springs */
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition-property: opacity, color, background-color !important; transition-duration: .15s !important; }
-    button.copy:active, button.shot:active, .gallery button.frame:active, .mat:active, .switch-btn:active { transform: none; }
-  }
-  /* Less transparency: floating chrome turns solid */
-  @media (prefers-reduced-transparency: reduce) {
-    nav, .viewer-bar, .viewer-foot { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
-    nav::after { display: none; }
-    nav.edge { border-bottom: 1px solid var(--line); }
-  }
-  /* More contrast: solid chrome with a defined edge, darker rules */
-  @media (prefers-contrast: more) {
-    :root { --line: #777777; --material: var(--bg); }
-    nav, .viewer-bar, .viewer-foot { -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid var(--line); }
-    nav::after { display: none; }
-  }
-  /* Softer images: the scans are bright white paper, so tone them down to sit on the drafting-paper background */
-  img:not(.stamp img), video { filter: brightness(.86) contrast(.96); }
-  .gallery img.contain { background: #dddddd; }
-
-  /* =====================================================================
-     Theme: ink-blue line work on pastel paper.
-     ===================================================================== */
-  :root {
-    --ink: #000000;
-    --ink-soft: rgba(0, 0, 0, .14);
-    --edge: #111;
-    --lilac: #f2f2f2;
-    --butter: #e6e6e6;
-    --cyan: #f7f7f7;
-    --pink: #ececec;
-    --bg: #ffffff;
-    --sheet: #ffffff;
-    --fg: var(--ink);
-    --muted: var(--ink);
-    --line: rgba(0, 0, 0, .28);
-    --accent: var(--ink);
-    --mark: var(--ink);
-    --material: rgba(255, 255, 255, .62);
-    --display: "Instrument Serif", ui-serif, Georgia, serif;
-    --body: "Afacad", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --pop: 2px 3px 0 var(--ink-soft);
-    --pop-lg: 4px 5px 0 var(--ink-soft);
-    --fs-body: 1.1875rem;
-    --fs-base: 1.0625rem;
-  }
-  html { background: var(--bg); }
-  body {
-    background: #ffffff;
-    color: var(--ink); padding-bottom: 6rem;
-  }
-  #field { display: none; }
-  img, video { filter: none !important; }
-  a { color: var(--ink); }
-  ::selection { background: #e5e5e5; color: #111; }
-  h1, h2, h3, h4, h5 { font-weight: 400 !important; color: var(--ink); }
-  strong, b { font-weight: 600; }
-  .points strong, .stage p strong, .lede strong, .spec strong, .steps span strong { background: none; }
-
-  /* Pills: the basic button shape everywhere */
-  button.copy, .desk-reset {
-    font: 500 var(--fs-sm)/1 var(--body); color: var(--ink); background: #fff; border: 1px solid var(--edge); border-radius: 8px;
-    padding: 0.55rem 1rem; box-shadow: var(--pop); transition: transform 120ms ease-out, box-shadow 120ms ease-out;
-  }
-  button.copy:active, .desk-reset:active { background: var(--butter); color: var(--ink); transform: translate(2px, 3px); box-shadow: 0 0 0 transparent; }
-  button.copy:disabled:active { background: #fff; transform: none; box-shadow: var(--pop); }
-
-  /* Nav */
-  nav { background: var(--material); }
-  nav::after { background: linear-gradient(rgba(255, 255, 255, .7), rgba(255, 255, 255, 0)); }
-  .mark { font-family: var(--display); font-weight: 400; font-size: 1.6rem; letter-spacing: 0; }
-  .navlinks { gap: 0.5rem; font-family: var(--display); font-size: 1.15rem; font-weight: 400; }
-  .navlinks a { border: 1px solid var(--edge); border-radius: 8px; padding: 0.15rem 1rem 0.25rem; background: var(--lilac); box-shadow: var(--pop); text-decoration: none !important; transition: transform 120ms ease-out, box-shadow 120ms ease-out; }
-  .navlinks a:nth-child(2) { background: var(--butter); }
-  .navlinks a:nth-child(3) { background: var(--cyan); }
-  .navlinks a[aria-current="true"] { background: var(--ink); color: #fff; }
-  .navlinks a:active { transform: translate(2px, 3px); box-shadow: none; opacity: 1; }
-  @media (max-width: 600px) { .navlinks { overflow: visible; gap: 0.5rem; padding-bottom: 0.5rem; } }
-
-  /* Hero: the desk */
-  .hero2 { padding-top: 2.5rem; }
-  .hero2-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; }
-  .hero2 h1 { font-family: var(--display); font-size: clamp(3.4rem, 9vw, 6.5rem); line-height: .92; letter-spacing: -0.01em; }
-  .hero2 h1 .ch { display: inline-block; white-space: pre; animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
-  .hero-sub { font-family: var(--display); font-size: clamp(1.35rem, 2.7vw, 2.05rem); line-height: 1.18; max-width: 32ch; margin-top: 0.75rem; }
-  .chips { list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .chip { border: 1px solid var(--edge); border-radius: 8px; padding: 0.25rem 0.85rem 0.3rem; background: #fff; box-shadow: var(--pop); font-size: var(--fs-sm); font-weight: 500; }
-  .chip:nth-child(3n+1) { background: var(--lilac); } .chip:nth-child(3n+2) { background: var(--butter); } .chip:nth-child(3n) { background: var(--cyan); }
-  .chip a { text-decoration: none; }
-  .hero2 .stamp { position: relative; top: auto; right: auto; flex: none; width: clamp(110px, 14vw, 170px); color: var(--ink); }
-  .hero2 .stamp .disc { fill: var(--butter); }
-  .hero2 .stamp text { font-family: var(--body); font-size: 9px; font-weight: 600; letter-spacing: .12em; }
-  .hero2 .stamp .core { font-family: var(--display); font-size: 40px; font-weight: 400; letter-spacing: 0; }
-  @media (max-width: 600px) { .hero2-top { flex-direction: column-reverse; } .hero2 .stamp { width: 96px; } }
-
-  .desk {
-    position: relative; margin-top: 2rem; height: 600px; overflow: hidden; touch-action: pan-y;
-    border: 1px solid var(--edge); border-radius: 12px; box-shadow: var(--pop-lg);
-    background-color: #f7f7f7;
-    background-image: linear-gradient(rgba(0,0,0,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.06) 1px, transparent 1px);
-    background-size: 28px 28px; background-position: -1px -1px;
-  }
-  .desk-item {
-    position: absolute; display: grid; gap: 4px; margin: 0; padding: 7px 7px 0; background: #fff; color: var(--ink);
-    border: 1px solid var(--edge); border-radius: 12px; box-shadow: none;
-    cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; text-align: left; font: inherit;
-    transform-origin: 50% 50%; will-change: transform;
-  }
-  .desk-item:active { cursor: grabbing; }
-  .desk-item img { display: block; width: 100%; height: auto; border-radius: 6px; pointer-events: none; }
-  .desk-label { font-family: var(--display); font-size: 1.05rem; line-height: 1.1; padding: 2px 3px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .desk-note {
-    position: absolute; right: 2%; bottom: 7%; z-index: 1; width: 13rem; margin: 0; padding: 0.9rem 1rem 1rem;
-    background: var(--butter); border: 1px solid var(--edge); border-radius: 4px; box-shadow: var(--pop);
-    font-family: var(--display); font-size: 1.3rem; line-height: 1.15; transform: rotate(3deg);
-  }
-  .desk-reset { position: absolute; left: 1rem; bottom: 1rem; z-index: 900; }
-  @media (max-width: 600px) {
-    .desk { height: 800px; border-radius: 12px; margin-top: 1.5rem; }
-    .desk-note { right: 4%; bottom: 2.5%; width: 11rem; font-size: 1.1rem; padding: 0.6rem 0.75rem 0.7rem; }
-    .desk-label { font-size: 0.9rem; }
-  }
-
-  /* Switch: three big pills */
-  .switch { margin-top: 2.5rem; gap: 1rem; border: 0; background: none; }
-  .switch-btn { border: 1px solid var(--edge) !important; border-radius: 12px; background: var(--lilac); box-shadow: var(--pop-lg); padding: 1.1rem 1.25rem 1.2rem; transition: transform 120ms ease-out, box-shadow 120ms ease-out; }
-  .switch-btn:nth-child(2) { background: var(--butter); }
-  .switch-btn:nth-child(3) { background: var(--cyan); }
-  .switch-name { font-size: clamp(1.9rem, 3.6vw, 2.6rem); }
-  .switch-note { font-size: var(--fs-sm); }
-  .switch-btn[aria-selected="true"] { background: var(--ink); color: #fff; }
-  .switch-btn[aria-selected="true"] .switch-name, .switch-btn[aria-selected="true"] .switch-note { color: #fff; }
-  .switch-btn:active { transform: translate(3px, 4px); box-shadow: none; }
-  @media (max-width: 600px) { .switch { gap: 0.5rem; } .switch-btn { border-radius: 10px; padding: 0.8rem 0.7rem 0.9rem; } }
-
-  /* Chapters and sections */
-  .chapter-head { border-bottom: 0; padding-block: 4rem 1.5rem; }
-  .chapter-title { font-size: clamp(4rem, 10vw, 7.5rem); line-height: .9; color: var(--ink); text-shadow: none; }
-  .chapter-lede { font-size: clamp(1.25rem, 2.3vw, 1.6rem); }
-  .chapter-index a { border: 1px solid var(--edge); border-radius: 8px; padding: 0.15rem 0.85rem 0.25rem; background: #fff; box-shadow: var(--pop); text-decoration: none; }
-  section { border-bottom: 0; padding-block: 2.5rem; }
-  .row > aside h2, .record-head h4, .sub-head {
-    justify-self: start; align-self: start; display: inline-block; font-family: var(--display); font-size: 1.55rem; line-height: 1.1;
-    padding: 0.3rem 1rem 0.4rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--butter); box-shadow: var(--pop);
-  }
-  #experience .row > aside h2 { background: var(--lilac); }
-  #drawings .row > aside h2 { background: var(--cyan); }
-  .record-head h4 { background: var(--cyan); }
-  .sub-head { background: var(--lilac); }
-
-  /* Cards */
-  .featured, .entry, .stage, .callouts li, .steps li, .contact .chapter-side {
-    background: rgba(255, 255, 255, .78); border: 1px solid var(--edge) !important; border-radius: 12px; box-shadow: var(--pop-lg);
-  }
-  .featured { padding: clamp(1rem, 2.5vw, 1.75rem); }
-  .featured h3 { font-size: clamp(3rem, 6vw, 4.5rem); }
-  .featured .intro p.big { font-family: var(--display); font-size: 1.6rem; font-weight: 400; }
-  .spec { border-top: 1px solid var(--line); }
-  .spec dt, .spec dd { border-bottom: 1px solid var(--line); }
-  .callouts { border-left: 0; display: grid; gap: 0.6rem; }
-  .callouts li { padding: 0.8rem 1rem; border-radius: 10px; }
-  .callouts li:nth-child(3n+1) { background: #f5f5f5; } .callouts li:nth-child(3n+2) { background: #f7f7f7; } .callouts li:nth-child(3n) { background: #f5f5f5; }
-  .callouts li::before { display: none; }
-  .steps { border-top: 0; gap: 0.75rem; }
-  .steps li, .steps li + li { padding: 1rem !important; border-radius: 10px; }
-  .steps li::before, .stage-text::before { font-family: var(--display); color: var(--ink); width: 2.1rem; height: 2.1rem; display: grid; place-items: center; border: 1px solid var(--edge); border-radius: 50%; background: var(--butter); font-size: 1.25rem; line-height: 1; }
-  .steps strong { font-size: 1.6rem; font-weight: 400; }
-  .record-head { border-bottom: 0; padding-bottom: 0.5rem; }
-  .stage { padding: 1.1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--edge); }
-  .stage h5 { font-size: 1.6rem; }
-  .log .entry { padding: 1.25rem; margin-bottom: 1rem; }
-  .entry h3 { font-size: 2rem; }
-  .entry .prog { font-weight: 600; }
-  .points li::marker { color: var(--ink); }
-  .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .tags li { font-size: 0.8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 0.2rem 0.65rem 0.25rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--lilac); }
-  .tags li:nth-child(3n+2) { background: var(--butter); } .tags li:nth-child(3n) { background: var(--cyan); }
-
-  /* Photos and frames */
-  .shot, .gallery .frame, .gallery a, .gallery button.frame, .mat { border: 1px solid var(--edge) !important; border-radius: 10px; box-shadow: var(--pop); overflow: hidden; }
-  .mat { background: #fff; }
-  .lead .shot { border-radius: 12px; box-shadow: var(--pop-lg); }
-  .cap, .gallery figcaption, .art-meta { color: var(--ink); }
-  .art-title { font-family: var(--display); font-size: 1.35rem; font-weight: 400; }
-
-  /* Contact */
-  .contact .chapter-side { padding: 1.5rem; }
-  .contact .email { font-size: clamp(1.8rem, 4vw, 2.8rem); }
-  .contact .email-line { border-bottom: 1px solid var(--line); }
-
-  /* Footer ticker */
-  footer { padding-block: 3rem 1rem; font-size: var(--fs-sm); }
-  html { overflow-x: clip; }
-  .ticker { overflow: hidden; border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge); margin: 0 calc(50% - 50vw) 1.5rem; padding: 0.55rem 0; background: rgba(255, 255, 255, .5); }
-  .ticker-track { display: flex; width: max-content; gap: 1.75rem; font-family: var(--display); font-size: 1.35rem; white-space: nowrap; animation: tick 60s linear infinite; }
-  .ticker-track i { font-style: italic; }
-  .ticker-track span::after { content: "✦"; margin-left: 1.75rem; color: var(--pink); }
-  @keyframes tick { to { transform: translateX(-50%); } }
-
-  /* Floating contact dock */
-  .dock {
-    position: fixed; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 6; transform: translateX(-50%);
-    display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.5rem 0.45rem 1rem;
-    background: var(--material); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
-    border: 1px solid var(--edge); border-radius: 8px; box-shadow: var(--pop-lg); font-family: var(--display); font-size: 1.25rem; color: var(--ink);
-    white-space: nowrap;
-  }
-  @media (max-width: 600px) { .dock { font-size: 1.1rem; gap: 0.5rem; padding: 0.35rem 0.4rem 0.35rem 0.8rem; } .dock-btn { width: 2rem; height: 2rem; } }
-  .dock-dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--pink); border: 1px solid var(--edge); }
-  .dock-sep { width: 1.5px; height: 1.4rem; background: var(--ink); opacity: .5; }
-  .dock-btn { width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border: 1px solid var(--edge); border-radius: 50%; background: var(--butter); text-decoration: none; font: 700 0.95rem var(--body); transition: transform 120ms ease-out; }
-  .dock-btn:nth-of-type(2) { background: var(--lilac); }
-  .dock-btn svg { width: 1.15rem; height: 1.15rem; }
-  .dock-btn:active { transform: scale(.92); opacity: 1; }
-  html.viewing .dock { display: none; }
-
-  /* Viewer chrome */
-  .viewer-bar, .viewer-foot { background: rgba(255, 255, 255, .7); }
-  .viewer-scrim { background: #ffffff; }
-  .viewer-stage img { border: 1px solid var(--edge); border-radius: 10px; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ticker-track { animation: none; }
-    .desk-item { transition: none; }
-  }
-  @media (prefers-reduced-transparency: reduce) { .dock { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
-
-  /* Medi-Pod: its own full-width section inside STEM */
-  .mp-section { padding-top: 1rem; }
-  .mp-section > .row { grid-template-columns: 1fr; }
-  .mp-head { display: grid; gap: 0.75rem; justify-items: start; margin: 0 0 2rem; padding: 2rem 2rem 1.75rem; border: 1px solid var(--edge); border-radius: 12px;
-    background: #f2f2f2; box-shadow: var(--pop-lg); }
-  .mp-kicker { margin: 0; font-size: 1rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 0.2rem 0.8rem 0.25rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--pink); color: var(--ink); }
-  .mp-title { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(3.5rem, 9vw, 6.5rem); line-height: .95; color: var(--ink); text-shadow: none; }
-  .mp-jump { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-self: stretch; }
-  .mp-jump a { border: 1px solid var(--edge); border-radius: 8px; padding: 0.2rem 0.9rem 0.3rem; background: #fff; box-shadow: var(--pop); text-decoration: none; color: var(--ink); }
-  .mp-jump a:active { transform: translate(2px, 3px); box-shadow: none; }
-  #medi-pod-overview, #medi-pod-story, #process { scroll-margin-top: 1.5rem; }
-  .chip-hot { background: var(--ink) !important; }
-  .chip-hot a { color: #fff !important; }
-  @media (max-width: 600px) { .mp-head { padding: 1.5rem 1.25rem 1.25rem; border-radius: 12px; } }
-
-  /* Desk pieces are links now */
-  .desk-item { cursor: pointer; }
-  .desk-where { position: absolute; top: 10px; right: 10px; font: 600 0.7rem/1 var(--body); letter-spacing: .05em; text-transform: uppercase; color: var(--ink);
-    padding: 0.3rem 0.55rem 0.35rem; background: rgba(255, 255, 255, .9); border: 1px solid var(--edge); border-radius: 8px; pointer-events: none; }
-  .flash { animation: flash 2s ease-out; border-radius: 10px; }
-  @keyframes flash { 0%, 35% { outline: 2px solid var(--fg); outline-offset: 6px; } 100% { outline: 3px solid transparent; outline-offset: 12px; } }
-  @media (prefers-reduced-motion: reduce) { .flash { animation-duration: .01s; outline: 2px solid var(--fg); } }
-
-  /* Dragging pieces never selects text on the page */
-  .desk { -webkit-user-select: none; user-select: none; }
-
-  /* =====================================================================
-     Project layout: numbered index tiles, numbered project headers, image pairs with captions underneath.
-     ===================================================================== */
-  .proj-index { list-style: none; margin: 1.25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-  .proj-index.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 44rem; }
-  .proj-tile { position: relative; display: grid; grid-template-rows: auto auto; height: 100%; text-decoration: none; color: var(--ink);
-    background: #fff; border: 1px solid var(--edge); border-radius: 10px; box-shadow: var(--pop-lg); overflow: hidden;
-    transition: transform 120ms ease-out, box-shadow 120ms ease-out; }
-  .proj-tile:active { transform: translate(3px, 4px); box-shadow: none; opacity: 1; }
-  .proj-thumb { aspect-ratio: 4 / 3; overflow: hidden; border-bottom: 1px solid var(--edge); background: #f7f7f7;
-    background-image: linear-gradient(rgba(0,0,0,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.07) 1px, transparent 1px); background-size: 20px 20px; }
-  .proj-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .proj-thumb.text { display: grid; place-items: center; padding: 1rem; text-align: center; font-family: var(--display); font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.1; }
-  .proj-label { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.55rem 0.85rem 0.65rem; background: var(--lilac); }
-  .proj-index li:nth-child(3n+2) .proj-label { background: var(--butter); }
-  .proj-index li:nth-child(3n) .proj-label { background: var(--cyan); }
-  .proj-label b { font-family: var(--display); font-weight: 400; font-size: 2rem; line-height: 1; }
-  .proj-label span { font-size: var(--fs-sm); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; line-height: 1.2; }
-  @media (max-width: 760px) { .proj-index { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; } .proj-label b { font-size: 1.6rem; }
-    .proj-index li:last-child:nth-child(odd) { grid-column: 1 / -1; } .proj-index li:last-child:nth-child(odd) .proj-thumb { aspect-ratio: 8 / 3; } }
-
-  /* Numbered project header: number, title with its date, and one button on the right */
-  .proj-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.5rem 1rem;
-    padding-bottom: 1rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
-  .proj-num { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; border: 1px solid var(--edge); border-radius: 50%;
-    background: var(--butter); box-shadow: var(--pop); font-family: var(--display); font-size: 1.9rem; line-height: 1; color: var(--ink); }
-  .proj-name { display: grid; gap: 0.15rem; min-width: 0; }
-  .proj-name h3 { font-family: var(--display); font-size: clamp(1.9rem, 3.6vw, 2.6rem) !important; line-height: 1.02; }
-  .proj-meta { font-size: var(--fs-sm); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
-  .proj-btn { justify-self: end; white-space: nowrap; border: 1px solid var(--edge); border-radius: 8px; padding: 0.3rem 1rem 0.4rem; background: #fff;
-    box-shadow: var(--pop); text-decoration: none; color: var(--ink); font-weight: 500; font-size: var(--fs-sm); transition: transform 120ms ease-out, box-shadow 120ms ease-out; }
-  .proj-btn:active { transform: translate(2px, 3px); box-shadow: none; opacity: 1; }
-  @media (max-width: 600px) {
-    .proj-head { grid-template-columns: auto minmax(0, 1fr); }
-    .proj-btn { grid-column: 1 / -1; justify-self: start; }
-    .proj-num { width: 2.75rem; height: 2.75rem; font-size: 1.6rem; }
-  }
-
-  /* Medi-Pod uses the same header, sitting on its own card */
-  .mp-head.proj-card { display: block; padding: 1.5rem 1.75rem 1.25rem; background: #fff; }
-  .mp-head.proj-card .proj-head { margin-bottom: 1rem; width: 100%; }
-  .mp-head.proj-card .mp-title { font-size: clamp(2.6rem, 6vw, 4.25rem) !important; text-shadow: none; }
-  .mp-head.proj-card .proj-num { width: 4rem; height: 4rem; font-size: 2.4rem; background: var(--pink); }
-
-  /* Programs: one centered column of numbered projects */
-  #experience > .row { grid-template-columns: 1fr; }
-  #experience .log { max-width: 56rem; margin-inline: auto; width: 100%; }
-  .log .entry.proj { display: block; padding: clamp(1.25rem, 3vw, 2rem); margin-bottom: 1.5rem; scroll-margin-top: 5rem; }
-  .entry.proj .entry-body { gap: 1rem; }
-  .proj-lead { font-size: var(--fs-body); }
-  .proj-lead strong { font-weight: 600; }
-
-  /* Image pairs, captions centered underneath */
-  .proj .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1rem; margin-top: 0.5rem; }
-  .proj .gallery figure.feature { grid-row: auto; }
-  .proj .gallery a, .proj .gallery .frame, .proj .gallery figure.feature a, .proj .gallery figure.feature .frame { aspect-ratio: 4 / 3; }
-  .proj .gallery figcaption { text-align: center; font-size: var(--fs-sm); line-height: 1.4; padding-inline: 0.25rem; }
-  @media (max-width: 480px) { .proj .gallery { grid-template-columns: 1fr; } }
-
-  /* Art: a curved, always-turning gallery of every piece (inspired by futadesign.com) */
-  .spin-wrap { margin: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(2.5rem, 6vw, 4rem); scroll-margin-top: 5rem; }
-  .gallery-title { margin: 0 0 clamp(1rem, 2.5vw, 1.75rem); }
-  .spin { position: relative; perspective: 1100px; display: grid; gap: 1rem; overflow: hidden; touch-action: pan-y; cursor: grab;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-  .spin.grabbing { cursor: grabbing; }
-  .spin-row { position: relative; height: 12rem; transform-style: preserve-3d; pointer-events: none; }   /* tiles sit behind the row plane in 3D, so only they take the pointer */
-  .spin-tile { pointer-events: auto; }
-  .spin-tile { position: absolute; left: 0; top: 0; height: 100%; padding: 0; margin: 0; border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; background: #fff; cursor: inherit; will-change: transform; }
-  .spin-tile img { display: block; height: 100%; width: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; user-select: none; }
-  .spin-note { text-align: center; margin-top: 0.75rem; }
-  @media (max-width: 600px) { .spin-row { height: 7.5rem; } .spin { gap: 0.6rem; perspective: 700px; } }
-
-  /* Hyperbike: looping screen recording from Blender beside a short note */
-  .clip-row { display: grid; grid-template-columns: minmax(0, 15rem) 1fr; gap: 1.5rem; align-items: center; margin-top: 0.75rem; }
-  .clip-frame { border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; background: #111; aspect-ratio: 9 / 16; }
-  .clip-frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .clip-text h4 { margin: 0 0 0.4rem; }
-  @media (max-width: 600px) { .clip-row { grid-template-columns: 1fr; justify-items: center; text-align: center; } .clip-frame { width: min(16rem, 100%); } }
-
-  .post-embed { margin-top: 1rem; display: grid; gap: 0.5rem; justify-items: start; }
-  .post-embed h4 { margin: 0; }
-  .post-embed iframe { width: 100%; max-width: 504px; border: 1px solid var(--edge); border-radius: 10px; background: #fff; }
-
-  /* Hyperbike: the six renders laid out like the original presentation sheet. Each picture opens in the viewer with its story. */
-  .proj .gallery.collage { grid-template-columns: 921fr 921fr 840fr; grid-template-rows: 714fr 630fr 642fr; gap: 0.6rem; aspect-ratio: 2700 / 2010; }
-  .proj .gallery.collage figure { display: block; min-height: 0; }
-  .proj .gallery.collage .frame { aspect-ratio: auto; height: 100%; position: relative; }
-  .proj .gallery.collage img { width: 100%; height: 100%; object-fit: cover; }
-  .collage .c1 { grid-column: 1 / 3; grid-row: 1 / 3; }
-  .collage .c2 { grid-column: 3; grid-row: 1; }
-  .collage .c3 { grid-column: 3; grid-row: 2; }
-  .collage .c4 { grid-column: 1; grid-row: 3; }
-  .collage .c5 { grid-column: 2; grid-row: 3; }
-  .collage .c6 { grid-column: 3; grid-row: 3; }
-  .collage .chip { position: absolute; top: 8px; left: 8px; font: 600 0.7rem/1 var(--body); letter-spacing: .05em; text-transform: uppercase; color: var(--ink); background: rgba(255, 255, 255, .92); border: 1px solid var(--line); border-radius: 999px; padding: 5px 9px; pointer-events: none; }
-  @media (max-width: 600px) {
-    .proj .gallery.collage { grid-template-columns: 1fr 1fr; grid-template-rows: none; aspect-ratio: auto; }
-    .proj .gallery.collage .frame { aspect-ratio: 4 / 3; height: auto; }
-    .collage figure[class^="c"] { grid-column: auto; grid-row: auto; }
-    .collage figure.c1 { grid-column: 1 / -1; }
-    .collage .chip { top: 6px; left: 6px; font-size: 0.6rem; padding: 4px 7px; }
-  }
-
-  /* Art sections get the same numbered header */
-  .art-sec > .row { grid-template-columns: 1fr; }
-  .art-sec .proj-head { max-width: none; }
-  /* Chapter heads with an index: title and lede on top, the numbered tiles run full width underneath */
-  .chapter-head:has(.proj-index) .chapter-side { display: contents; }
-  .chapter-head .proj-index { grid-column: 1 / -1; margin-top: 0.5rem; }
-  #stem-index { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  @media (max-width: 1000px) { #stem-index { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 760px) { #stem-index { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
-  /* Professional pass: hairline grey borders, no offset shadows */
-  :root { --edge: #dcdcdc; --line: rgba(0, 0, 0, .12); --pop: none; --pop-lg: none; --lilac: #f4f4f4; --butter: #f4f4f4; --cyan: #f4f4f4; --pink: #f4f4f4; }
-  /* Medi-Pod engineering drawings: two sheets side by side, captions underneath */
-  .cad { display: grid; gap: 1rem; scroll-margin-top: 1.5rem; }
-  .cad-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1rem; }
-  .cad-pair figure { margin: 0; display: grid; gap: 0.5rem; align-content: start; }
-  .cad-pair .shot img { object-fit: contain; background: #fff; }
-  .cad-pair .cap { text-align: center; }
-  @media (max-width: 700px) { .cad-pair { grid-template-columns: 1fr; } }
-  /* Process record inside the Georgia Tech entry */
-  .entry.proj .record { margin-top: 1rem; scroll-margin-top: 1.5rem; }
-  .entry.proj .stage { grid-template-columns: 9rem 1fr; }
-  @media (max-width: 760px) { .entry.proj .stage { grid-template-columns: 1fr; } }
-
-  /* Clean pass (Dec 3): one quiet hero, an at-a-glance row, fewer floating extras */
-  .stamp, .dock, .ticker { display: none !important; }
-  body { padding-bottom: 0; }
-  .hero2 { padding-top: 3.5rem; }
-  .hero-kicker { font-size: var(--fs-sm); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 0.9rem; }
-  .hero-sub { font-family: var(--body); font-size: clamp(1.2rem, 2vw, 1.45rem); line-height: 1.45; max-width: 44ch; margin-top: 1.1rem; }
-  .chip, .chip:nth-child(3n+1), .chip:nth-child(3n+2), .chip:nth-child(3n) { background: #fff; }
-  .chip-hot { background: var(--ink) !important; }
-  .stats { margin: 2.75rem 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge); }
-  .stats a { display: grid; gap: 0.45rem; align-content: start; padding: 1.4rem 1.25rem 1.5rem 0; text-decoration: none; color: var(--ink); }
-  .stats a + a { padding-left: 1.25rem; border-left: 1px solid var(--edge); }
-  .stats b { font-family: var(--display); font-weight: 400; font-size: clamp(2.3rem, 4.2vw, 3.3rem); line-height: 1; font-variant-numeric: lining-nums; }
-  .stats span { font-size: var(--fs-sm); line-height: 1.4; max-width: 26ch; }
-  .stats a:active { opacity: .55; }
-  @media (max-width: 760px) {
-    .stats { grid-template-columns: 1fr 1fr; }
-    .stats a:nth-child(3) { padding-left: 0; border-left: 0; }
-    .stats a:nth-child(n+3) { border-top: 1px solid var(--edge); }
-  }
-  .desk { margin-top: 2.75rem; background-image: none; background-color: #f6f6f6; }
-  .desk-note { transform: none; border-radius: 8px; }
-  .proj-thumb { background-image: none; }
-  /* Process steps: titles in the display face, body text stays in the body face at one size */
-  .steps span strong { font-family: var(--body); font-size: inherit; font-weight: 600; line-height: inherit; letter-spacing: 0; }
-  .steps span { font-size: var(--fs-base); line-height: 1.45; }
-  /* Programs run the full content width, lined up with Medi-Pod */
-  #experience .log { max-width: none; }
-  /* The art wheel now opens the Art chapter */
-  #art .spin-wrap { margin: 0 0 1rem; padding-top: 0; }
-  #art .gallery-title { margin-bottom: 1rem; }
-  .hero-bio { font-size: var(--fs-body); line-height: 1.55; max-width: 58ch; margin-top: 0.9rem; }
-  /* Jump box under the bio: every section one tap away */
-  .jump { margin-top: 2rem; padding: 1rem 1.25rem; display: grid; gap: 0.75rem; background: #f4f4f4; border: 1px solid var(--edge); border-radius: 12px; }
-  .jump-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-  .jump-label { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; min-width: 3.5rem; }
-  .jump-gap { margin-left: 1rem; min-width: 0; }
-  .jump a { display: inline-flex; align-items: baseline; gap: 0.4rem; padding: 0.3rem 0.8rem 0.35rem; background: #fff; border: 1px solid var(--edge); border-radius: 8px; font-size: var(--fs-sm); font-weight: 500; text-decoration: none; color: var(--ink); }
-  .jump a b { font-family: var(--display); font-weight: 400; font-size: 1.05rem; line-height: 1; }
-  @media (max-width: 600px) { .jump-label { width: 100%; } .jump-gap { margin-left: 0; } }
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<a class="skip" href="#top">Skip to content</a>
-<canvas id="field" aria-hidden="true"></canvas>
-
-<nav aria-label="Sections">
+<header class="site-head">
   <div class="wrap">
-    <a class="mark" href="#top">Hannah Huang</a>
-    <div class="navlinks">
-      <a href="#stem">STEM</a>
-      <a href="#art">Art</a>
+    <a class="mark" href="#top" data-home>Hannah Huang</a>
+    <nav aria-label="Sections">
+      <a href="#work" data-home>Work</a>
+      <a href="#art" data-home>Art</a>
       <a href="research.html">Research</a>
-      <a href="#contact">Contact</a>
-    </div>
+      <a href="#about" data-home>About</a>
+      <a href="#contact" data-home>Contact</a>
+    </nav>
   </div>
-</nav>
+</header>
 
-<main class="wrap" id="top">
-  <header class="hero2">
-    <div class="hero2-top">
-      <div class="hero2-text">
-        <p class="hero-kicker">Engineering · Design · Human Factors · Art</p>
-        <h1 id="name"><span class="w">Hannah Huang</span></h1>
-        <p class="hero-sub">Engineer / Designer focused on <strong>Human Factors</strong></p>
-        <p class="hero-bio">Medi-Pod started with my grandmother, and it's why I start every project with the people who will use it. I've since interviewed 55 elders and caregivers, drawn parts to tolerance in CAD, and written search algorithms for the Rubik's Cube, a puzzle I've competed in since 2022. After college, I want to work in human factors at a consumer hardware company.</p>
-        <ul class="chips">
-          <li class="chip chip-hot"><a href="#medi-pod">See Medi-Pod ↓</a></li>
-          <li class="chip"><a href="research.html">Read my research →</a></li>
-          <li class="chip"><a href="https://www.linkedin.com/in/hannah-h-a89bb93b3" target="_blank" rel="noopener">LinkedIn ↗</a></li>
-          <li class="chip"><a href="#contact">Email</a></li>
-        </ul>
+<main id="main">
+<div id="home">
+  <div class="wrap" id="top">
+    <section class="intro">
+      <div>
+        <h1>Hannah Huang</h1>
+        <p class="role">Engineer and designer focused on <strong>human factors</strong></p>
       </div>
-      <div class="stamp" aria-hidden="true">
-        <svg viewBox="0 0 160 160">
-          <g class="ring">
-            <defs><path id="circ" d="M80,80 m-62,0 a62,62 0 1,1 124,0 a62,62 0 1,1 -124,0"/></defs>
-            <circle class="disc" cx="80" cy="80" r="76" stroke="currentColor" stroke-width="2"/>
-            <circle cx="80" cy="80" r="48" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
-            <text><textPath href="#circ">CAD Modeling / Prototyping / Human-Centered Design / </textPath></text>
-          </g>
-          <text class="core" x="80" y="92" text-anchor="middle">HH</text>
-        </svg>
+      <div>
+        <p class="bio">Medi-Pod started with my grandmother, and it's why I start every project with the people who will use it. I've since <strong>interviewed 55 elders and caregivers</strong>, drawn parts to tolerance in <strong>CAD</strong>, and written <strong>search algorithms for the Rubik's Cube</strong>, a puzzle I've competed in since 2022.</p>
+        <p class="links"><a href="#medi-pod">See Medi-Pod</a><a href="research.html">Read my research</a><a href="https://www.linkedin.com/in/hannah-h-a89bb93b3" target="_blank" rel="noopener">LinkedIn</a><a href="#contact" data-home>Email</a></p>
       </div>
-    </div>
-    <div class="jump" role="navigation" aria-label="Jump to a section">
-      <div class="jump-group">
-        <span class="jump-label">STEM</span>
-        <a href="#medi-pod"><b>1</b>Medi-Pod</a>
-        <a href="#georgia-tech"><b>2</b>Georgia Tech</a>
-        <a href="#cooper-union"><b>3</b>Cooper Union</a>
-        <a href="#upenn"><b>4</b>UPenn</a>
-        <a href="#girls-who-code"><b>5</b>Girls Who Code</a>
-        <a href="#hyperbike"><b>6</b>Hyperbike</a>
-        <a href="research.html"><b>7</b>Capstone research</a>
-      </div>
-      <div class="jump-group">
-        <span class="jump-label">Art</span>
-        <a href="#paintings">Paintings</a>
-        <a href="#drawings">Drawings</a>
-        <span class="jump-label jump-gap">More</span>
-        <a href="#contact">Contact</a>
-      </div>
-    </div>
-    <div class="desk" id="desk" aria-label="Desk: drag the work around, or tap a piece to go to it">
-      <p class="desk-note">Drag my work around the desk. Tap a piece to jump to it.</p>
-      <button class="copy desk-reset" type="button" id="desk-reset">Reset desk ↺</button>
-    </div>
-  </header>
+    </section>
 
-
-
-  <div class="chapter" id="stem" data-panel>
-    <header class="chapter-head">
-      <h2 class="chapter-title">STEM</h2>
-      <div class="chapter-side">
-        <p class="chapter-lede">Engineering and product design, built on interviews with the people who will use each product.</p>
-        <ol class="proj-index" id="stem-index" aria-label="STEM projects"></ol>
+    <section class="sec" id="work">
+      <div class="sec-head">
+        <h2>Engineering work</h2>
+        <p>Programs and projects, newest first. Select one to see the photos and the full write-up.</p>
       </div>
-    </header>
+      <ol class="grid" id="work-grid"></ol>
+    </section>
 
-  <section id="medi-pod" class="mp-section">
-    <header class="mp-head proj-card">
-      <div class="proj-head">
-        <span class="proj-num" aria-hidden="true">1</span>
-        <div class="proj-name"><h3 class="mp-title">Medi-Pod</h3><span class="proj-meta">Independent project, Sep to Oct 2026</span></div>
-        <a class="proj-btn" href="#medi-pod-cad">Engineering drawings ↓</a>
+    <section class="sec art" id="art">
+      <div class="sec-head">
+        <h2>Art</h2>
+        <p>Paintings and drawings from my portfolio at <a href="https://morningsunart.com/portfolios/hannah-huang/" target="_blank" rel="noopener">Morning Sun Art</a>. Select a piece to see it larger and read about it.</p>
       </div>
-      <div class="mp-jump" role="navigation" aria-label="Medi-Pod sections">
-        <a href="#medi-pod-overview">Overview</a>
-        <a href="#medi-pod-cad">Engineering drawings</a>
-        <a href="#medi-pod-story">How it developed</a>
-      </div>
-        </header>
-    <div class="row">
-      <div class="content">
-        <div class="featured" id="medi-pod-overview">
-          <div class="intro">
-            <p class="sub">Self-led pilot project in Queens, NY, from September to October 2026</p>
-            <p class="big">A 4-in-1 medicine dispenser for elderly users with memory loss.</p>
-            <p class="lede">An independent continuation of my <strong>Georgia Tech prototype</strong> with <strong>Allen Senior Home</strong>, revised around what users most reliably forget.</p>
-            <dl class="spec">
-              <dt>Tools</dt><dd>CAD, Design for Manufacturability (DFM), 3D Modeling &amp; Prototyping, User Research</dd>
-              <dt>Results</dt><dd>Validated with <strong>55 elders and caregivers</strong>. Working prototype demoed to Georgia Tech faculty and peers, showing its full mechanical function and user flow.</dd>
-            </dl>
-          </div>
-          <ul class="callouts" aria-label="Medi-Pod features">
-            <li><span class="label">Compartments</span><span>One-push Morning, Noon, and Night</span></li>
-            <li><span class="label">Alarm</span><span>Pitched low enough to clear hearing aids</span></li>
-            <li><span class="label">Display</span><span>LCD screen that shows only the date</span></li>
-            <li><span class="label">Method</span><span>Prototyped in CAD with design-for-manufacturability (DFM) principles</span></li>
-            <li><span class="label">Testing</span><span>55 elders and caregivers at Allen Senior Home</span></li>
-          </ul>
+      <h3 class="sub-title" id="paintings">Paintings</h3>
+      <ol class="grid" id="painting-grid"></ol>
+      <h3 class="sub-title" id="drawings">Drawings</h3>
+      <ol class="grid" id="drawing-grid"></ol>
+    </section>
+
+    <section class="sec" id="about">
+      <div class="sec-head"><h2>About</h2></div>
+      <div class="about">
+        <div>
+          <p>I'm a senior at Friends Academy in Manhasset, NY, and I plan to study <strong>industrial engineering</strong>. After college, I want to work in <strong>human factors at a consumer hardware company</strong>.</p>
+          <p>Outside engineering, I paint and draw, write for <a href="https://fa-inkwell.org/staff_name/hannah-h/" target="_blank" rel="noopener">The Inkwell</a> as its web editor, and compete in Rubik's Cube competitions.</p>
         </div>
-
-        <figure class="lead" id="medi-lead"></figure>
-
-        <div class="cad" id="medi-pod-cad">
-          <div class="record-head">
-            <h4>Engineering drawings</h4>
-            <p class="cap">Drawing MP-ASM-001, two sheets. Select a sheet to zoom in.</p>
-          </div>
-          <div class="cad-pair" id="medi-cad"></div>
-        </div>
-
-        <div class="process" id="medi-pod-story">
-          <h4 class="sub-head">How it developed</h4>
-          <ol class="steps">
-            <li><span class="when-s">Summer 2026, Georgia Tech</span><strong>Listen</strong><span>Ran direct <strong>user-research interviews</strong> with older adults and caregivers.</span></li>
-            <li><span class="when-s">Two-week sprint</span><strong>Model</strong><span>Turned their feedback into a <strong>fully 3D-modeled and animated CAD design</strong>.</span></li>
-            <li><span class="when-s">Summer 2026, Georgia Tech</span><strong>Demo</strong><span>Presented a <strong>live demo</strong> of the working prototype to Georgia Tech faculty and peers.</span></li>
-            <li><span class="when-s">Sep to Oct 2026, Allen Senior Home</span><strong>Revise</strong><span>Ran interviews and feedback sessions with 55 elders and caregivers, then <strong>revised the design in CAD</strong> with DFM principles.</span></li>
-          </ol>
+        <div class="stats">
+          <a href="#medi-pod"><b>55</b><span>elders and caregivers who tested Medi-Pod</span></a>
+          <a href="#work" data-home><b>4</b><span>pre-college engineering and design programs</span></a>
+          <a href="#girls-who-code"><b>150+</b><span>girls mentored in coding through Girls Who Code</span></a>
+          <a href="research.html"><b>3,674,160</b><span>positions of the 2x2x2 cube my research searches</span></a>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="experience">
-    <div class="row">
-      <aside><h2>Programs and projects</h2></aside>
-      <div class="content">
-        <ol class="log" id="experience-list"></ol>
+    <section class="sec" id="contact">
+      <div class="sec-head"><h2>Contact</h2></div>
+      <div class="contact-line">
+        <a href="mailto:hannahhuang0407@gmail.com" id="email">hannahhuang0407@gmail.com</a>
+        <button class="btn" id="copy-btn" type="button">Copy email</button>
+        <a href="https://www.linkedin.com/in/hannah-h-a89bb93b3" target="_blank" rel="noopener">LinkedIn</a>
       </div>
-    </div>
-  </section>
-
+    </section>
   </div>
+</div>
 
-  <div class="chapter" id="art" data-panel>
-    <header class="chapter-head">
-      <h2 class="chapter-title">Art</h2>
-      <div class="chapter-side">
-        <ol class="proj-index two" id="art-index" aria-label="Art"></ol>
-      </div>
-    </header>
-
-  <section class="spin-wrap" id="gallery" aria-labelledby="gallery-title">
-    <h3 class="sub-head gallery-title" id="gallery-title">Every piece</h3>
-    <div class="spin" id="art-spin">
-      <div class="spin-row"></div>
-      <div class="spin-row"></div>
-    </div>
-    <p class="cap spin-note">My paintings and drawings on one wheel. Drag it to spin, or select a piece to find it in my art portfolio.</p>
-  </section>
-
-  <section id="paintings" class="art-sec">
-    <div class="row">
-      <div class="proj-head"><span class="proj-num" aria-hidden="true">1</span><div class="proj-name"><h2>Paintings</h2><span class="proj-meta">Oil paint and mixed media</span></div><a class="proj-btn" href="#drawings">Drawings ↓</a></div>
-      <div class="content">
-        <div class="board" id="painting-board"></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="drawings" class="art-sec">
-    <div class="row">
-      <div class="proj-head"><span class="proj-num" aria-hidden="true">2</span><div class="proj-name"><h2>Drawings</h2><span class="proj-meta">Pencil, ink, and charcoal</span></div><a class="proj-btn" href="#paintings">Paintings ↑</a></div>
-      <div class="content">
-        <p class="lede">Design process boards, charcoal still lifes, a figure study, and product sketches, built on <strong>perspective</strong>, <strong>construction lines</strong>, and <strong>shading</strong>.</p>
-        <div class="board" id="drawing-board"></div>
-      </div>
-    </div>
-  </section>
-  </div>
-
-  <div class="chapter contact" id="contact" data-panel>
-    <header class="chapter-head">
-      <h2 class="chapter-title">Contact</h2>
-      <div class="chapter-side">
-        <div class="email-line">
-          <span class="email" id="email">hannahhuang0407@gmail.com</span>
-          <button class="copy" id="copy-btn" type="button">Copy email</button>
-        </div>
-        <p><a href="https://www.linkedin.com/in/hannah-h-a89bb93b3" target="_blank" rel="noopener">linkedin.com/in/hannah-h-a89bb93b3</a></p>
-      </div>
-    </header>
-  </div>
-
-  <dialog class="viewer" id="viewer" aria-label="Image viewer">
-    <div class="viewer-scrim" id="viewer-scrim"></div>
-    <div class="viewer-stage" id="viewer-stage"><img id="viewer-img" alt="" draggable="false"></div>
-    <div class="viewer-bar" id="viewer-bar">
-      <div class="viewer-left">
-        <button class="copy" type="button" id="viewer-close">Close</button>
-        <div class="viewer-zoom">
-          <button class="copy" type="button" id="viewer-zoom-out" aria-label="Zoom out">&minus;</button>
-          <button class="copy" type="button" id="viewer-zoom-in" aria-label="Zoom in">+</button>
-        </div>
-      </div>
-      <span class="count" id="viewer-count" aria-live="polite"></span>
-      <div class="viewer-nav">
-        <button class="copy" type="button" id="viewer-prev">Previous</button>
-        <button class="copy" type="button" id="viewer-next">Next</button>
-      </div>
-    </div>
-    <div class="viewer-foot" id="viewer-foot">
-      <p class="cap viewer-cap" id="viewer-cap"></p>
-      <p class="viewer-desc" id="viewer-desc" hidden></p>
-      <p class="viewer-hint"><span class="mouse">Scroll to zoom. Double-click to zoom in or out. Drag to move around.</span><span class="touch">Pinch to zoom. Double-tap to zoom in or out.</span></p>
-    </div>
-  </dialog>
-
-  <footer><span>© <span id="year">2026</span> Hannah Huang</span><span><a href="https://fa-inkwell.org/staff_name/hannah-h/" target="_blank" rel="noopener">The Inkwell</a> · <a href="https://morningsunart.com/portfolios/hannah-huang/" target="_blank" rel="noopener">Morning Sun Art</a> · Manhasset, NY</span></footer>
-  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+<div id="project" hidden>
+  <div class="wrap" id="project-body"></div>
+</div>
 </main>
 
-<div class="dock" role="group" aria-label="Get in touch">
-  <span class="dock-dot" aria-hidden="true"></span>
-  <span class="dock-text">Say hi</span>
-  <span class="dock-sep" aria-hidden="true"></span>
-  <a class="dock-btn" href="mailto:hannahhuang0407@gmail.com" aria-label="Email Hannah"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.8 7l8.2 6 8.2-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></a>
-  <a class="dock-btn" href="https://www.linkedin.com/in/hannah-h-a89bb93b3" target="_blank" rel="noopener" aria-label="Hannah on LinkedIn"><span aria-hidden="true">in</span></a>
-</div>
+<footer class="site-foot">
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Hannah Huang</span>
+    <span><a href="https://fa-inkwell.org/staff_name/hannah-h/" target="_blank" rel="noopener">The Inkwell</a> · <a href="https://morningsunart.com/portfolios/hannah-huang/" target="_blank" rel="noopener">Morning Sun Art</a> · Manhasset, NY</span>
+  </div>
+</footer>
+
+<dialog class="lb" id="lb" aria-label="Image viewer">
+  <div class="lb-inner">
+    <div class="lb-top">
+      <button class="btn" type="button" id="lb-close">Close</button>
+      <span class="count" id="lb-count" aria-live="polite"></span>
+      <div><button class="btn" type="button" id="lb-prev">Previous</button><button class="btn" type="button" id="lb-next">Next</button></div>
+    </div>
+    <div class="lb-stage" id="lb-stage"><img id="lb-img" alt=""></div>
+    <div class="lb-foot"><p class="t" id="lb-title"></p><p class="m" id="lb-meta"></p><p class="d" id="lb-desc"></p></div>
+  </div>
+</dialog>
+
+<template id="tpl-medi">
+  <section>
+    <h2>Overview</h2>
+    <p>An independent continuation of my <strong>Georgia Tech prototype</strong> with <strong>Allen Senior Home</strong>, revised around what users most reliably forget. I validated it with <strong>55 elders and caregivers</strong>, and demoed the working prototype to Georgia Tech faculty and peers, showing its full mechanical function and user flow.</p>
+    <ul class="features" aria-label="Medi-Pod features">
+      <li><span>Compartments</span><span>One-push Morning, Noon, and Night</span></li>
+      <li><span>Alarm</span><span>Pitched low enough to clear hearing aids</span></li>
+      <li><span>Display</span><span>LCD screen that shows only the date</span></li>
+      <li><span>Method</span><span>Prototyped in CAD with design-for-manufacturability (DFM) principles</span></li>
+      <li><span>Testing</span><span>55 elders and caregivers at Allen Senior Home</span></li>
+    </ul>
+  </section>
+  <section>
+    <h2>How it developed</h2>
+    <ol class="steps">
+      <li><span class="when">Summer 2026, Georgia Tech</span><b>Listen</b>Ran direct <strong>user-research interviews</strong> with older adults and caregivers.</li>
+      <li><span class="when">Two-week sprint</span><b>Model</b>Turned their feedback into a <strong>fully 3D-modeled and animated CAD design</strong>.</li>
+      <li><span class="when">Summer 2026, Georgia Tech</span><b>Demo</b>Presented a <strong>live demo</strong> of the working prototype to Georgia Tech faculty and peers.</li>
+      <li><span class="when">Sep to Oct 2026, Allen Senior Home</span><b>Revise</b>Ran interviews and feedback sessions with 55 elders and caregivers, then <strong>revised the design in CAD</strong> with DFM principles.</li>
+    </ol>
+  </section>
+  <section>
+    <h2>Engineering drawings</h2>
+    <p>Drawing MP-ASM-001, two sheets. They are also in the slideshow above. Select a sheet to see it up close.</p>
+    <div class="pics">
+      <figure><div class="box"><img src="medipod-drawing-sheet-1.jpg" alt="Sheet 1 of 2: exploded view, assembled organizer, and parts list"></div><figcaption>Sheet 1 of 2: exploded view, assembled organizer (275 × 82 × 131 mm), and parts list</figcaption></figure>
+      <figure><div class="box"><img src="medipod-drawing-sheet-2.jpg" alt="Sheet 2 of 2: dimensioned views of the handheld pod and charging tray"></div><figcaption>Sheet 2 of 2: dimensioned views of the handheld pod (60 × 64 × 126 mm) and the charging tray, with ergonomic notes for older adults</figcaption></figure>
+    </div>
+  </section>
+  <section>
+    <h2>Where it started</h2>
+    <p>The first version came out of my summer at Georgia Tech. <a href="#georgia-tech">See the full process record</a>, from the first mind map to the animated Blender model.</p>
+  </section>
+</template>
 
 <script>
   // Programs (newest first), then personal projects. Edit text here.
@@ -1342,865 +632,237 @@
     ]
   };
 
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-  const url = f => /^(data:|embed\/|https?:)/.test(f) ? f : encodeURIComponent(f);
+  const url = f => /^(data:|https?:)/.test(f) ? f : encodeURI(f);
+  const isVideo = s => /\.(mp4|webm|mov)$|^data:video/i.test(s);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const calmGallery = calm;
-  const figure = m => /\.(mp4|webm|mov)$|^data:video/i.test(m.src)
-    ? `<figure><div class="frame"><video src="${url(m.src)}"${m.poster ? ` poster="${url(m.poster)}"` : ""} ${calmGallery ? "controls" : "autoplay loop"} muted playsinline preload="metadata" aria-label="${esc(m.caption)}"></video></div><figcaption>${esc(m.caption)}</figcaption></figure>`
-    : /^(data:|embed\/)/.test(m.src)
-      // Embedded photos cannot open in a new tab (browsers block data links), so they sit in a plain frame
-      ? `<figure${m.feature ? ' class="feature"' : ""}><div class="frame"><img src="${url(m.src)}" alt="${esc(m.caption)}"${m.contain ? ' class="contain"' : ""}></div><figcaption>${esc(m.caption)}</figcaption></figure>`
-      : `<figure${m.feature ? ' class="feature"' : ""}><a href="${url(m.src)}" target="_blank" rel="noopener"><img src="${url(m.src)}" alt="${esc(m.caption)}" loading="lazy"${m.contain ? ' class="contain"' : ""}></a><figcaption>${esc(m.caption)}</figcaption></figure>`;
-  document.getElementById("experience-list").innerHTML = EXPERIENCE.map((e, k) => {
-    const btn = e.link ? `<a class="proj-btn" href="${esc(e.link.href)}">${esc(e.link.text)}</a>`
-      : e.media ? `<a class="proj-btn" href="#${esc(e.id)}-photos">Photos ↓</a>` : "";
-    return `
-    <li class="entry proj" id="${esc(e.id)}">
-      <div class="proj-head">
-        <span class="proj-num" aria-hidden="true">${k + 2}</span>
-        <div class="proj-name"><h3>${esc(e.org)}</h3><span class="proj-meta">${esc([e.date, e.place].filter(Boolean).join(", "))}</span></div>
-        ${btn}
-      </div>
-      <div class="entry-body">
-        <p class="proj-lead"><strong>${esc(e.role)}.</strong></p>
-        <ul class="points">${e.points.map(p => `<li>${rich(p)}</li>`).join("")}</ul>
-        ${e.tools ? `<ul class="tags" aria-label="Tools">${e.tools.split(/,\s*/).map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-        ${e.media && e.collage ? `<div class="gallery collage" id="${esc(e.id)}-photos">${e.media.map((m, j) => `<figure class="c${j + 1}"><div class="frame"><img src="${url(m.src)}" alt="${esc(m.caption)}" data-desc="${esc(m.desc || "")}" decoding="async"><span class="chip">${esc(m.tag || "")}</span></div></figure>`).join("")}</div>`
-          : e.media ? `<div class="gallery" id="${esc(e.id)}-photos">${e.media.map(figure).join("")}</div>` : ""}
-        ${e.clip ? `<div class="clip-row"><div class="clip-frame"><video src="${url(e.clip.src)}" poster="${url(e.clip.poster)}" ${calmGallery ? "controls" : "autoplay loop"} muted playsinline preload="metadata" aria-label="${esc(e.clip.caption)}"></video></div>
-          <div class="clip-text"><h4>${esc(e.clip.title)}</h4><p class="cap">${esc(e.clip.caption)}</p></div></div>` : ""}
-        ${e.clip && e.clip.linkedin ? `<div class="post-embed"><h4>Shared on LinkedIn</h4><iframe src="${esc(e.clip.linkedin)}" height="593" width="504" frameborder="0" allowfullscreen loading="lazy" title="Hannah's LinkedIn post about the hyperbike"></iframe></div>` : ""}
-        ${e.record ? `<div class="record" id="process">
-          <div class="record-head">
-            <h4>Process record</h4>
-            <p class="cap">Design process and ideas from the Georgia Tech Pre-College Program, summer 2026. Select a photo to see it full size.</p>
-          </div>
-          <div id="stages"></div>
-        </div>` : ""}
-      </div>
+  const exp = id => EXPERIENCE.find(e => e.id === id);
+  const firstSentences = (s, n = 1) => (String(s || "").match(/[^.!?]+[.!?]+/g) || [s || ""]).slice(0, n).join("").trim();
+
+  // Tile descriptions, pictures, and extra sections for each program. Text comes from Hannah's resume.
+  const EXTRA = {
+    "georgia-tech": {
+      desc: "Selected from 120 applicants. Built and demoed the **first working prototype of Medi-Pod** in a two-week sprint.",
+      thumb: MEDIPOD.stages[5].shots[1].src,
+      slides: [MEDIPOD.stages[4].shots[0], MEDIPOD.stages[5].shots[0], MEDIPOD.stages[5].shots[1], MEDIPOD.stages[4].shots[2]],
+      after: () => `<section id="process"><h2>Process record</h2><p>Every stage of the design, from the first boards to the animated model. Select a picture to see it up close.</p>
+        ${MEDIPOD.stages.map((s, k) => `<div class="stage"><h3>${k + 1}. ${esc(s.title)}</h3><p>${rich(s.note)}</p>${pics(s.shots, s.shots.length > 2)}</div>`).join("")}</section>`
+    },
+    "cooper-union": {
+      desc: "Co-led a 4-person team to design and fabricate a **gyroscope-stabilized cup holder** that keeps its balance under motion.",
+      thumb: (exp("cooper-union").media || [])[0]?.src,
+      slides: exp("cooper-union").media
+    },
+    "upenn": {
+      desc: "Led the technical design of a **smart pet camera and automated treat dispenser**, plus a complete mobile app blueprint."
+    },
+    "girls-who-code": {
+      desc: "Built game characters and gameplay logic in **JavaScript**, and **mentored 150+ girls** worldwide in coding."
+    },
+    "hyperbike": {
+      desc: "A motorcycle I **built and rendered myself in Blender**, from the bare frame out to a glossy fairing.",
+      thumb: "hyperbike-render.jpg",
+      slides: exp("hyperbike").media,
+      side: { Type: "Personal project", Tools: exp("hyperbike").tools },
+      after: () => { const c = exp("hyperbike").clip; return `<section><h2>${esc(c.title)}</h2><p>${esc(c.caption)}</p>
+        <div class="pics" style="grid-template-columns:1fr"><figure><div class="box" style="aspect-ratio:16/9">${media({ src: c.src, poster: c.poster, caption: c.caption })}</div></figure></div>
+        ${c.linkedin ? `<div class="embed"><iframe src="${esc(c.linkedin)}" title="Hyperbike post on LinkedIn" loading="lazy" allowfullscreen></iframe></div>` : ""}</section>`; }
+    }
+  };
+
+  // One list drives the grid, the project pages, and previous / next.
+  const PROJECTS = [
+    {
+      id: "medi-pod", title: "Medi-Pod", kick: "Independent project · Sep to Oct 2026 · Queens, NY",
+      sub: "A 4-in-1 medicine dispenser for elderly users with memory loss.",
+      desc: "A medicine dispenser for older adults with memory loss, revised in CAD after testing with **55 elders and caregivers**.",
+      thumb: MEDIPOD.lead.src,
+      slides: [MEDIPOD.lead, ...MEDIPOD.cad],
+      side: { Role: "Independent project", Where: "Allen Senior Home, Queens, NY", When: "Sep to Oct 2026", Tools: "CAD, Design for Manufacturability (DFM), 3D Modeling & Prototyping, User Research" },
+      body: () => document.getElementById("tpl-medi").innerHTML
+    },
+    ...EXPERIENCE.map(e => ({
+      id: e.id, title: e.short || e.org, org: e.org, kick: [e.place, e.date].filter(Boolean).join(" · "),
+      sub: e.role, points: e.points,
+      side: Object.fromEntries(Object.entries({ Program: e.short ? e.org : "", Role: e.role, Where: e.place, When: e.date, Tools: e.tools }).filter(([, v]) => v)),
+      ...EXTRA[e.id]
+    })),
+    {
+      id: "research", title: "Capstone research", kick: "Friends Academy capstone · Aug 2026 to present",
+      desc: "How should a computer solve a Rubik's Cube? I compare **BFS, A*, IDA*, and Monte Carlo Tree Search** in Python on the 2x2x2 cube. Presenting at LISEF.",
+      thumb: "research/four_solver_plots.png", fit: true, href: "research.html"
+    }
+  ];
+
+
+  // ---------- Grid ----------
+  const thumbHTML = p => p.thumb
+    ? `<div class="thumb${p.fit ? " fit" : ""}">${isVideo(p.thumb) ? `<video src="${url(p.thumb)}" muted playsinline preload="metadata"></video>` : `<img src="${url(p.thumb)}" alt=""${p.thumb.startsWith("data:") ? "" : ' loading="lazy"'} decoding="async">`}</div>`
+    : `<div class="thumb type"><b>${esc(p.org || p.title)}</b><span>${esc((p.side && p.side.Tools || "").split(", ").join(" · "))}</span></div>`;
+  PROJECTS.forEach((p, i) => p.n = String(i + 1).padStart(2, "0"));
+  document.getElementById("work-grid").innerHTML = PROJECTS.map(p => `
+    <li class="tile" id="tile-${esc(p.id)}">
+      <a href="${p.href ? esc(p.href) : "#" + esc(p.id)}">
+        ${thumbHTML(p)}
+        <div class="tile-text">
+          <div class="tile-top"><span class="tile-num">${p.n}</span><h3>${esc(p.title)}</h3></div>
+          <p class="meta">${esc(p.kick)}</p>
+          <p class="desc">${rich(p.desc)}</p>
+          <span class="more">${p.href ? "Read the research" : "View project"}</span>
+        </div>
+      </a>
+    </li>`).join("");
+
+  // ---------- Art grid ----------
+  const ART_ALL = [...ART.paintings.map(a => ({ ...a, kind: "Painting" })), ...ART.drawings.map(a => ({ ...a, kind: "Drawing" }))];
+  const artMeta = a => [a.medium, a.size, a.year].filter(Boolean).join(", ");
+  const artTile = (a, i) => `
+    <li class="tile">
+      <a href="#art" data-art="${i}">
+        <div class="thumb"><img src="${url(a.src)}" alt="${esc(a.alt || a.title)}"${a.src.startsWith("data:") ? "" : ' loading="lazy"'} decoding="async"></div>
+        <div class="tile-text">
+          <h3>${esc(a.title)}</h3>
+          <p class="meta">${esc(artMeta(a))}</p>
+          ${a.desc ? `<p class="desc">${esc(firstSentences(a.desc))}</p>` : ""}
+        </div>
+      </a>
     </li>`;
-  }).join("");
+  document.getElementById("painting-grid").innerHTML = ART.paintings.map((a, i) => artTile(a, i)).join("");
+  document.getElementById("drawing-grid").innerHTML = ART.drawings.map((a, i) => artTile(a, i + ART.paintings.length)).join("");
+  document.querySelectorAll("[data-art]").forEach(a => a.addEventListener("click", ev => {
+    ev.preventDefault();
+    openLB(ART_ALL.map(x => ({ src: x.src, title: x.title, meta: artMeta(x), desc: x.desc, alt: x.alt })), +a.dataset.art);
+  }));
 
-  // Numbered index tiles at the top of each chapter, like a table of contents with pictures
-  const tile = (n, name, href, img, alt) => `<li><a class="proj-tile" href="${href}">
-      <span class="proj-thumb${img ? "" : " text"}">${img ? `<img src="${img}" alt="${esc(alt || name)}" decoding="async">` : esc(alt)}</span>
-      <span class="proj-label"><b>${n}</b><span>${esc(name)}</span></span></a></li>`;
-  document.getElementById("stem-index").innerHTML = [
-    tile(1, "Medi-Pod", "#medi-pod", MEDIPOD.lead.src, MEDIPOD.lead.caption),
-    ...EXPERIENCE.map((e, k) => {
-      const pic = e.id === "georgia-tech" ? MEDIPOD.stages[4].shots[2] : (e.media || []).find(m => !/^data:video|\.(mp4|mov|webm)$/i.test(m.src));
-      return tile(k + 2, e.short || e.org, "#" + e.id, pic ? url(pic.src) : "", pic ? pic.caption : e.role);
-    }),
-    tile(EXPERIENCE.length + 2, "Capstone research", "research.html", "research/fig1_success_rate.png", "Graph of how often each search algorithm solved the 2x2x2 Rubik's Cube")
-  ].join("");
-  document.getElementById("art-index").innerHTML = [
-    tile(1, "Paintings", "#paintings", ART.paintings[0].src, ART.paintings[0].alt),
-    tile(2, "Drawings", "#drawings", ART.drawings[2].src, ART.drawings[2].alt)
-  ].join("");
-
-
-  // Medi-Pod lead plate, stages, and the image viewer
-  const VIEW = [];
-  let GROUP = "medipod";   // Previous / Next stay inside one set of photos
-  const shotHTML = (m, cls = "") => {
-    const style = `style="--r:${m.r}"`;
-    if (/\.mp4$|^data:video/i.test(m.src)) return `<figure class="${cls}" ${style}><div class="shot"><video src="${esc(m.src)}" poster="${esc(m.poster || "")}" muted loop playsinline preload="metadata" aria-label="${esc(m.caption)}"></video></div><figcaption class="cap">${esc(m.caption)}</figcaption></figure>`;
-    const i = VIEW.push({ ...m, g: GROUP }) - 1;
-    return `<figure class="${cls}" ${style}><button class="shot" type="button" data-i="${i}" aria-label="Enlarge: ${esc(m.caption)}"><img src="${esc(m.src)}" alt="${esc(m.caption)}" decoding="async"></button><figcaption class="cap">${esc(m.caption)}</figcaption></figure>`;
-  };
-  const lead = document.getElementById("medi-lead");
-  lead.outerHTML = shotHTML(MEDIPOD.lead, "lead").replace("<figure", '<figure id="medi-lead"');
-  document.getElementById("medi-cad").innerHTML = MEDIPOD.cad.map(m => shotHTML(m)).join("");
-  GROUP = "georgia";   // the process record now lives under Georgia Tech
-  document.getElementById("stages").innerHTML = MEDIPOD.stages.map(st => `
-    <div class="stage">
-      <div class="stage-text"><h5>${esc(st.title)}</h5><p>${rich(st.note)}</p></div>
-      <div class="strip">${(() => {
-        // On phones, landscape images run full width and portraits pair up; a portrait left without a partner runs full width too
-        const tall = st.shots.filter(m => m.r < 1.2).length;
-        return st.shots.map(m => shotHTML(m, m.r >= 1.2 || tall % 2 ? "wide" : "")).join("");
-      })()}</div>
-    </div>`).join("");
-
-  // Art boards: each piece shown whole on its mat, with title, medium, size and year, then Hannah's statement
-  const boardHTML = list => list.map(m => {
-    const meta = [m.medium, m.size, m.year].filter(Boolean).join(", ");
-    const i = VIEW.push({ src: m.src, caption: meta ? `${m.title}. ${meta}` : m.title, desc: m.desc || "", g: GROUP }) - 1;
-    // Tile shape from the listed size (height × width); works without a size keep their photo's shape
-    const sz = /(\d+)\s*×\s*(\d+)/.exec(m.size || "");
-    const aspect = sz && ((+sz[2] > +sz[1]) === (m.w > m.h)) ? `${sz[2]} / ${sz[1]}` : `${m.w} / ${m.h}`;  // fall back to the photo when the listed size is written the other way round
-    return `<figure class="art"><button class="mat" type="button" data-i="${i}" style="--a:${aspect}" aria-label="Open ${esc(m.title)}"><img src="${esc(m.src)}" alt="${esc(m.alt || m.title)}" width="${m.w}" height="${m.h}" decoding="async"></button><figcaption><h3 class="art-title">${esc(m.title)}</h3>${meta ? `<p class="art-meta">${esc(meta)}</p>` : ""}</figcaption></figure>`;
-  }).join("");
-  GROUP = "paintings";
-  document.getElementById("painting-board").innerHTML = boardHTML(ART.paintings);
-  GROUP = "drawings";
-  document.getElementById("drawing-board").innerHTML = boardHTML(ART.drawings);
-
-  /* ---------- Art wheel: two rows of every piece, curved like the inside of a drum, turning slowly.
-     Drag to spin it (it keeps your speed, then eases back to its own pace); select a piece to open it. ---------- */
-  (() => {
-    const spin = document.getElementById("art-spin");
-    if (!spin) return;
-    const pieces = [...document.querySelectorAll("#painting-board .mat, #drawing-board .mat")].map(b => {
-      const im = b.querySelector("img");
-      return { i: b.dataset.i, src: im.getAttribute("src"), alt: im.alt, r: (+im.getAttribute("width") || 4) / (+im.getAttribute("height") || 3) };
-    });
-    if (!pieces.length) return;
-    const half = Math.ceil(pieces.length / 2);
-    const BASE = 32;                                   // px per second when left alone
-    const rows = [...spin.querySelectorAll(".spin-row")].map((el, r) => ({
-      el, set: r ? pieces.slice(half) : pieces.slice(0, half), dir: r ? 1 : -1,
-      tiles: [], loop: 0, span: 0, off: 0, v: 0
-    }));
-    const GAP = 14;
-    const build = () => {
-      rows.forEach(row => {
-        row.el.innerHTML = ""; row.tiles = [];
-        const h = row.el.clientHeight, w = row.el.clientWidth;
-        const widths = row.set.map(p => Math.round(h * Math.min(1.6, Math.max(0.6, p.r))));
-        row.loop = widths.reduce((a, b) => a + b + GAP, 0);
-        const copies = Math.max(2, Math.ceil((w + row.loop) / row.loop) + 1);
-        row.span = row.loop * copies;
-        let x = 0;
-        for (let c = 0; c < copies; c++) row.set.forEach((p, k) => {
-          const b = document.createElement("button");
-          b.type = "button"; b.className = "spin-tile"; b.dataset.go = p.i;
-          b.setAttribute("aria-label", "Go to " + p.alt + " in the Art portfolio");
-          if (c) { b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); }   // keyboard reaches each piece once
-          b.innerHTML = `<img src="${p.src}" alt="" decoding="async" loading="lazy" draggable="false">`;
-          b.style.width = widths[k] + "px";
-          row.el.appendChild(b);
-          row.tiles.push({ el: b, x, w: widths[k] });
-          x += widths[k] + GAP;
-        });
-      });
-      draw();
-    };
-    const mod = (a, n) => ((a % n) + n) % n;
-    const draw = () => {
-      rows.forEach(row => {
-        const W = row.el.clientWidth, mid = W / 2, lead = (row.span - W) / 2;
-        row.tiles.forEach(t => {
-          const x = mod(t.x + row.off + lead, row.span) - lead;
-          if (x > W + 40 || x + t.w < -40) { t.el.style.visibility = "hidden"; return; }
-          t.el.style.visibility = "";
-          const p = Math.max(-1.25, Math.min(1.25, (x + t.w / 2 - mid) / mid));   // -1 at the left edge, 1 at the right
-          t.el.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${(-(p * p) * 170).toFixed(1)}px) rotateY(${(-p * 30).toFixed(2)}deg)`;
-        });
-      });
-    };
-
-    // Turning: each row drifts at its own pace; a fling adds speed that settles back down
-    let last = 0, raf = 0, onScreen = true, held = null;
-    const tick = now => {
-      const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
-      const paused = (viewer && viewer.open) || !onScreen;
-      rows.forEach(row => {
-        if (held && held.row === row) return;
-        const target = calm || paused ? 0 : BASE * row.dir;
-        row.v += (target - row.v) * Math.min(1, dt * 2.5);
-        row.off += row.v * dt;
-      });
-      draw();
-      raf = requestAnimationFrame(tick);
-    };
-    new IntersectionObserver(es => { onScreen = es[0].isIntersecting; }).observe(spin);
-
-    // Dragging a row spins it; a short press still opens the piece
-    spin.addEventListener("pointerdown", e => {
-      if (e.button !== 0) return;
-      spin._dragged = false;                          // a fresh press: only a drag from here on should cancel the click
-      const rowEl = e.target.closest(".spin-row"); if (!rowEl) return;
-      const row = rows.find(r => r.el === rowEl);
-      held = { row, id: e.pointerId, x0: e.clientX, off0: row.off, moved: false, hist: [[e.timeStamp, e.clientX, 0]] };
-    });
-    spin.addEventListener("pointermove", e => {
-      if (!held || e.pointerId !== held.id) return;
-      const dx = e.clientX - held.x0;
-      if (!held.moved && Math.abs(dx) < 6) return;
-      if (!held.moved) { held.moved = true; spin.setPointerCapture(e.pointerId); spin.classList.add("grabbing"); }
-      held.row.off = held.off0 + dx;
-      held.hist.push([e.timeStamp, e.clientX, 0]);
-      while (held.hist.length > 2 && e.timeStamp - held.hist[0][0] > 100) held.hist.shift();
-    });
-    const release = e => {
-      if (!held || e.pointerId !== held.id) return;
-      if (held.moved) {
-        const [vx] = releaseVelocity(held.hist, e.timeStamp);
-        held.row.v = Math.max(-2500, Math.min(2500, vx));
-        spin._dragged = true;
-      }
-      held = null; spin.classList.remove("grabbing");
-    };
-    spin.addEventListener("pointerup", release); spin.addEventListener("pointercancel", release);
-    spin.addEventListener("click", e => { if (spin._dragged) { spin._dragged = false; e.stopPropagation(); e.preventDefault(); } }, true);
-    // Selecting a piece opens the Art portfolio, scrolls to that piece, and flashes it so it's easy to spot
-    spin.addEventListener("click", e => {
-      const b = e.target.closest(".spin-tile"); if (!b) return;
-      const tile = document.querySelector(`.board [data-i="${b.dataset.go}"]`);
-      const t = tile && (tile.closest(".art") || tile);
-      if (!t) return;
-      if (window.__showPanel) window.__showPanel("art");
-      requestAnimationFrame(() => {
-        t.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
-        t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash");
-        setTimeout(() => t.classList.remove("flash"), 2200);
-      });
-    });
-
-    build();
-    let lastW = spin.clientWidth;
-    addEventListener("resize", () => { if (spin.clientWidth !== lastW) { lastW = spin.clientWidth; build(); } });
-    // The Art panel may start hidden (zero width); lay out again once it is shown
-    new ResizeObserver(() => { if (spin.clientWidth && spin.clientWidth !== lastW) { lastW = spin.clientWidth; build(); } }).observe(spin);
-    raf = requestAnimationFrame(t => { last = t; tick(t); });
-  })();
-
-  // Project photos (Cooper Union, Hyperbike) join the viewer too, so every photo on the page behaves the same way.
-  // Each gallery is its own set, so Previous / Next stay inside one project.
-  document.querySelectorAll(".gallery").forEach(gal => { GROUP = gal.id; gal.querySelectorAll(".frame > img, a > img").forEach(img => {
-    const i = VIEW.push({ src: img.getAttribute("src"), caption: img.alt, desc: img.dataset.desc || "", g: GROUP }) - 1;
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "frame"; b.dataset.i = i; b.setAttribute("aria-label", "Enlarge: " + img.alt);
-    img.removeAttribute("loading"); const fr = img.parentNode; fr.replaceWith(b); b.append(...fr.childNodes);
-  }); });
-
-  /* ---------- Springs ----------
-     Two designer-facing numbers, as in Apple's motion work: damping ratio (1 = no overshoot, lower = bouncier)
-     and response (seconds, lower = snappier). Every spring starts from the value that is on screen right now
-     and keeps its velocity when its target changes, so any motion can be grabbed and redirected mid-flight. */
-  const project = (v, d = 0.998) => (v / 1000) * d / (1 - d);           // where a flick would coast to
-  const rubberband = (over, dim, c = 0.55) => (over * dim * c) / (dim + c * Math.abs(over));
-  const releaseVelocity = (hist, t) => {                                  // px (or deg) per second over the last ~100ms
-    const b = hist[hist.length - 1], a = hist[0];
-    if (!a || t - b[0] > 60 || b[0] === a[0]) return [0, 0];              // finger paused before lifting: no throw
-    const dt = (b[0] - a[0]) / 1000;
-    return [(b[1] - a[1]) / dt, (b[2] - a[2]) / dt];
-  };
-  function springSystem(state, render) {
-    const run = {}; let raf = 0, last = 0;
-    const tick = now => {
-      const dt = Math.min(0.034, (now - last) / 1000); last = now;
-      let active = false;
-      for (const k in run) {
-        const a = run[k], h = dt / 4;
-        for (let n = 0; n < 4; n++) { const f = -a.k * (state[k] - a.to) - a.c * a.v; a.v += f * h; state[k] += a.v * h; }
-        if (a.near && a.resolve && Math.abs(state[k] - a.to) < a.near) { const r = a.resolve; a.resolve = null; r(true); }
-        if (Math.abs(state[k] - a.to) < a.eps && Math.abs(a.v) < a.eps * 10) {
-          state[k] = a.to; delete run[k]; if (a.resolve) a.resolve(true);
-        } else active = true;
-      }
-      render();
-      raf = active ? requestAnimationFrame(tick) : 0;
-    };
-    return {
-      to(k, to, { damping = 1, response = 0.4, velocity, eps = 0.5, near = 0 } = {}) {
-        const prev = run[k];
-        if (prev && prev.resolve) prev.resolve(false);
-        const a = run[k] = { to, v: velocity ?? (prev ? prev.v : 0), k: (2 * Math.PI / response) ** 2, c: 4 * Math.PI * damping / response, eps, near };
-        if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
-        return new Promise(res => { a.resolve = res; });
-      },
-      stop(...keys) { for (const k of keys) if (run[k]) { if (run[k].resolve) run[k].resolve(false); delete run[k]; } },
-      velocity: k => (run[k] ? run[k].v : 0)
-    };
+  // ---------- Lightbox ----------
+  const lb = document.getElementById("lb"), lbImg = document.getElementById("lb-img"), lbStage = document.getElementById("lb-stage");
+  let lbList = [], lbI = 0;
+  function showLB() {
+    const it = lbList[lbI];
+    lbStage.classList.remove("zoom");
+    lbImg.src = url(it.src); lbImg.alt = it.alt || it.title || it.caption || "";
+    document.getElementById("lb-title").textContent = it.title || it.caption || "";
+    document.getElementById("lb-meta").textContent = it.meta || "";
+    document.getElementById("lb-desc").textContent = it.desc || "";
+    document.getElementById("lb-count").textContent = lbList.length > 1 ? `${lbI + 1} / ${lbList.length}` : "";
+    document.getElementById("lb-prev").disabled = document.getElementById("lb-next").disabled = lbList.length < 2;
   }
-
-  /* ---------- Viewer ----------
-     The photo grows out of the thumbnail you pressed and goes back into it. Drag sideways for the next photo,
-     drag down to put it away. Zoom with the scroll wheel, a trackpad or two-finger pinch, the + and - buttons,
-     or a double-click / double-tap; while zoomed in, drag to move around the photo.
-     Release velocity carries straight into the spring, so there is no seam. */
-  const viewer = document.getElementById("viewer"), stage = document.getElementById("viewer-stage");
-  const vImg = document.getElementById("viewer-img"), vCap = document.getElementById("viewer-cap"), vCount = document.getElementById("viewer-count");
-  const scrim = document.getElementById("viewer-scrim"), viewerChrome = [document.getElementById("viewer-bar"), document.getElementById("viewer-foot")];
-  const prevBtn = document.getElementById("viewer-prev"), nextBtn = document.getElementById("viewer-next");
-  const zoomInBtn = document.getElementById("viewer-zoom-in"), zoomOutBtn = document.getElementById("viewer-zoom-out");
-  // x, y, s: placement (open, close, swipe, dismiss). z, px, py: zoom level and the pan while zoomed.
-  const V = { x: 0, y: 0, s: 1, o: 0, io: 1, z: 1, px: 0, py: 0 };
-  const ZMIN = 1, ZMAX = 4;
-  const clamp01 = n => Math.max(0, Math.min(1, n));
-  const clampZ = z => Math.max(ZMIN, Math.min(ZMAX, z));
-  const renderV = () => {
-    vImg.style.transform = `translate3d(${V.x + V.px}px, ${V.y + V.py}px, 0) scale(${V.s * V.z})`;
-    vImg.style.opacity = clamp01(V.io);
-    scrim.style.opacity = clamp01(V.o) * 0.97;
-    viewerChrome.forEach(c => { c.style.opacity = clamp01(V.o); });
-    stage.classList.toggle("zoomed", V.z > 1.01);
-    zoomInBtn.disabled = V.z >= ZMAX - 0.01;
-    zoomOutBtn.disabled = V.z <= ZMIN + 0.01;
-  };
-  const vs = springSystem(V, renderV);
-  let cur = -1, gen = 0, hiddenThumb = null;
-  const groupOf = i => VIEW.reduce((list, m, k) => (m.g === VIEW[i].g ? (list.push(k), list) : list), []);
-  let pressedThumb = null;
-  document.addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) pressedThumb = b; }, true);
-  const thumbFor = i => (pressedThumb && pressedThumb.isConnected && pressedThumb.dataset.i == i ? pressedThumb.querySelector("img") : null)
-    || document.querySelector(`.board [data-i="${i}"] img, [data-i="${i}"] img`);
-  const ready = () => (vImg.decode ? vImg.decode().catch(() => {}) : Promise.resolve());
-  // The photo area ends where the caption strip begins, so a long statement never covers the work
-  const vDesc = document.getElementById("viewer-desc"), vFoot = document.getElementById("viewer-foot");
-  const fitStage = () => { if (viewer.open) stage.style.bottom = Math.max(96, vFoot.offsetHeight + 8) + "px"; };
-  addEventListener("resize", fitStage);
-  const setItem = i => {
-    cur = i;
-    const m = VIEW[i], list = groupOf(i);
-    vImg.src = m.src; vImg.alt = m.caption; vCap.textContent = m.caption;
-    vDesc.textContent = m.desc || ""; vDesc.hidden = !m.desc;
-    fitStage();
-    vCount.textContent = list.length > 1 ? `${list.indexOf(i) + 1} of ${list.length}` : "";
-    prevBtn.hidden = nextBtn.hidden = list.length < 2;
-    // The thumbnail steps aside while its photo is enlarged, so the two read as one object
-    if (hiddenThumb) hiddenThumb.style.visibility = "";
-    hiddenThumb = thumbFor(i);
-    if (hiddenThumb) hiddenThumb.style.visibility = "hidden";
-  };
-  // Untransformed image box, worked out from the live (transformed) one
-  const baseRect = () => {
-    const r = vImg.getBoundingClientRect(), k = V.s * V.z, w = r.width / k, h = r.height / k;
-    const cx = r.left + r.width / 2 - V.x - V.px, cy = r.top + r.height / 2 - V.y - V.py;
-    return { left: cx - w / 2, top: cy - h / 2, width: w, height: h, cx, cy };
-  };
-  // Transform that lays the full photo over a thumbnail (cover-fit, like the thumbnail crop)
-  const overThumb = th => {
-    const t = th.getBoundingClientRect(), b = baseRect();
-    return {
-      x: t.left + t.width / 2 - b.cx,
-      y: t.top + t.height / 2 - b.cy,
-      s: (getComputedStyle(th).objectFit === "contain" ? Math.min : Math.max)(t.width / b.width, t.height / b.height)
-    };
-  };
-  const onScreen = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
-
-  /* ---------- Zoom ---------- */
-  // How far the photo may move at a zoom level: its edges can reach the screen edges, never past them
-  const panLimit = z => {
-    const b = baseRect();
-    return { x: Math.max(0, (b.width * z - innerWidth) / 2), y: Math.max(0, (b.height * z - innerHeight) / 2) };
-  };
-  const clampPan = (v, l) => Math.max(-l, Math.min(l, v));
-  const bandPan = (v, l, dim) => (v > l ? l + rubberband(v - l, dim) : v < -l ? -l - rubberband(-l - v, dim) : v);
-  // Pan that keeps the point under the cursor (or between the fingers) fixed while the zoom changes
-  const panFor = (cx, cy, z2) => {
-    const b = baseRect(), k = z2 / V.z;
-    const dx = cx - (b.cx + V.x + V.px), dy = cy - (b.cy + V.y + V.py);
-    return { px: V.px + dx * (1 - k), py: V.py + dy * (1 - k) };
-  };
-  // Direct zoom (wheel, pinch): follows the input 1:1, no animation
-  const zoomNow = (cx, cy, z2, clamp = true) => {
-    vs.stop("z", "px", "py");
-    const p = panFor(cx, cy, z2);
-    V.z = z2;
-    const l = panLimit(z2);
-    V.px = clamp ? clampPan(p.px, l.x) : p.px; V.py = clamp ? clampPan(p.py, l.y) : p.py;
-    renderV();
-  };
-  // Animated zoom (buttons, double-click, settling after a pinch)
-  const zoomTo = (cx, cy, z2) => {
-    z2 = clampZ(z2);
-    const p = panFor(cx, cy, z2), l = panLimit(z2);
-    const tx = clampPan(p.px, l.x), ty = clampPan(p.py, l.y);
-    if (calm) { vs.stop("z", "px", "py"); Object.assign(V, { z: z2, px: tx, py: ty }); renderV(); return; }
-    vs.to("z", z2, { response: 0.35, eps: 0.001 }); vs.to("px", tx, { response: 0.35 }); vs.to("py", ty, { response: 0.35 });
-  };
-  const resetZoom = (animate = true) => {
-    if (animate && !calm) { vs.to("z", 1, { response: 0.35, eps: 0.001 }); vs.to("px", 0, { response: 0.35 }); vs.to("py", 0, { response: 0.35 }); }
-    else { vs.stop("z", "px", "py"); Object.assign(V, { z: 1, px: 0, py: 0 }); renderV(); }
-  };
-  const zoomed = () => V.z > 1.01;
-  const screenMid = () => { const r = stage.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-  const toggleZoom = (cx, cy) => (zoomed() ? resetZoom() : zoomTo(cx, cy, 2.5));
-
-  // Mouse wheel zooms around the cursor; a trackpad pinch arrives as ctrl + wheel and zooms faster
-  viewer.addEventListener("wheel", e => {
-    if (!viewer.open) return;
-    e.preventDefault();
-    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
-    const k = e.ctrlKey ? 0.01 : 0.0018;
-    const z2 = clampZ(V.z * Math.exp(-e.deltaY * unit * k));
-    if (z2 !== V.z) zoomNow(e.clientX, e.clientY, z2);
-  }, { passive: false });
-  zoomInBtn.addEventListener("click", () => { const [cx, cy] = screenMid(); zoomTo(cx, cy, V.z * 1.6); });
-  zoomOutBtn.addEventListener("click", () => { const [cx, cy] = screenMid(); V.z / 1.6 <= 1.05 ? resetZoom() : zoomTo(cx, cy, V.z / 1.6); });
-
-  async function openAt(i) {
-    const g = ++gen;
-    setItem(i);
-    if (!viewer.open) { viewer.showModal(); document.documentElement.classList.add("viewing"); }
-    fitStage();
-    vs.stop("x", "y", "s", "o", "io", "z", "px", "py");
-    Object.assign(V, { x: 0, y: 0, s: 1, o: 0, io: calm ? 0 : 1, z: 1, px: 0, py: 0 }); renderV();
-    await ready(); if (g !== gen) return;
-    const th = thumbFor(i);
-    if (calm || !th) {
-      vs.to("o", 1, { response: 0.25, eps: 0.01 }); vs.to("io", 1, { response: 0.25, eps: 0.01 });
-      return;
-    }
-    Object.assign(V, overThumb(th)); renderV();
-    vs.to("x", 0); vs.to("y", 0); vs.to("s", 1, { eps: 0.001 }); vs.to("o", 1, { response: 0.3, eps: 0.01 });
+  function openLB(list, i) {
+    lbList = list.filter(x => !isVideo(x.src)); if (!lbList.length) return;
+    const target = list[i]; lbI = Math.max(0, lbList.indexOf(target)); if (lbI < 0) lbI = 0;
+    showLB(); lb.showModal();
   }
+  const stepLB = d => { lbI = (lbI + d + lbList.length) % lbList.length; showLB(); };
+  document.getElementById("lb-close").onclick = () => lb.close();
+  document.getElementById("lb-prev").onclick = () => stepLB(-1);
+  document.getElementById("lb-next").onclick = () => stepLB(1);
+  lbImg.onclick = () => lbStage.classList.toggle("zoom");
+  lb.addEventListener("keydown", e => { if (e.key === "ArrowLeft") stepLB(-1); if (e.key === "ArrowRight") stepLB(1); });
 
-  function finishClose() {
-    vs.stop("x", "y", "s", "o", "io", "z", "px", "py");
-    if (hiddenThumb) hiddenThumb.style.visibility = "";
-    hiddenThumb = null;
-    viewer.close(); document.documentElement.classList.remove("viewing");
-    Object.assign(V, { x: 0, y: 0, s: 1, o: 0, io: 1, z: 1, px: 0, py: 0 }); renderV();
+  // ---------- Project pages ----------
+  const media = (m, cls = "") => isVideo(m.src)
+    ? `<video src="${url(m.src)}"${m.poster ? ` poster="${url(m.poster)}"` : ""} ${calm ? "controls" : "autoplay loop"} muted playsinline preload="metadata" aria-label="${esc(m.caption)}"></video>`
+    : `<img src="${url(m.src)}" alt="${esc(m.caption)}" decoding="async"${cls}>`;
+
+  function slideshow(slides) {
+    if (!slides || !slides.length) return "";
+    return `<div class="show" data-show>
+      <div class="show-stage" data-stage></div>
+      <div class="show-bar"><p class="show-cap" data-cap></p>
+        ${slides.length > 1 ? `<div class="show-ctrl"><button class="btn" type="button" data-prev>Previous</button><span class="count" data-count></span><button class="btn" type="button" data-next>Next</button></div>` : ""}
+      </div>
+      ${slides.length > 1 ? `<ol class="thumbs">${slides.map((s, i) => `<li><button type="button" data-go="${i}" aria-label="Show picture ${i + 1}">${isVideo(s.src) ? `<video src="${url(s.src)}"${s.poster ? ` poster="${url(s.poster)}"` : ""} muted preload="metadata"></video>` : `<img src="${url(s.src)}" alt="" loading="lazy">`}</button></li>`).join("")}</ol>` : ""}
+    </div>`;
   }
-  async function closeViewer(vel = {}) {
-    if (!viewer.open) return;
-    const g = ++gen, th = thumbFor(cur);
-    let moves;
-    if (!calm && onScreen(th)) {
-      // Leave the way it came in: back into its thumbnail, zooming back out on the way
-      const t = overThumb(th);
-      moves = [vs.to("x", t.x, { velocity: vel.x }), vs.to("y", t.y, { velocity: vel.y }), vs.to("s", t.s, { eps: 0.002 }), vs.to("o", 0, { response: 0.3, eps: 0.01 }),
-               vs.to("z", 1, { eps: 0.002 }), vs.to("px", 0), vs.to("py", 0)];
-    } else {
-      moves = [vs.to("o", 0, { response: 0.25, eps: 0.01 }), vs.to("io", 0, { response: 0.25, eps: 0.01 })];
-      if (!calm) moves.push(vs.to("s", 0.94, { eps: 0.002 }));
-    }
-    await Promise.all(moves);
-    if (g === gen) finishClose();
-  }
-
-  async function go(dir, v = 0) {
-    const list = groupOf(cur);
-    if (list.length < 2) return;
-    const g = ++gen, next = list[(list.indexOf(cur) + dir + list.length) % list.length];
-    if (calm) {
-      await vs.to("io", 0, { response: 0.2, eps: 0.01 }); if (g !== gen) return;
-      setItem(next); Object.assign(V, { x: 0, y: 0, s: 1 }); resetZoom(false); await ready(); if (g !== gen) return;
-      vs.to("io", 1, { response: 0.2, eps: 0.01 }); vs.to("o", 1, { response: 0.2, eps: 0.01 });
-      return;
-    }
-    vs.to("y", 0); vs.to("s", 1, { eps: 0.001 }); vs.to("o", 1, { response: 0.3, eps: 0.01 });
-    resetZoom();   // a zoomed photo zooms back out as it leaves
-    // Current photo leaves on the side you pushed it; the next one arrives from the other side, same direction of travel
-    const off = w => innerWidth / 2 + w / 2 + 16;
-    const left = await vs.to("x", -dir * off(baseRect().width), { velocity: v, response: 0.3, near: 48 });
-    if (!left || g !== gen) return;
-    const carry = vs.velocity("x"); vs.stop("x");
-    resetZoom(false);
-    setItem(next); await ready(); if (g !== gen) return;
-    V.x = dir * off(baseRect().width); renderV();
-    vs.to("x", 0, { velocity: carry, response: 0.35 });
-  }
-
-  const settle = (vx = 0, vy = 0) => {
-    if (calm) { Object.assign(V, { x: 0, y: 0, s: 1 }); vs.to("o", 1, { response: 0.2, eps: 0.01 }); vs.to("io", 1, { response: 0.2, eps: 0.01 }); renderV(); return; }
-    // A little bounce only when the gesture itself carried momentum
-    const thrown = Math.hypot(vx, vy) > 200, opts = { damping: thrown ? 0.8 : 1, response: 0.3 };
-    vs.to("x", 0, { ...opts, velocity: vx }); vs.to("y", 0, { ...opts, velocity: vy });
-    vs.to("s", 1, { response: 0.3, eps: 0.001 }); vs.to("o", 1, { response: 0.3, eps: 0.01 }); vs.to("io", 1, { response: 0.2, eps: 0.01 });
-  };
-
-  /* ---------- Pointers: one finger or the mouse drags; two fingers pinch ---------- */
-  const pointers = new Map();
-  let drag = null, pinch = null, lastTap = null;
-  const twoFingers = () => {
-    const [a, b] = [...pointers.values()];
-    return { mid: [(a.x + b.x) / 2, (a.y + b.y) / 2], dist: Math.hypot(a.x - b.x, a.y - b.y) || 1 };
-  };
-  stage.addEventListener("pointerdown", e => {
-    if (e.button !== 0 || !viewer.open) return;
-    stage.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 2) {
-      // Second finger down: switch to a pinch. Anything the first finger had started springs back.
-      if (drag && drag.axis && drag.axis !== "pan") settle();
-      drag = null; ++gen;
-      vs.stop("z", "px", "py");
-      const f = twoFingers();
-      pinch = { ...f, zr: V.z };
-      return;
-    }
-    if (pointers.size > 2 || pinch) return;
-    drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, axis: null, onImg: e.target === vImg, hist: [[e.timeStamp, e.clientX, e.clientY]] };
-    // Grabbing the photo mid-flight stops it exactly where it is on screen
-    if (drag.onImg) { ++gen; vs.stop("x", "y", "s", "px", "py"); }
-  });
-  stage.addEventListener("pointermove", e => {
-    if (!pointers.has(e.pointerId)) return;
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pinch) {
-      if (pointers.size < 2) return;
-      const f = twoFingers();
-      pinch.zr *= f.dist / pinch.dist;
-      // Past the limits the zoom resists instead of stopping dead, then settles back on release
-      const zr = pinch.zr, z2 = zr < ZMIN ? ZMIN - (ZMIN - zr) * 0.4 : zr > ZMAX ? ZMAX + (zr - ZMAX) * 0.4 : zr;
-      zoomNow(f.mid[0], f.mid[1], z2, false);
-      V.px += f.mid[0] - pinch.mid[0]; V.py += f.mid[1] - pinch.mid[1];   // the photo also travels with the fingers
-      renderV();
-      pinch.dist = f.dist; pinch.mid = f.mid;
-      return;
-    }
-    if (!drag || e.pointerId !== drag.id) return;
-    drag.hist.push([e.timeStamp, e.clientX, e.clientY]);
-    while (drag.hist.length > 2 && e.timeStamp - drag.hist[0][0] > 100) drag.hist.shift();
-    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
-    if (!drag.axis) {
-      if (!drag.onImg || Math.hypot(dx, dy) < 10) return;   // ~10px before committing to a direction
-      if (zoomed()) {
-        drag.axis = "pan";
-        drag.ox = e.clientX - V.px; drag.oy = e.clientY - V.py;
-      } else {
-        drag.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
-        drag.ox = e.clientX - V.x; drag.oy = e.clientY - V.y;  // keep the grab offset: the photo never jumps to the finger
-        drag.s0 = V.s; drag.o0 = Math.max(V.o, 0.2);
-        vs.stop("o", "io"); V.io = 1;
-      }
-    }
-    if (drag.axis === "pan") {
-      const l = panLimit(V.z);
-      V.px = bandPan(e.clientX - drag.ox, l.x, innerWidth); V.py = bandPan(e.clientY - drag.oy, l.y, innerHeight);
-    } else if (drag.axis === "x") {
-      const raw = e.clientX - drag.ox;
-      V.x = groupOf(cur).length > 1 ? raw : Math.sign(raw) * rubberband(Math.abs(raw), innerWidth);
-    } else {
-      const raw = e.clientY - drag.oy;
-      V.y = raw < 0 ? -rubberband(-raw, innerHeight) : raw;
-      // Hint at the outcome while dragging: the photo shrinks and the page shows through as it heads home
-      const p = clamp01(Math.max(0, V.y) / (innerHeight * 0.5));
-      V.s = drag.s0 * (1 - p * 0.25); V.o = drag.o0 * (1 - p * 0.8);
-    }
-    renderV();
-  });
-  const endPinch = () => {
-    const [cx, cy] = pinch.mid; pinch = null;
-    const z2 = clampZ(V.z);
-    if (z2 <= 1.02) return resetZoom();
-    // Settle back inside the limits, keeping the spot between the fingers where it was
-    const p = z2 === V.z ? { px: V.px, py: V.py } : panFor(cx, cy, z2), l = panLimit(z2);
-    if (calm) { Object.assign(V, { z: z2, px: clampPan(p.px, l.x), py: clampPan(p.py, l.y) }); return renderV(); }
-    vs.to("z", z2, { response: 0.3, eps: 0.001 }); vs.to("px", clampPan(p.px, l.x), { response: 0.3 }); vs.to("py", clampPan(p.py, l.y), { response: 0.3 });
-  };
-  const endDrag = e => {
-    if (!pointers.has(e.pointerId)) return;
-    pointers.delete(e.pointerId);
-    if (pinch) { if (pointers.size < 2) endPinch(); return; }
-    if (!drag || e.pointerId !== drag.id) return;
-    const d = drag; drag = null;
-    if (!d.axis) {
-      if (!d.onImg) { if (e.type === "pointerup") closeViewer(); return; }   // tap the paper around the photo to close
-      // Two taps or clicks on the photo in quick succession zoom in on that spot, or back out
-      const t = e.timeStamp;
-      if (e.type === "pointerup" && lastTap && t - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
-        lastTap = null; toggleZoom(e.clientX, e.clientY);
-      } else {
-        lastTap = { t, x: e.clientX, y: e.clientY };
-        if (!zoomed()) settle();
-      }
-      return;
-    }
-    const [vx, vy] = releaseVelocity(d.hist, e.timeStamp);
-    if (d.axis === "pan") {
-      // Coast in the direction of the throw, stopping at the photo's edges
-      const l = panLimit(V.z);
-      vs.to("px", clampPan(V.px + project(vx, 0.995), l.x), { velocity: vx, response: 0.45 });
-      vs.to("py", clampPan(V.py + project(vy, 0.995), l.y), { velocity: vy, response: 0.45 });
-      return;
-    }
-    if (d.axis === "x") {
-      // Decide from where the throw would land and which way it was moving, not where the finger let go
-      const end = V.x + project(vx), edge = innerWidth * 0.25;
-      const dir = end < -edge && vx <= 0 ? 1 : end > edge && vx >= 0 ? -1 : 0;
-      if (dir && groupOf(cur).length > 1) return go(dir, vx);
-      return settle(vx, 0);
-    }
-    const end = V.y + project(vy);
-    if (end > innerHeight * 0.22 && vy >= 0) return closeViewer({ x: 0, y: vy });
-    settle(0, vy);
-  };
-  stage.addEventListener("pointerup", endDrag);
-  stage.addEventListener("pointercancel", endDrag);
-  scrim.addEventListener("click", () => closeViewer());
-
-  document.addEventListener("click", e => {
-    const b = e.target.closest("button[data-i]");
-    if (!b || !viewer.showModal) return;
-    openAt(+b.dataset.i);
-  });
-  prevBtn.addEventListener("click", () => go(-1));
-  nextBtn.addEventListener("click", () => go(1));
-  document.getElementById("viewer-close").addEventListener("click", () => closeViewer());
-  viewer.addEventListener("cancel", e => { e.preventDefault(); closeViewer(); });   // Escape animates out too
-  viewer.addEventListener("keydown", e => {
-    if (e.key === "ArrowLeft") go(-1);
-    if (e.key === "ArrowRight") go(1);
-    if (e.key === "+" || e.key === "=") { const [cx, cy] = screenMid(); zoomTo(cx, cy, V.z * 1.6); }
-    if (e.key === "-" || e.key === "_") { const [cx, cy] = screenMid(); V.z / 1.6 <= 1.05 ? resetZoom() : zoomTo(cx, cy, V.z / 1.6); }
-    if (e.key === "0") resetZoom();
-  });
-
-
-  /* ---------- Desk: my own work spread out like papers. Drag pieces around (they keep their momentum), tap one to look closer. ---------- */
-  (() => {
-    const desk = document.getElementById("desk");
-    if (!desk) return;
-    const p = n => ART.paintings.find(m => m.title === n), d = n => ART.drawings.find(m => m.title === n);
-    const cup = EXPERIENCE[1].media[0];
-    const artTile = t => [...document.querySelectorAll(".art")].find(f => f.querySelector(".art-title")?.textContent === t);
-    // [left %, top %, width %, tilt deg] for wide screens (d) and phones (m)
-    const ITEMS = [
-      { go: () => document.getElementById("medi-pod"), where: "STEM", src: MEDIPOD.lead.src, label: "Medi-Pod", caption: MEDIPOD.lead.caption, ar: MEDIPOD.lead.r, d: [3, 6, 31, -4], m: [3, 2, 60, -3] },
-      { go: () => document.querySelectorAll("#experience-list > li")[1], where: "STEM", src: cup.src, label: "Gyroscope cup holder", caption: cup.caption, ar: 0.75, d: [37, 3, 15, 3], m: [64, 3, 33, 4] },
-      { go: () => artTile("Seasick Green"), where: "Art", src: p("Seasick Green").src, label: "Seasick Green", caption: "Seasick Green. Oil Paint, 20 × 24 in, 2026", ar: p("Seasick Green").w / p("Seasick Green").h, d: [55, 9, 24, -2], m: [4, 26, 50, -2] },
-      { go: () => artTile("Chasing Daylight"), where: "Art", src: p("Chasing Daylight").src, label: "Chasing Daylight", caption: "Chasing Daylight. Oil Paint, 24 × 20 in, 2026", ar: p("Chasing Daylight").w / p("Chasing Daylight").h, d: [82, 3, 15, 5], m: [57, 25, 38, 5] },
-      { go: () => artTile("Process Board I"), where: "Art", src: d("Process Board I").src, label: "Process Board I", caption: "Process Board I. Pencil, Ink pen, 18 × 24 in, 2026", ar: d("Process Board I").w / d("Process Board I").h, d: [12, 50, 28, 3], m: [4, 50, 54, 3] },
-      { go: () => artTile("Product sketches"), where: "Art", src: d("Product sketches").src, label: "Product sketches", caption: "Product sketches over construction boxes: earbud case, perfume bottle, sports car", ar: d("Product sketches").w / d("Product sketches").h, d: [44, 46, 15, -6], m: [61, 49, 34, -5] },
-      { go: () => artTile("VeeVee's Carapace"), where: "Art", src: p("VeeVee's Carapace").src, label: "VeeVee's Carapace", caption: "VeeVee's Carapace. Oil Paint, 20 × 24 in, 2026", ar: p("VeeVee's Carapace").w / p("VeeVee's Carapace").h, d: [60, 50, 19, 2], m: [6, 72, 42, 2] },
-      { go: () => document.getElementById("hyperbike"), where: "STEM", src: "hyperbike-render.jpg", label: "Hyperbike", caption: "2027 Koenigsegg Brutemera hyperbike, modeled and rendered in Blender", ar: 1872 / 1374, d: [80, 41, 18, -3], m: [52, 72, 44, 3] }
-    ];
-    let top = 10;
-    const items = ITEMS.map(it => {
-      const el = document.createElement("button");
-      el.type = "button"; el.className = "desk-item";
-      el.setAttribute("aria-label", `Go to ${it.label} in ${it.where}`);
-      el.innerHTML = `<img src="${it.src}" alt="${esc(it.caption)}" draggable="false" style="aspect-ratio:${it.ar}"><span class="desk-where">${it.where} →</span><span class="desk-label">${esc(it.label)}</span>`;
-      desk.appendChild(el);
-      const S = { x: 0, y: 0, r: 0 };
-      const o = { it, el, S, base: 0 };
-      o.render = () => { el.style.transform = `translate3d(${S.x}px, ${S.y}px, 0) rotate(${o.base + S.r}deg)`; };
-      o.sp = springSystem(S, o.render);
-      el.style.zIndex = ++top;
-      return o;
-    });
-    const place = () => {
-      const phone = desk.clientWidth < 600;
-      items.forEach(o => {
-        const [x, y, w, r] = phone ? o.it.m : o.it.d;
-        Object.assign(o.el.style, { left: x + "%", top: y + "%", width: w + "%" });
-        o.base = r; o.render();
-      });
-    };
-    place();
-    let lastW = desk.clientWidth;
-    addEventListener("resize", () => { if (desk.clientWidth !== lastW) { lastW = desk.clientWidth; place(); } });
-
-    // Keep at least part of a piece on the desk when it is thrown
-    const keepIn = (o, x, y) => {
-      const dr = desk.getBoundingClientRect(), w = o.el.offsetWidth, h = o.el.offsetHeight;
-      const left = o.el.offsetLeft, topPx = o.el.offsetTop, edge = 0.35;
-      return [Math.max(-left - w * (1 - edge), Math.min(dr.width - left - w * edge, x)),
-              Math.max(-topPx, Math.min(dr.height - topPx - h * edge, y))];
-    };
-    items.forEach(o => {
-      let g = null;
-      o.el.addEventListener("pointerdown", e => {
-        if (e.button !== 0) return;
-        o.el.setPointerCapture(e.pointerId);
-        o.sp.stop("x", "y", "r");                       // grab it mid-flight: it stops right where it is
-        o.el.style.zIndex = ++top;
-        g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, sx: o.S.x, sy: o.S.y, moved: false, hist: [[e.timeStamp, e.clientX, e.clientY]] };
-      });
-      o.el.addEventListener("pointermove", e => {
-        if (!g || e.pointerId !== g.id) return;
-        const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
-        if (!g.moved && Math.hypot(dx, dy) < 6) return;
-        g.moved = true;
-        g.hist.push([e.timeStamp, e.clientX, e.clientY]);
-        while (g.hist.length > 2 && e.timeStamp - g.hist[0][0] > 100) g.hist.shift();
-        const [vx] = releaseVelocity(g.hist, e.timeStamp + 1);
-        o.S.x = g.sx + dx; o.S.y = g.sy + dy;
-        o.S.r = calm ? 0 : Math.max(-10, Math.min(10, vx / 120));   // tilts the way it is being pulled
-        o.render();
-      });
-      const up = e => {
-        if (!g || e.pointerId !== g.id) return;
-        const moved = g.moved, [vx, vy] = releaseVelocity(g.hist, e.timeStamp); g = null;
-        if (!moved) return;                            // a tap: the click opens the viewer
-        o.el._dragged = true;
-        const [tx, ty] = keepIn(o, o.S.x + (calm ? 0 : project(vx, 0.99)), o.S.y + (calm ? 0 : project(vy, 0.99)));
-        if (calm) { Object.assign(o.S, { x: tx, y: ty, r: 0 }); return o.render(); }
-        o.sp.to("x", tx, { velocity: vx, damping: 0.85, response: 0.45 });
-        o.sp.to("y", ty, { velocity: vy, damping: 0.85, response: 0.45 });
-        o.sp.to("r", 0, { damping: 0.8, response: 0.4, eps: 0.05 });
-      };
-      o.el.addEventListener("pointerup", up); o.el.addEventListener("pointercancel", up);
-    });
-    // After a drag, the release is not a tap: don't open the viewer
-    desk.addEventListener("click", e => {
-      const b = e.target.closest(".desk-item");
-      if (b && b._dragged) { b._dragged = false; e.stopPropagation(); e.preventDefault(); }
-    }, true);
-    // A tap goes to that piece: switch to its panel, scroll it into view, and flash it so it's easy to spot
-    desk.addEventListener("click", e => {
-      const b = e.target.closest(".desk-item"); if (!b) return;
-      const o = items.find(x => x.el === b), t = o && o.it.go(); if (!t) return;
-      const panel = t.closest("[data-panel]");
-      if (panel && window.__showPanel) window.__showPanel(panel.id);
-      requestAnimationFrame(() => {
-        t.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: t.classList.contains("art") ? "center" : "start" });
-        t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash");
-        setTimeout(() => t.classList.remove("flash"), 2200);
-      });
-    });
-    document.getElementById("desk-reset").addEventListener("click", () => {
-      items.forEach((o, k) => setTimeout(() => {
-        if (calm) { Object.assign(o.S, { x: 0, y: 0, r: 0 }); return o.render(); }
-        o.sp.to("x", 0, { response: 0.5 }); o.sp.to("y", 0, { response: 0.5 }); o.sp.to("r", 0, { eps: 0.05 });
-      }, calm ? 0 : k * 40));
-    });
-
-    // Ticker of project and artwork titles along the bottom
-    const names = ["Medi-Pod", "Gyroscope cup holder", "Hyperbike", ...ART.paintings.map(m => m.title), ...ART.drawings.filter(m => m.size).map(m => m.title)];
-    const row = names.map(n => `<span><i>${esc(n)}</i></span>`).join("");
-    document.getElementById("ticker").innerHTML = row + row;
-  })();
-
-  // The Blender clip loops when on screen; with reduced motion it waits for the play control
-  const calmVideo = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.querySelectorAll(".strip video").forEach(v => {
-    if (calmVideo || !("IntersectionObserver" in window)) { v.controls = true; return; }
-    new IntersectionObserver(([en]) => en.isIntersecting ? v.play().catch(() => { v.controls = true; }) : v.pause(), { threshold: 0.3 }).observe(v);
-  });
-
-  document.getElementById("year").textContent = new Date().getFullYear();
-
-  const btn = document.getElementById("copy-btn");
-  btn.addEventListener("click", () => {
-    const email = document.getElementById("email").textContent.trim();
-    const done = () => { btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy email", 1800); };
-    const fallback = () => {
-      const r = document.createRange(); r.selectNodeContents(document.getElementById("email"));
-      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
-      btn.textContent = "Selected. Press Ctrl+C";
-    };
-    if (navigator.clipboard) navigator.clipboard.writeText(email).then(done, fallback); else fallback();
-  });
-  /* ---------- Motion ---------- */
-
-  // Split the name into letters so each one rises in turn
-  if (!calm) {
+  function wireShow(root, slides) {
+    const el = root.querySelector("[data-show]"); if (!el) return;
     let i = 0;
-    document.querySelectorAll("#name .w").forEach(w => {
-      w.innerHTML = [...w.textContent].map(c => `<span class="ch" style="animation-delay:${(i++ * 0.045).toFixed(3)}s">${c}</span>`).join("");
+    const draw = () => {
+      const s = slides[i];
+      el.querySelector("[data-stage]").innerHTML = media(s);
+      el.querySelector("[data-cap]").innerHTML = `${esc(s.caption)}${s.desc ? `<span class="d">${esc(s.desc)}</span>` : ""}`;
+      const c = el.querySelector("[data-count]"); if (c) c.textContent = `${i + 1} / ${slides.length}`;
+      el.querySelectorAll("[data-go]").forEach(b => b.setAttribute("aria-current", +b.dataset.go === i ? "true" : "false"));
+      const img = el.querySelector("[data-stage] img");
+      if (img) img.onclick = () => openLB(slides.map(x => ({ src: x.src, title: x.caption, desc: x.desc })), i);
+    };
+    el.querySelector("[data-prev]")?.addEventListener("click", () => { i = (i - 1 + slides.length) % slides.length; draw(); });
+    el.querySelector("[data-next]")?.addEventListener("click", () => { i = (i + 1) % slides.length; draw(); });
+    el.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => { i = +b.dataset.go; draw(); }));
+    draw();
+  }
+  const pics = (shots, three) => `<div class="pics${three ? " three" : ""}">${shots.map(s => `<figure><div class="box">${media(s, ' data-zoom')}</div><figcaption>${esc(s.caption)}</figcaption></figure>`).join("")}</div>`;
+
+  function renderProject(p) {
+    const i = PROJECTS.indexOf(p);
+    const prev = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length], next = PROJECTS[(i + 1) % PROJECTS.length];
+    const link = q => q.href || "#" + q.id;
+    const body = document.getElementById("project-body");
+    body.innerHTML = `
+      <div class="p-bar"><a href="#work" data-home data-back>← All work</a><span class="pn"><a href="${esc(link(prev))}">prev</a> / <a href="${esc(link(next))}">next</a></span></div>
+      <header class="p-head">
+        <p class="kick">${esc(p.n)} · ${esc(p.kick)}</p>
+        <h1>${esc(p.org && p.org !== p.title ? p.org : p.title)}</h1>
+        <p class="sub">${esc(p.sub || "")}</p>
+      </header>
+      ${slideshow(p.slides)}
+      <div class="p-body">
+        <aside class="p-side"><dl>${Object.entries(p.side || {}).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></aside>
+        <div class="p-main">
+          ${p.body ? p.body() : `<section><h2>What I did</h2><ul class="pts">${(p.points || []).map(t => `<li>${rich(t)}</li>`).join("")}</ul></section>`}
+          ${p.after ? p.after() : ""}
+        </div>
+      </div>
+      <nav class="p-next" aria-label="More projects">
+        <a href="${esc(link(prev))}"><span>Previous</span><b>${esc(prev.title)}</b></a>
+        <a class="r" href="${esc(link(next))}"><span>Next</span><b>${esc(next.title)}</b></a>
+      </nav>`;
+    wireShow(body, p.slides || []);
+    body.querySelectorAll(".pics").forEach(g => {
+      const imgs = [...g.querySelectorAll("figure")];
+      imgs.forEach((f, k) => {
+        const im = f.querySelector("img"); if (!im) return;
+        im.onclick = () => openLB(imgs.map(x => ({ src: x.querySelector("img, video").getAttribute("src"), title: x.querySelector("figcaption").textContent })), k);
+      });
     });
-    const hm = document.querySelectorAll(".hero-main > :not(h1), .titleblock > div");
-    hm.forEach((el, k) => { el.classList.add("fade-in"); el.style.animationDelay = (0.5 + k * 0.08) + "s"; });
   }
 
-  // The nav's scroll edge appears only once content is sliding under it
-  const nav = document.querySelector("nav");
-  const navLinks = [...document.querySelectorAll(".navlinks a")];
-  const onScroll = () => { nav.classList.toggle("edge", scrollY > 4); };
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  // ---------- Routing ----------
+  const home = document.getElementById("home"), proj = document.getElementById("project");
+  const ALIAS = { stem: "work", process: "georgia-tech", "medi-pod-cad": "medi-pod", gallery: "art" };
+  let lastProject = null;
+  function route() {
+    let h = decodeURIComponent(location.hash.slice(1)); h = ALIAS[h] || h;
+    const p = PROJECTS.find(q => q.id === h && !q.href);
+    if (p) {
+      lastProject = p.id;
+      renderProject(p);
+      home.hidden = true; proj.hidden = false;
+      document.title = `${p.title} · Hannah Huang`;
+      window.scrollTo(0, 0);
+      return;
+    }
+    proj.hidden = true; home.hidden = false;
+    document.getElementById("project-body").innerHTML = "";
+    document.title = "Hannah Huang";
+    const target = h === "work" && lastProject ? document.getElementById("tile-" + lastProject) : document.getElementById(h);
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ block: h === "work" && lastProject ? "center" : "start" }));
+    else if (!h) window.scrollTo(0, 0);
+  }
+  addEventListener("hashchange", route);
+  route();
 
-  // Switch: STEM, Art and Contact share the space under the hero, one at a time, so nothing is a long scroll away.
-  // The top nav and every in-page link go through the same switch. The chosen panel is also marked in the nav.
-  const panels = [...document.querySelectorAll("[data-panel]")];
-  const switchBar = document.querySelector(".switch");   // removed from the page; the top nav does this job now
-  const switchBtns = switchBar ? [...switchBar.querySelectorAll(".switch-btn")] : [];
-  const smooth = calm ? "auto" : "smooth";
-  const showPanel = id => {
-    const was = panels.find(p => !p.hidden);
-    panels.forEach(p => { p.hidden = p.id !== id; });
-    switchBtns.forEach(t => t.setAttribute("aria-selected", t.getAttribute("href") === "#" + id ? "true" : "false"));
-    navLinks.forEach(a => (a.getAttribute("href") === "#" + id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
-    const now = document.getElementById(id);
-    if (was !== now && now.animate) now.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
-  };
-  window.__showPanel = showPanel;
-  const reveal = (target, fromSwitch) => {
-    const panel = target.closest("[data-panel]");
-    if (!panel) return false;
-    showPanel(panel.id);
-    if (target !== panel) target.scrollIntoView({ behavior: smooth, block: "start" });
-    else panel.scrollIntoView({ behavior: smooth, block: "start" });
-    return true;
-  };
-  document.addEventListener("click", e => {
-    const a = e.target.closest('a[href^="#"]');
-    if (!a || a.getAttribute("href").length < 2) return;
-    const target = document.getElementById(a.getAttribute("href").slice(1));
-    if (target && reveal(target, a.classList.contains("switch-btn"))) e.preventDefault();
+  // ---------- Contact ----------
+  document.getElementById("year").textContent = new Date().getFullYear();
+  document.getElementById("copy-btn").addEventListener("click", async e => {
+    try { await navigator.clipboard.writeText("hannahhuang0407@gmail.com"); e.target.textContent = "Copied"; }
+    catch { e.target.textContent = "Select the address to copy"; }
+    setTimeout(() => e.target.textContent = "Copy email", 2000);
   });
-  // Arrow keys move between the three buttons, like a segmented control
-  if (switchBar) switchBar.addEventListener("keydown", e => {
-    const k = switchBtns.indexOf(document.activeElement);
-    if (k < 0 || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
-    e.preventDefault();
-    const n = switchBtns[(k + (e.key === "ArrowRight" ? 1 : -1) + switchBtns.length) % switchBtns.length];
-    n.focus(); n.click();
-  });
-  // Arrive on the panel a link points at (for example …/STEMportfolio/#art); otherwise start on STEM
-  (() => {
-    const t = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
-    const panel = t && t.closest("[data-panel]");
-    showPanel(panel ? panel.id : "stem");
-    if (panel && t !== panel) requestAnimationFrame(() => t.scrollIntoView({ block: "start" }));
-    else if (panel) requestAnimationFrame(() => panel.scrollIntoView({ block: "start" }));
-  })();
-
-  // The stamp settles into place once on load. Grab it to spin it: it follows your finger from where you took hold,
-  // and a throw coasts on and settles on the nearest 30 degree mark.
-  (() => {
-    const stamp = document.querySelector(".stamp"), ring = stamp && stamp.querySelector(".ring");
-    if (!ring) return;
-    const R = { a: calm ? 0 : -140 };
-    const draw = () => { ring.style.transform = `rotate(${R.a}deg)`; };
-    const rs = springSystem(R, draw); draw();
-    if (!calm) setTimeout(() => rs.to("a", 0, { response: 0.9, eps: 0.05 }), 300);
-    let d = null;
-    const angle = e => { const r = stamp.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
-    stamp.addEventListener("pointerdown", e => {
-      if (e.button !== 0) return;
-      stamp.setPointerCapture(e.pointerId); rs.stop("a"); stamp.classList.add("grabbing");
-      d = { id: e.pointerId, last: angle(e), hist: [[e.timeStamp, R.a, 0]] };
-    });
-    stamp.addEventListener("pointermove", e => {
-      if (!d || e.pointerId !== d.id) return;
-      const p = angle(e); let delta = p - d.last; d.last = p;
-      if (delta > 180) delta -= 360; if (delta < -180) delta += 360;   // unwrap across the 180 degree seam
-      R.a += delta; draw();
-      d.hist.push([e.timeStamp, R.a, 0]);
-      while (d.hist.length > 2 && e.timeStamp - d.hist[0][0] > 100) d.hist.shift();
-    });
-    const up = e => {
-      if (!d || e.pointerId !== d.id) return;
-      const [v] = releaseVelocity(d.hist, e.timeStamp); d = null; stamp.classList.remove("grabbing");
-      if (calm) return;
-      const target = Math.round((R.a + project(v)) / 30) * 30;
-      rs.to("a", target, { velocity: v, damping: Math.abs(v) > 90 ? 0.8 : 1, response: 0.4, eps: 0.05 });
-    };
-    stamp.addEventListener("pointerup", up); stamp.addEventListener("pointercancel", up);
-  })();
-
-  // Background: construction points joined by faint lines, like a drafting layout. Drawn once, and it holds still.
-  (() => {
-    const cv = document.getElementById("field");
-    if (!cv.getContext) return;
-    const ctx = cv.getContext("2d");
-    const color = getComputedStyle(document.documentElement).getPropertyValue("--drift").trim() || "#59615c";
-    let lastW = 0;
-    const draw = () => {
-      if (innerWidth === lastW) return;   // phones resize height while scrolling; only redraw for a real width change
-      lastW = innerWidth;
-      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // same layout every visit
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      const W = cv.width = cv.clientWidth * dpr, H = cv.height = cv.clientHeight * dpr;
-      const n = Math.round(Math.min(70, (cv.clientWidth * cv.clientHeight) / 22000));
-      const pts = Array.from({ length: n }, () => ({ x: rnd() * W, y: rnd() * H }));
-      const L = 150 * dpr;
-      ctx.clearRect(0, 0, W, H); ctx.strokeStyle = color;
-      for (let a = 0; a < pts.length; a++) {
-        const p = pts[a];
-        for (let b = a + 1; b < pts.length; b++) {
-          const q = pts[b], dd = Math.hypot(p.x - q.x, p.y - q.y);
-          if (dd < L) { ctx.globalAlpha = (1 - dd / L) * 0.22; ctx.lineWidth = dpr * .7; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); }
-        }
-        ctx.globalAlpha = 0.35; ctx.lineWidth = dpr * .8; const sz = 3 * dpr;
-        ctx.beginPath(); ctx.moveTo(p.x - sz, p.y); ctx.lineTo(p.x + sz, p.y); ctx.moveTo(p.x, p.y - sz); ctx.lineTo(p.x, p.y + sz); ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-    };
-    draw();
-    let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(draw, 150); });
-  })();
 </script>
+
 </body>
 </html>
