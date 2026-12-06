@@ -199,29 +199,31 @@
           <thead><tr><th>Distance</th><th>Solver</th><th>Solved</th><th>Median time</th><th>Median peak memory</th></tr></thead>
           <tbody>
             <tr><td>5 moves</td><td>BFS</td><td>20 of 20</td><td>0.51 s</td><td>40 MB</td></tr>
+            <tr><td>5 moves</td><td>A*</td><td>20 of 20</td><td>0.0053 s</td><td>0.56 MB</td></tr>
             <tr><td>5 moves</td><td class="best">IDA*</td><td class="best">20 of 20</td><td class="best">0.0020 s</td><td class="best">2.7 KB</td></tr>
             <tr><td>5 moves</td><td>MCTS, sticker</td><td>12 of 20</td><td>1.34 s</td><td>28 MB</td></tr>
             <tr><td>5 moves</td><td>MCTS, corner</td><td>4 of 20</td><td>1.76 s</td><td>16 MB</td></tr>
-            <tr class="group"><td>9 moves</td><td class="best">IDA*</td><td class="best">20 of 20</td><td>14.7 s</td><td class="best">5.1 KB</td></tr>
+            <tr class="group"><td>9 moves</td><td class="best">A*</td><td class="best">20 of 20</td><td class="best">10.1 s</td><td>927 MB</td></tr>
+            <tr><td>9 moves</td><td class="best">IDA*</td><td class="best">20 of 20</td><td>14.7 s</td><td class="best">5.1 KB</td></tr>
             <tr><td>9 moves</td><td>MCTS, either</td><td>0 of 20</td><td>none solved</td><td>14 to 28 MB</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note" style="padding-top:.75rem">Time is for solved runs only. IDA*'s memory leaves out its 5.6 MB pattern database, which is built once.</p>
+      <p class="note" style="padding-top:.75rem">Time is for solved runs only. A* and IDA* use the same 5.6 MB pattern database, which is built once. IDA*'s memory leaves it out.</p>
     </div>
 
     <div class="pairs">
-      <figure><a href="research/fig1_success_rate.png" target="_blank" rel="noopener"><img src="research/fig1_success_rate.png" alt="Line graph of positions solved by optimal distance. IDA* stays at 100 percent; both MCTS versions fall to zero by 7 moves." loading="lazy" width="1600" height="1040"></a><figcaption>1. Success rate, with 95% confidence intervals</figcaption></figure>
-      <figure><a href="research/fig2_runtime.png" target="_blank" rel="noopener"><img src="research/fig2_runtime.png" alt="Runtime on solved positions, log scale. IDA* is fastest at every distance." loading="lazy" width="1600" height="1040"></a><figcaption>2. Run time on solved positions</figcaption></figure>
-      <figure><a href="research/fig3_extra_moves.png" target="_blank" rel="noopener"><img src="research/fig3_extra_moves.png" alt="Moves above optimal. IDA* is always zero; MCTS solutions run up to 5 moves long." loading="lazy" width="1600" height="1040"></a><figcaption>3. Moves above optimal (0 means optimal)</figcaption></figure>
-      <figure><a href="research/fig4_states_generated.png" target="_blank" rel="noopener"><img src="research/fig4_states_generated.png" alt="Cube states generated, log scale, for each solver by distance." loading="lazy" width="1600" height="1040"></a><figcaption>4. Search work, cube states generated</figcaption></figure>
-      <figure><a href="research/fig5_peak_memory.png" target="_blank" rel="noopener"><img src="research/fig5_peak_memory.png" alt="Peak memory, log scale. IDA* stays under 6 KB; BFS reaches 40 MB at 5 moves." loading="lazy" width="1600" height="1040"></a><figcaption>5. Peak memory during the search</figcaption></figure>
+      <figure><a href="research/fig1_success_rate.png" target="_blank" rel="noopener"><img src="research/fig1_success_rate.png" alt="Line graph of positions solved by optimal distance. A* and IDA* stay at 100 percent; both MCTS versions fall to zero by 7 moves." loading="lazy" width="1600" height="1040"></a><figcaption>1. Success rate, with 95% confidence intervals</figcaption></figure>
+      <figure><a href="research/fig2_runtime.png" target="_blank" rel="noopener"><img src="research/fig2_runtime.png" alt="Runtime on solved positions, log scale. IDA* is fastest up to 7 moves; A* is slightly faster at 8 and 9 moves." loading="lazy" width="1600" height="1040"></a><figcaption>2. Run time on solved positions</figcaption></figure>
+      <figure><a href="research/fig3_extra_moves.png" target="_blank" rel="noopener"><img src="research/fig3_extra_moves.png" alt="Moves above optimal. A* and IDA* are always zero; MCTS solutions run up to 5 moves long." loading="lazy" width="1600" height="1040"></a><figcaption>3. Moves above optimal (0 means optimal)</figcaption></figure>
+      <figure><a href="research/fig4_states_generated.png" target="_blank" rel="noopener"><img src="research/fig4_states_generated.png" alt="Cube states generated, log scale, for each solver by distance. At 9 moves A* generates fewer states than IDA*." loading="lazy" width="1600" height="1040"></a><figcaption>4. Search work, cube states generated</figcaption></figure>
+      <figure><a href="research/fig5_peak_memory.png" target="_blank" rel="noopener"><img src="research/fig5_peak_memory.png" alt="Peak memory, log scale. IDA* stays under 6 KB; BFS reaches 40 MB at 5 moves; A* grows to 927 MB at 9 moves." loading="lazy" width="1600" height="1040"></a><figcaption>5. Peak memory during the search</figcaption></figure>
       <figure><a href="research/fig6_heuristic_accuracy.png" target="_blank" rel="noopener"><img src="research/fig6_heuristic_accuracy.png" alt="Pattern database estimate against true distance. Estimates fall further below the true distance on harder positions." loading="lazy" width="1600" height="1040"></a><figcaption>6. Pattern-database estimate vs. true distance</figcaption></figure>
     </div>
 
     <div class="table-card">
-      <h3>Head-to-head with A*</h3>
-      <p class="note">All four solvers on the same 24 scrambles, 3 at each scramble length from 1 to 8 (seed 2026).</p>
+      <h3>Earlier pilot run with A*</h3>
+      <p class="note">Before A* joined the main benchmark, I tested all four solvers on the same 24 scrambles, 3 at each scramble length from 1 to 8 (seed 2026), on the same laptop. Memory is the <code>tracemalloc</code> peak, without the pattern database.</p>
       <div class="scroll">
         <table>
           <thead><tr><th>Solver</th><th>Solved</th><th>Shortest path</th><th>Median states</th><th>Slowest solve</th><th>Peak memory</th></tr></thead>
@@ -244,7 +246,8 @@
       <li><p><strong>IDA* solved all 178 positions, and every solution was optimal.</strong> BFS agreed with IDA* on the optimal length of every position it ran on (distances 1 to 5).</p></li>
       <li><p><strong>BFS is optimal but expensive.</strong> At distance 5 it already used 40 MB, while IDA* used under 3 KB of search memory. I stopped BFS at distance 5 because its visited set grows into the millions of states.</p></li>
       <li><p><strong>MCTS breaks down past 4 moves.</strong> The sticker version solved 19 of 20 positions at 4 moves, then 12 at 5, 3 at 6, and none from 7 to 9 within 5 seconds. The corner version did worse from 4 moves on. When MCTS did solve a position, its solution averaged up to 5 moves longer than optimal.</p></li>
-      <li><p><strong>Heuristic quality drives IDA*'s speed.</strong> The corner pattern database ignores orientation, so it underestimates more as positions get harder (graph 6). Adding a second database for corner orientation and taking the larger value cut the search for <code>R U R2 F D F2 U</code> from <strong>3,126 nodes to 70</strong>, with the same 6-move optimal solution.</p></li>
+      <li><p><strong>A* trades memory for speed.</strong> A* used the same pattern database as IDA* and also solved all 178 positions optimally. It never searches a state twice, so on the 9-move positions it generated fewer states than IDA* (median <strong>3.7 million against 6.2 million</strong>) and finished faster (median 10.1 s against 14.7 s; slowest 12.7 s against 118 s). The cost is memory. A* keeps every state it reaches, so its peak grew to <strong>927 MB</strong> at 9 moves, while IDA* stayed near 5 KB.</p></li>
+      <li><p><strong>Heuristic quality drives IDA*'s speed.</strong> The corner pattern database ignores orientation, so it underestimates more as positions get harder (graph 6), and IDA*'s work grows quickly after 7 moves. Adding a second database for corner orientation and taking the larger value cut the search for <code>R U R2 F D F2 U</code> from <strong>3,126 nodes to 70</strong>, with the same 6-move optimal solution.</p></li>
     </ol>
   </section>
 
@@ -256,7 +259,7 @@
       <dt>MCTS</dt><dd>UCT selection with exploration constant √2, random rollouts of 20 moves, and a budget of 5 seconds or 50,000 iterations per position.</dd>
       <dt>Statistics</dt><dd>Success rates carry 95% Wilson confidence intervals. Run time counts solved runs only, since a failed MCTS run always lasts its full time limit. Peak memory comes from Python's <code>tracemalloc</code> in a separate, untimed rerun of the same search.</dd>
       <dt>Reproducible</dt><dd>Every random choice is seeded (seed 2026). All runs used my laptop, an Asus Zenbook 14 with an AMD Ryzen 7.</dd>
-      <dt>Limitations</dt><dd>IDA* had no time limit, and 24 of its 178 solves took longer than the 5 seconds MCTS received (the slowest took 118 seconds). The two MCTS versions ran at different speeds, so they did not search equal amounts. <code>tracemalloc</code> does not count Python's recursion stack, so IDA*'s memory reads slightly low.</dd>
+      <dt>Limitations</dt><dd>IDA* had no time limit, and 24 of its 178 solves took longer than the 5 seconds MCTS received (the slowest took 118 seconds). On failed positions, the sticker MCTS reached a median of about 44,000 iterations and the slower corner version about 25,000, so the two did not search equal amounts. <code>tracemalloc</code> does not count Python's recursion stack, so IDA*'s memory reads slightly low.</dd>
     </dl>
 
     <h3 style="font-size:1.6rem;margin-top:1rem">Roadmap</h3>
@@ -265,7 +268,10 @@
       <li><span class="box done" aria-label="Done">✓</span><span>IDA* with pattern-database heuristics</span></li>
       <li><span class="box done" aria-label="Done">✓</span><span>MCTS with two rollout heuristics</span></li>
       <li><span class="box done" aria-label="Done">✓</span><span>Benchmark grouped by optimal distance, with confidence intervals and memory</span></li>
-      <li><span class="box done" aria-label="Done">✓</span><span>A* with a priority queue, compared head to head with BFS, IDA*, and MCTS</span></li>
+      <li><span class="box done" aria-label="Done">✓</span><span>A* with a priority queue, compared head to head with BFS, IDA*, and MCTS (24 scrambles)</span></li>
+      <li><span class="box done" aria-label="Done">✓</span><span>A* solver and head-to-head script uploaded to GitHub</span></li>
+      <li><span class="box done" aria-label="Done">✓</span><span>A* added to the 178-position benchmark (all 178 solved optimally)</span></li>
+      <li><span class="box done" aria-label="Done">✓</span><span>A* retimed on the same laptop as the other solvers</span></li>
       <li><span class="box" aria-label="To do"></span><span>Combined permutation and orientation pattern database in the main benchmark</span></li>
       <li><span class="box" aria-label="To do"></span><span>Weighted A* (f = 0.5g + h) as an extra comparison</span></li>
       <li><span class="box" aria-label="To do"></span><span>Extend to the 3x3x3 cube</span></li>
@@ -280,9 +286,10 @@
         <table class="files">
           <thead><tr><th>File</th><th>What it does</th></tr></thead>
           <tbody>
-            <tr><td><a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/isef_rubiks_cube.py" target="_blank" rel="noopener">isef_rubiks_cube.py</a></td><td>The whole benchmark in one file: cube model, IDA*, both MCTS versions, BFS, benchmark, and graphs</td></tr>
+            <tr><td><a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/isef_rubiks_cube.py" target="_blank" rel="noopener">isef_rubiks_cube.py</a></td><td>The whole benchmark in one file: cube model, IDA*, A*, both MCTS versions, BFS, benchmark, and graphs. <code>--add-astar</code> adds A* to a finished run</td></tr>
             <tr><td><a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/cube_solver/rubiks_cube_analysis.py" target="_blank" rel="noopener">rubiks_cube_analysis.py</a></td><td>24-sticker cube model, the corner pattern database, and the IDA* solver</td></tr>
             <tr><td><a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/cube_solver/rubiks_cube_mcts.py" target="_blank" rel="noopener">rubiks_cube_mcts.py</a></td><td>MCTS with UCT selection and random rollouts</td></tr>
+            <tr><td><a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/cube_solver/isef_benchmark.py" target="_blank" rel="noopener">isef_benchmark.py</a></td><td>The 178-position benchmark of BFS, A*, IDA*, and both MCTS versions; writes the CSV files and six graphs</td></tr>
             <tr><td><a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/cube_solver/four_solver_benchmark.py" target="_blank" rel="noopener">four_solver_benchmark.py</a></td><td>Head-to-head of BFS, A*, IDA*, and MCTS on 24 scrambles</td></tr>
             <tr><td><a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/standalone_solvers/cube2x2_ida.py" target="_blank" rel="noopener">cube2x2_ida.py</a></td><td>IDA* with two pattern databases (corner position and corner orientation)</td></tr>
             <tr><td><a href="https://github.com/huanghannah123/rubiks_cube_solver/tree/main/graph_search_basics" target="_blank" rel="noopener">graph_search_basics/</a></td><td>BFS, DFS, and A* on small graphs and a grid, where I started before the cube</td></tr>
