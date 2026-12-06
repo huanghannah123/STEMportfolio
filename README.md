@@ -27,7 +27,7 @@ Focus areas: CAD modeling, prototyping, human-centered design, and design for ma
 
 <img src="og-image.jpg" alt="Medi-Pod concept sketch" width="420" align="right">
 
-A 4-in-1 medicine dispenser for elderly users with memory loss. Self-led pilot project, Queens, NY (September to October 2026).
+A 4-in-1 medicine dispenser for elderly users with memory loss. Self-led pilot project, Queens, NY (June to November 2026).
 
 - Problem: older adults with memory loss often forget when to take their medication, or whether they already took it.
 - Design: one-push Morning, Noon, and Night compartments, an alarm pitched low enough to be heard through hearing aids, and an LCD screen that shows only the date.
