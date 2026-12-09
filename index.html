@@ -1009,7 +1009,9 @@
     }
 
     // ---------- State ----------
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Hannah wants the entrance and spin to play for every visitor, including ones with Reduce Motion on.
+    // Escape, Tab, and the Skip intro button still end it.
+    const reduce = false;
     const deep = location.hash && location.hash !== "#top";
     const intro = !reduce && !deep;
     let formation = intro ? 0 : 1, expansion = intro ? 0 : 1;
