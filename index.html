@@ -206,6 +206,55 @@
     .show-bar { flex-direction: column; }
     .embed iframe { height: 460px; }
   }
+
+  /* Ring hero: the loader and the hero are one 3D scene at two moments (after avivashishta.com).
+     Two numbers drive it: formation deals the cards around a small tilted ring, expansion opens
+     that same ring into the full-width carousel. */
+  .ring-hero { position: relative; height: calc(100svh - var(--head-h, 64px)); min-height: 520px; overflow: hidden; border-bottom: 1px solid var(--edge); background: var(--page); }
+  .ring-stage { position: absolute; inset: 0 0 3.6rem; perspective: calc(var(--rp, 450) * 1px); perspective-origin: 50% 50%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .ring-stage.dragging { cursor: grabbing; }
+  .ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d;
+    transform: translateY(calc(var(--ry, 0) * 1px)) rotateZ(calc(var(--rr, 0) * 1deg)) rotateX(calc(var(--rt, 0) * 1deg)); }
+  .ring-card { position: absolute; left: -120px; top: -160px; width: 240px; height: 320px; display: block; border-radius: 10px; overflow: hidden;
+    background: var(--panel); border: 1px solid var(--edge); text-decoration: none; will-change: transform, opacity; -webkit-user-drag: none; }
+  .ring-card img, .ring-card video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+  .ring-card.fit img { object-fit: contain; padding: 10px; background: #fff; }
+  .ring-card:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ring-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    max-width: var(--max); margin: 0 auto; padding: 0 clamp(1.1rem, 4vw, 2.5rem); font-size: .98rem; }
+  .ring-cap { margin: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ring-cap b { font-family: var(--display); font-weight: 400; font-size: 1.35rem; margin-right: .5rem; }
+  .ring-cap span { color: var(--muted); }
+  .ring-hint { margin: 0; color: var(--muted); flex-shrink: 0; }
+
+  /* Loader: a white page over everything but the ring */
+  html.ring-lock { overflow: hidden; }
+  html.ring-intro .ring-hero { z-index: 101; background: transparent; border-bottom-color: transparent; }
+  html.ring-intro .ring-bar, html.ring-intro .site-head { opacity: 0; }
+  html.ring-intro .site-head { pointer-events: none; }
+  html.ring-intro .mark { visibility: hidden; }
+  .ring-bar, .site-head { transition: opacity .5s ease; }
+  .loader { position: fixed; inset: 0; z-index: 100; background: var(--page); }
+  .loader.out { pointer-events: none; background: transparent; transition: background-color .8s ease; }
+  .loader-brand { position: fixed; left: clamp(1.1rem, 4vw, 2.5rem); top: 1.6rem; z-index: 102; margin: 0; font-family: var(--display); font-weight: 400;
+    font-size: 3rem; line-height: 1; transform-origin: 0 0; }
+  .loader-ui { position: fixed; left: 0; right: 0; bottom: 0; z-index: 102; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem;
+    padding: 0 clamp(1.1rem, 4vw, 2.5rem) clamp(1rem, 3vw, 2rem); transition: opacity .3s ease; }
+  .loader.out .loader-ui { opacity: 0; pointer-events: none; }
+  .loader-left { display: grid; gap: .8rem; justify-items: start; }
+  .loader-cap { margin: 0; color: var(--muted); font-size: .98rem; font-variant-numeric: tabular-nums; }
+  .counter { display: flex; align-items: flex-start; font-family: var(--display); font-size: clamp(5rem, 15vw, 11rem); line-height: 1; font-variant-numeric: tabular-nums; }
+  .counter .col { display: block; height: 1.15em; width: .56em; overflow: hidden; text-align: center; }
+  .counter .col.lead { color: #d4d4d4; }
+  .counter .strip { display: block; transition: transform .22s cubic-bezier(.3, 0, .2, 1); }
+  .counter .strip span { display: block; height: 1.15em; line-height: 1.15; }
+  .counter .pct { font-size: .32em; margin: .45em 0 0 .15em; }
+
+  @media (max-width: 600px) {
+    .ring-hint { display: none; }
+    .loader-brand { font-size: 2.2rem; }
+  }
 </style>
 </head>
 <body>
@@ -226,7 +275,11 @@
 
 <main id="main">
 <div id="home">
-  <div class="wrap" id="top">
+  <section class="ring-hero" id="top" aria-label="Selected work. Drag or swipe to turn the ring.">
+    <div class="ring-stage"><div class="ring"></div></div>
+    <div class="ring-bar"><p class="ring-cap"></p><p class="ring-hint">Drag to turn. Select a card to open it.</p></div>
+  </section>
+  <div class="wrap">
     <section class="intro">
       <div>
         <h1>Hannah Huang</h1>
@@ -860,6 +913,333 @@
     catch { e.target.textContent = "Select the address to copy"; }
     setTimeout(() => e.target.textContent = "Copy email", 2000);
   });
+
+  // ---------- Ring hero ----------
+  // The loader and the hero are one scene. Every card has a resting angle on a cylinder, and
+  // reelPose() turns that angle into a position. formation (0 to 1) deals the cards around a small
+  // tilted ring while the pictures load; expansion (0 to 1) opens that ring into the carousel.
+  const RING = (() => {
+    const SLOTS = 16, DEAL = 0.3;
+    const START = { radius: 300, perspective: 1300, tilt: -22, roll: -20, scale: .46 };
+    const END = { radius: 1800, perspective: 600, scale: 2.6, maxAngle: 84 };
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const angleOf = (slot, angle) => ((slot * 360 / SLOTS + angle + 180) % 360 + 360) % 360 - 180;
+    const scene = e => ({
+      radius: START.radius + (END.radius - START.radius) * e,
+      perspective: START.perspective + (END.perspective - START.perspective) * e,
+      tilt: START.tilt * (1 - e),
+      roll: START.roll * (1 - e),
+      scale: START.scale + (END.scale - START.scale) * e * e,
+      // Past this angle a card is edge-on to a camera inside the ring, so it is hidden.
+      maxAngle: 180 - (180 - END.maxAngle) * e
+    });
+    // 0 degrees is the far centre of the ring, plus or minus 180 is the card nearest the camera.
+    // Undealt cards wait at the front (-180) and swing out to their real angle in turn.
+    function pose(angle, formation, sc) {
+      const around = ((angle + 180) % 360 + 360) % 360;
+      const order = around / 360;
+      const t = clamp((formation - order * (1 - DEAL)) / DEAL);
+      const dealt = 1 - (1 - t) ** 3;
+      const placed = -180 + around * dealt;
+      const r = placed * Math.PI / 180;
+      const radius = sc.radius - (1 - dealt) * order * 24;
+      const z = -Math.cos(r) * radius;
+      return { x: -Math.sin(r) * radius, y: 0, z, yaw: placed, scale: sc.scale, appear: Math.min(1, t * 2.5), behindCamera: z > sc.perspective * .55 || Math.abs(placed) > sc.maxAngle };
+    }
+    return { SLOTS, DEAL, START, END, clamp, angleOf, scene, pose };
+  })();
+
+  (() => {
+    const hero = document.querySelector(".ring-hero");
+    if (!hero) return;
+    const stage = hero.querySelector(".ring-stage"), ringEl = hero.querySelector(".ring");
+    const capEl = hero.querySelector(".ring-cap");
+    const root = document.documentElement;
+    const { SLOTS, clamp, angleOf, scene, pose } = RING;
+
+    // What the ring shows: project pictures and paintings, alternating. 16 cards can show any number.
+    const projItems = PROJECTS.filter(p => p.thumb && !isVideo(p.thumb))
+      .map(p => ({ src: p.thumb, fit: p.fit, title: p.title, meta: p.kick, href: p.href || "#" + p.id }));
+    const clip = exp("hyperbike")?.clip;
+    if (clip && clip.src) projItems.splice(4, 0, { video: clip.src, src: clip.poster, title: "Hyperbike in Blender", meta: "Personal project", href: "#hyperbike" });
+    const artItems = ART_ALL.map((a, i) => ({ src: a.src, title: a.title, meta: artMeta(a), art: i, alt: a.alt }));
+    const ITEMS = [];
+    const per = Math.max(1, Math.round(artItems.length / Math.max(1, projItems.length)));
+    for (let p = 0, a = 0; p < projItems.length || a < artItems.length;) {
+      if (p < projItems.length) ITEMS.push(projItems[p++]);
+      for (let k = 0; k < per && a < artItems.length; k++) ITEMS.push(artItems[a++]);
+    }
+    const N = ITEMS.length;
+    const artList = ART_ALL.map(x => ({ src: x.src, title: x.title, meta: artMeta(x), desc: x.desc, alt: x.alt }));
+
+    // ---------- Cards ----------
+    const cards = [];
+    function fill(card, idx) {
+      const it = ITEMS[((idx % N) + N) % N];
+      card.item = idx;
+      const el = card.el;
+      el.href = it.href || "#art";
+      el.className = "ring-card" + (it.fit ? " fit" : "");
+      if (it.art != null) el.dataset.ringArt = it.art; else delete el.dataset.ringArt;
+      el.innerHTML = it.video
+        ? `<video src="${url(it.video)}" poster="${url(it.src)}" muted loop playsinline preload="metadata"></video>`
+        : `<img src="${url(it.src)}" alt="" draggable="false" decoding="async">`;
+      el.insertAdjacentHTML("beforeend", `<span class="sr">${esc(it.title)}${it.meta ? ", " + esc(it.meta) : ""}</span>`);
+      card.video = el.querySelector("video");
+      card.playing = false;
+      card.it = it;
+    }
+    for (let s = 0; s < SLOTS; s++) {
+      const el = document.createElement("a");
+      el.draggable = false;
+      el.dataset.slot = s;
+      const card = { el, slot: s, item: -1, last: {} };
+      fill(card, s - SLOTS * Math.floor((s * 360 / SLOTS + 180) / 360));
+      ringEl.appendChild(el);
+      cards.push(card);
+    }
+
+    // ---------- State ----------
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let seen = false;
+    try { seen = sessionStorage.getItem("ring-seen") === "1"; } catch {}
+    const deep = location.hash && location.hash !== "#top";
+    const intro = !reduce && !seen && !deep;
+    let formation = intro ? 0 : 1, expansion = intro ? 0 : 1;
+    let angle = 0, target = 0, vel = 0;
+    let dragging = false, hovering = null, pointer = null, frame = 0;
+
+    // Write a style only when its value changed.
+    const written = new Map();
+    const write = (key, value, apply) => { if (written.get(key) === value) return; written.set(key, value); apply(value); };
+
+    // Header height sets the hero height.
+    const head = document.querySelector(".site-head");
+    const setHead = () => write("head-h", head.offsetHeight + "px", v => root.style.setProperty("--head-h", v));
+    setHead(); addEventListener("resize", setHead);
+
+    function render() {
+      const sc = scene(expansion);
+      // Shared values live on the ring, not on each card.
+      write("rp", sc.perspective.toFixed(1), v => stage.style.setProperty("--rp", v));
+      write("rt", sc.tilt.toFixed(2), v => ringEl.style.setProperty("--rt", v));
+      write("rr", sc.roll.toFixed(2), v => ringEl.style.setProperty("--rr", v));
+      // Small anchor: as the tilt flattens, keep the ring's middle on one smooth path.
+      write("ry", (-40 * (1 - expansion) * (1 - expansion)).toFixed(1), v => ringEl.style.setProperty("--ry", v));
+      let front = null, frontA = 999;
+      for (const c of cards) {
+        const a = angleOf(c.slot, angle);
+        // Recycle on the back of the cylinder: a card that has wrapped past the camera takes the next item.
+        const wraps = Math.floor((c.slot * 360 / SLOTS + angle + 180) / 360);
+        const want = c.slot - wraps * SLOTS;
+        const p = pose(a, formation, sc);
+        const fade = p.behindCamera ? 0 : Math.min(clamp((sc.perspective * .55 - p.z) / (sc.perspective * .15)), clamp((sc.maxAngle - Math.abs(p.yaw)) / 8));
+        const op = p.appear * fade;
+        if (want !== c.item && (op === 0 || Math.abs(a) > 150)) fill(c, want);
+        const tf = `translate3d(${p.x.toFixed(1)}px,0,${p.z.toFixed(1)}px) rotateY(${p.yaw.toFixed(2)}deg) scale(${p.scale.toFixed(3)})`;
+        if (c.last.tf !== tf) { c.last.tf = tf; c.el.style.transform = tf; }
+        const o = op.toFixed(3);
+        if (c.last.o !== o) {
+          c.last.o = o; c.el.style.opacity = o;
+          const hide = op < .02;
+          c.el.style.visibility = hide ? "hidden" : "";
+          c.el.tabIndex = hide ? -1 : 0;
+        }
+        if (op > .5 && Math.abs(a) < frontA) { frontA = Math.abs(a); front = c; }
+        // Only cards facing the camera play video.
+        if (c.video) {
+          const play = expansion > .9 && Math.abs(a) < 78 && op > .5;
+          if (play !== c.playing) { c.playing = play; play ? c.video.play().catch(() => {}) : c.video.pause(); }
+        }
+      }
+      const show = hovering || front;
+      if (show && expansion > .5) write("cap", show.it.title + "|" + show.it.meta, () => {
+        capEl.innerHTML = `<b>${esc(show.it.title)}</b><span>${esc(show.it.meta || "")}</span>`;
+      });
+    }
+
+    // ---------- Loop ----------
+    let lastT = performance.now();
+    function tick(now) {
+      const dt = Math.min(64, now - lastT); lastT = now;
+      frame++;
+      if (!home.hidden && onScreen) {
+        // Hover hit-test every third frame, before this frame's writes.
+        if (pointer && frame % 3 === 0 && !dragging) {
+          const hit = document.elementFromPoint(pointer.x, pointer.y);
+          const el = hit && hit.closest && hit.closest(".ring-card");
+          hovering = el ? cards[+el.dataset.slot] : null;
+        }
+        if (!dragging && !hovering && !reduce) target += dt * .004; // about 4 degrees a second
+        // The visible angle follows the target through a spring, so it never snaps.
+        vel += (target - angle) * .012 * (dt / 16.7);
+        vel *= Math.pow(.82, dt / 16.7);
+        angle += vel * (dt / 16.7);
+        render();
+      }
+      requestAnimationFrame(tick);
+    }
+    let onScreen = true;
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(hero);
+
+    // ---------- Drag, swipe, wheel ----------
+    let down = null, moved = 0;
+    stage.addEventListener("pointerdown", e => {
+      if (e.button !== 0 || root.classList.contains("ring-lock")) return;
+      down = { x: e.clientX, y: e.clientY, t: target }; moved = 0;
+    });
+    addEventListener("pointermove", e => {
+      pointer = e.pointerType === "mouse" ? { x: e.clientX, y: e.clientY } : null;
+      if (!down) return;
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (!dragging && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) { dragging = true; stage.classList.add("dragging"); }
+      if (dragging) { moved = Math.abs(dx); target = down.t - dx * (360 / Math.max(900, innerWidth * 1.6)); }
+    });
+    const up = () => { down = null; if (dragging) { dragging = false; stage.classList.remove("dragging"); } };
+    addEventListener("pointerup", up); addEventListener("pointercancel", up);
+    stage.addEventListener("pointerleave", () => { pointer = null; hovering = null; });
+    // Sideways wheel or trackpad turns the ring; up and down still scroll the page.
+    stage.addEventListener("wheel", e => {
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+      if (!d) return;
+      e.preventDefault(); target += d * .06;
+    }, { passive: false });
+    stage.addEventListener("click", e => {
+      const el = e.target.closest(".ring-card");
+      if (moved > 6) { e.preventDefault(); moved = 0; return; }
+      if (el && el.dataset.ringArt != null) { e.preventDefault(); openLB(artList, +el.dataset.ringArt); }
+    }, true);
+    // Keyboard: focusing a card turns it to the front.
+    stage.addEventListener("focusin", e => {
+      const el = e.target.closest(".ring-card");
+      if (!el) return;
+      const a = angleOf(+el.dataset.slot, angle);
+      target = angle - a;
+    });
+
+    // ---------- Entrance ----------
+    if (!intro) { requestAnimationFrame(tick); return; }
+    try { sessionStorage.setItem("ring-seen", "1"); } catch {}
+    root.classList.add("ring-intro", "ring-lock");
+    scrollTo(0, 0);
+
+    const loader = document.createElement("div");
+    loader.className = "loader";
+    loader.innerHTML = `
+      <p class="loader-brand" aria-hidden="true">Hannah Huang</p>
+      <div class="loader-ui">
+        <div class="loader-left">
+          <p class="loader-cap" aria-live="polite">Loading work</p>
+          <button class="btn" type="button">Skip intro</button>
+        </div>
+        <div class="counter" aria-hidden="true">${[0, 1, 2].map(i => `<span class="col${i < 2 ? " lead" : ""}"><span class="strip">${"0123456789".split("").map(d => `<span>${d}</span>`).join("")}</span></span>`).join("")}<span class="pct">%</span></div>
+      </div>`;
+    document.body.appendChild(loader);
+    const brand = loader.querySelector(".loader-brand");
+    const cols = [...loader.querySelectorAll(".counter .col")];
+    const capL = loader.querySelector(".loader-cap");
+
+    // Real progress: the pictures on the first 16 cards, plus the fonts.
+    const media = cards.map(c => c.el.querySelector("img") || c.video);
+    let loaded = 0; const total = media.length + 1;
+    const bump = () => { loaded++; tryReveal(); };
+    document.fonts.ready.then(bump, bump);
+    media.forEach(m => {
+      if (m.tagName === "VIDEO") { if (m.readyState >= 2) bump(); else { m.addEventListener("loadeddata", bump, { once: true }); m.addEventListener("error", bump, { once: true }); } return; }
+      if (m.complete && m.naturalWidth) bump();
+      else m.decode().then(bump, bump);
+    });
+    const safety = setTimeout(() => { loaded = total; tryReveal(); }, 9000);
+
+    // Counter: each digit is a column that rolls. It never runs ahead of what has loaded.
+    let shown = -1, lastSet = 0;
+    function setCounter(v, force) {
+      const now = performance.now();
+      if (v === shown || (!force && now - lastSet < 260)) return;
+      shown = v; lastSet = now;
+      const s = String(v).padStart(3, "0");
+      cols.forEach((c, i) => {
+        c.firstElementChild.style.transform = `translateY(${-1.15 * +s[i]}em)`;
+        c.classList.toggle("lead", i < 2 && s.slice(0, i + 1) === "0".repeat(i + 1));
+      });
+    }
+    setCounter(0);
+
+    // Scrambled caption
+    const word = "Loading work", glyphs = "abcdefghijklmnopqrstuvwxyz";
+    let scr = 0;
+    const scramble = setInterval(() => {
+      scr++;
+      capL.textContent = word.split("").map((ch, i) => ch === " " || i < scr / 2 ? ch : glyphs[Math.random() * 26 | 0]).join("");
+      if (scr > word.length * 2 + 4) scr = 0;
+    }, 55);
+
+    // Small tween helper (cubic-bezier easing)
+    function bezier(x1, y1, x2, y2) {
+      const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+      const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t, dx = t => (3 * ax * t + 2 * bx) * t + cx;
+      return x => { let t = x; for (let i = 0; i < 6; i++) { const d = dx(t); if (Math.abs(d) < 1e-6) break; t -= (sx(t) - x) / d; } return sy(clamp(t)); };
+    }
+    const running = new Set();
+    function tween(dur, ease, step, done) {
+      const t0 = performance.now(), job = { stop: false };
+      running.add(job);
+      const go = now => {
+        if (job.stop) return;
+        const k = clamp((now - t0) / dur);
+        step(ease(k));
+        if (k < 1) requestAnimationFrame(go); else { running.delete(job); done && done(); }
+      };
+      requestAnimationFrame(go);
+      return job;
+    }
+
+    let formed = false, revealed = false, finished = false;
+    tween(2600, k => k, k => { formation = k; setCounter(Math.floor(100 * Math.min(k, loaded / total))); }, () => { formed = true; tryReveal(); });
+
+    function tryReveal() {
+      if (!formed || revealed || finished) return;
+      setCounter(Math.floor(100 * loaded / total), true);
+      if (loaded < total) return;
+      revealed = true;
+      clearTimeout(safety); clearInterval(scramble);
+      capL.textContent = word;
+      loader.classList.add("out");
+      // The brand word flies into the header wordmark: measure the real target.
+      const from = brand.getBoundingClientRect(), to = document.querySelector(".site-head .mark").getBoundingClientRect();
+      const s = to.height / from.height, ddx = to.left - from.left, ddy = to.top - from.top;
+      const strong = bezier(.5, 0, .15, 1);
+      tween(1000, bezier(.6, 0, .2, 1), k => { brand.style.transform = `translate(${ddx * k}px, ${ddy * k}px) scale(${1 + (s - 1) * k})`; });
+      tween(1900, strong, k => { expansion = k; }, finish);
+      // Header and caption start while the ring is still opening.
+      tween(1050, k => k, () => {}, showChrome);
+    }
+    function showChrome() {
+      root.classList.remove("ring-intro");
+      hero.style.zIndex = "";
+      brand.remove();
+    }
+    function finish() {
+      if (finished) return;
+      finished = true;
+      running.forEach(j => j.stop = true); running.clear();
+      clearTimeout(safety); clearInterval(scramble);
+      formation = 1; expansion = 1;
+      showChrome();
+      root.classList.remove("ring-lock");
+      loader.remove();
+      removeEventListener("keydown", onKey, true);
+    }
+    // Escape, Tab, and the skip button end the entrance at once.
+    function onKey(e) { if (e.key === "Escape" || e.key === "Tab") { finish(); } }
+    addEventListener("keydown", onKey, true);
+    loader.querySelector("button").addEventListener("click", finish);
+    // Scrolling does nothing while it plays.
+    addEventListener("wheel", e => { if (root.classList.contains("ring-lock")) e.preventDefault(); }, { passive: false });
+    addEventListener("touchmove", e => { if (root.classList.contains("ring-lock")) e.preventDefault(); }, { passive: false });
+
+    requestAnimationFrame(tick);
+  })();
 </script>
 
 </body>
