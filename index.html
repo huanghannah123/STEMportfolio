@@ -213,8 +213,8 @@
   .ring-hero { height: calc(100svh - var(--head-h, 64px)); min-height: 560px; display: grid; grid-template-rows: minmax(0, 1fr) auto;
     padding: .7rem clamp(.6rem, 1.4vw, 1rem) 0; border-bottom: 1px solid var(--edge); background: var(--page); position: relative; }
   .ring-frame { position: relative; border-radius: 12px; overflow: hidden; }
-  /* Backdrop: Hannah's painting "Under the Sun" */
-  .ring-bg { position: absolute; inset: -8px; background: #e9d27a url("morningsun-art/hh-art-4B0A0536.jpg") center 18% / cover no-repeat; filter: blur(2px); transition: opacity .9s ease; }
+  /* Backdrop: a blue sky with sunset clouds (hero-sky.jpg) */
+  .ring-bg { position: absolute; inset: 0; background: #7fb4e6 url("hero-sky.jpg") center 62% / cover no-repeat; transition: opacity .9s ease; }
   html.ring-white .ring-bg { opacity: 0; }
   .ring-stage { position: absolute; inset: 0; perspective: calc(var(--rp, 450) * 1px); perspective-origin: 50% 50%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .ring-stage.dragging { cursor: grabbing; }
