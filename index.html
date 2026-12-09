@@ -35,7 +35,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Crect x='4' y='4' width='56' height='56' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' text-anchor='middle' fill='%23fff'%3EHH%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Afacad:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Afacad:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap">
 <style>
   /* Layout after davidsmiller.com: a quiet header, a grid of picture tiles with short descriptions,
      and one page per project with a slideshow and a write-up. Black and white; only the work is in color. */
@@ -210,27 +210,31 @@
   /* Ring hero: the loader and the hero are one 3D scene at two moments (after avivashishta.com).
      Two numbers drive it: formation deals the cards around a small tilted ring, expansion opens
      that same ring into the full-width carousel. */
-  .ring-hero { position: relative; height: calc(100svh - var(--head-h, 64px)); min-height: 520px; overflow: hidden; border-bottom: 1px solid var(--edge); background: var(--page); }
-  .ring-stage { position: absolute; inset: 0 0 3.6rem; perspective: calc(var(--rp, 450) * 1px); perspective-origin: 50% 50%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .ring-hero { height: calc(100svh - var(--head-h, 64px)); min-height: 560px; display: grid; grid-template-rows: minmax(0, 1fr) auto;
+    padding: .7rem clamp(.6rem, 1.4vw, 1rem) 0; border-bottom: 1px solid var(--edge); background: var(--page); position: relative; }
+  .ring-frame { position: relative; border-radius: 12px; overflow: hidden; }
+  /* Backdrop: Hannah's painting "Under the Sun" */
+  .ring-bg { position: absolute; inset: -8px; background: #e9d27a url("morningsun-art/hh-art-4B0A0536.jpg") center 18% / cover no-repeat; filter: blur(2px); transition: opacity .9s ease; }
+  html.ring-white .ring-bg { opacity: 0; }
+  .ring-stage { position: absolute; inset: 0; perspective: calc(var(--rp, 450) * 1px); perspective-origin: 50% 50%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .ring-stage.dragging { cursor: grabbing; }
   .ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d;
     transform: translateY(calc(var(--ry, 0) * 1px)) rotateZ(calc(var(--rr, 0) * 1deg)) rotateX(calc(var(--rt, 0) * 1deg)); }
-  .ring-card { position: absolute; left: -120px; top: -160px; width: 240px; height: 320px; display: block; border-radius: 10px; overflow: hidden;
-    background: var(--panel); border: 1px solid var(--edge); text-decoration: none; will-change: transform, opacity; -webkit-user-drag: none; }
+  .ring-card { position: absolute; left: -90px; top: -160px; width: 180px; height: 320px; display: block; border-radius: 10px; overflow: hidden;
+    background: var(--panel); text-decoration: none; will-change: transform, opacity; -webkit-user-drag: none; }
   .ring-card img, .ring-card video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
-  .ring-card.fit img { object-fit: contain; padding: 10px; background: #fff; }
+  .ring-card.fit img { object-fit: contain; padding: 8px; background: #fff; }
   .ring-card:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .ring-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    max-width: var(--max); margin: 0 auto; padding: 0 clamp(1.1rem, 4vw, 2.5rem); font-size: .98rem; }
-  .ring-cap { margin: 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ring-cap b { font-family: var(--display); font-weight: 400; font-size: 1.35rem; margin-right: .5rem; }
-  .ring-cap span { color: var(--muted); }
-  .ring-hint { margin: 0; color: var(--muted); flex-shrink: 0; }
+  .ring-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; padding: 1rem .3rem 1.2rem; }
+  .ring-line { margin: 0; font-family: var(--display); font-size: clamp(1.35rem, 2.2vw, 1.85rem); line-height: 1.2; max-width: 34em; }
+  .ring-line a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .ring-cap { margin: .35rem 0 0; color: var(--muted); font-size: .95rem; text-align: right; flex-shrink: 0; max-width: 40%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Loader: a white page over everything but the ring */
   html.ring-lock { overflow: hidden; }
   html.ring-intro .ring-hero { z-index: 101; background: transparent; border-bottom-color: transparent; }
+  html.ring-intro .ring-frame { overflow: visible; }
   html.ring-intro .ring-bar, html.ring-intro .site-head { opacity: 0; }
   html.ring-intro .site-head { pointer-events: none; }
   html.ring-intro .mark { visibility: hidden; }
@@ -243,16 +247,15 @@
     padding: 0 clamp(1.1rem, 4vw, 2.5rem) clamp(1rem, 3vw, 2rem); transition: opacity .3s ease; }
   .loader.out .loader-ui { opacity: 0; pointer-events: none; }
   .loader-left { display: grid; gap: .8rem; justify-items: start; }
-  .loader-cap { margin: 0; color: var(--muted); font-size: .98rem; font-variant-numeric: tabular-nums; }
-  .counter { display: flex; align-items: flex-start; font-family: var(--display); font-size: clamp(5rem, 15vw, 11rem); line-height: 1; font-variant-numeric: tabular-nums; }
-  .counter .col { display: block; height: 1.15em; width: .56em; overflow: hidden; text-align: center; }
-  .counter .col.lead { color: #d4d4d4; }
+  .loader-cap { margin: 0; color: var(--muted); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem; letter-spacing: .02em; }
+  .counter { display: flex; align-items: flex-start; font-family: "IBM Plex Mono", ui-monospace, monospace; font-feature-settings: "zero" 1, "tnum" 1; font-size: clamp(3.6rem, 9vw, 7rem); line-height: 1; letter-spacing: -.04em; }
+  .counter .col { display: block; height: 1.15em; width: .6em; overflow: hidden; text-align: center; }
   .counter .strip { display: block; transition: transform .22s cubic-bezier(.3, 0, .2, 1); }
   .counter .strip span { display: block; height: 1.15em; line-height: 1.15; }
-  .counter .pct { font-size: .32em; margin: .45em 0 0 .15em; }
+  .counter .pct { display: none; }
 
   @media (max-width: 600px) {
-    .ring-hint { display: none; }
+    .ring-cap { display: none; }
     .loader-brand { font-size: 2.2rem; }
   }
 </style>
@@ -276,8 +279,14 @@
 <main id="main">
 <div id="home">
   <section class="ring-hero" id="top" aria-label="Selected work. Drag or swipe to turn the ring.">
-    <div class="ring-stage"><div class="ring"></div></div>
-    <div class="ring-bar"><p class="ring-cap"></p><p class="ring-hint">Drag to turn. Select a card to open it.</p></div>
+    <div class="ring-frame">
+      <div class="ring-bg" aria-hidden="true"></div>
+      <div class="ring-stage"><div class="ring"></div></div>
+    </div>
+    <div class="ring-bar">
+      <p class="ring-line">Engineering and art by Hannah Huang. Start with <a href="#medi-pod">Medi-Pod</a>, <a href="research.html">my research</a>, or <a href="#art" data-home>my paintings</a>.</p>
+      <p class="ring-cap"></p>
+    </div>
   </section>
   <div class="wrap">
     <section class="intro">
@@ -920,8 +929,8 @@
   // tilted ring while the pictures load; expansion (0 to 1) opens that ring into the carousel.
   const RING = (() => {
     const SLOTS = 16, DEAL = 0.3;
-    const START = { radius: 300, perspective: 1300, tilt: -22, roll: -20, scale: .46 };
-    const END = { radius: 1800, perspective: 600, scale: 2.6, maxAngle: 84 };
+    const START = { radius: 300, perspective: 1300, tilt: -22, roll: -20, scale: .6 };
+    const END = { radius: 1800, perspective: 450, scale: 3.6, maxAngle: 80 };
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
     const angleOf = (slot, angle) => ((slot * 360 / SLOTS + angle + 180) % 360 + 360) % 360 - 180;
     const scene = e => ({
@@ -1054,7 +1063,7 @@
       }
       const show = hovering || front;
       if (show && expansion > .5) write("cap", show.it.title + "|" + show.it.meta, () => {
-        capEl.innerHTML = `<b>${esc(show.it.title)}</b><span>${esc(show.it.meta || "")}</span>`;
+        capEl.textContent = [show.it.title, show.it.meta].filter(Boolean).join(", ") + ". Drag to turn.";
       });
     }
 
@@ -1120,7 +1129,7 @@
     // ---------- Entrance ----------
     if (!intro) { requestAnimationFrame(tick); return; }
     try { sessionStorage.setItem("ring-seen", "1"); } catch {}
-    root.classList.add("ring-intro", "ring-lock");
+    root.classList.add("ring-intro", "ring-lock", "ring-white");
     scrollTo(0, 0);
 
     const loader = document.createElement("div");
@@ -1129,10 +1138,10 @@
       <p class="loader-brand" aria-hidden="true">Hannah Huang</p>
       <div class="loader-ui">
         <div class="loader-left">
-          <p class="loader-cap" aria-live="polite">Loading work</p>
+          <p class="loader-cap" aria-live="polite">Loading Hannah's work</p>
           <button class="btn" type="button">Skip intro</button>
         </div>
-        <div class="counter" aria-hidden="true">${[0, 1, 2].map(i => `<span class="col${i < 2 ? " lead" : ""}"><span class="strip">${"0123456789".split("").map(d => `<span>${d}</span>`).join("")}</span></span>`).join("")}<span class="pct">%</span></div>
+        <div class="counter" aria-hidden="true">${[0, 1, 2].map(() => `<span class="col"><span class="strip">${"0123456789".split("").map(d => `<span>${d}</span>`).join("")}</span></span>`).join("")}<span class="pct">%</span></div>
       </div>`;
     document.body.appendChild(loader);
     const brand = loader.querySelector(".loader-brand");
@@ -1160,13 +1169,12 @@
       const s = String(v).padStart(3, "0");
       cols.forEach((c, i) => {
         c.firstElementChild.style.transform = `translateY(${-1.15 * +s[i]}em)`;
-        c.classList.toggle("lead", i < 2 && s.slice(0, i + 1) === "0".repeat(i + 1));
       });
     }
     setCounter(0);
 
     // Scrambled caption
-    const word = "Loading work", glyphs = "abcdefghijklmnopqrstuvwxyz";
+    const word = "Loading Hannah's work", glyphs = "abcdefghijklmnopqrstuvwxyz";
     let scr = 0;
     const scramble = setInterval(() => {
       scr++;
@@ -1205,6 +1213,7 @@
       clearTimeout(safety); clearInterval(scramble);
       capL.textContent = word;
       loader.classList.add("out");
+      root.classList.remove("ring-white");
       // The brand word flies into the header wordmark: measure the real target.
       const from = brand.getBoundingClientRect(), to = document.querySelector(".site-head .mark").getBoundingClientRect();
       const s = to.height / from.height, ddx = to.left - from.left, ddy = to.top - from.top;
@@ -1226,7 +1235,7 @@
       clearTimeout(safety); clearInterval(scramble);
       formation = 1; expansion = 1;
       showChrome();
-      root.classList.remove("ring-lock");
+      root.classList.remove("ring-lock", "ring-white");
       loader.remove();
       removeEventListener("keydown", onKey, true);
     }
