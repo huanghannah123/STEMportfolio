@@ -1010,10 +1010,8 @@
 
     // ---------- State ----------
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let seen = false;
-    try { seen = sessionStorage.getItem("ring-seen") === "1"; } catch {}
     const deep = location.hash && location.hash !== "#top";
-    const intro = !reduce && !seen && !deep;
+    const intro = !reduce && !deep;
     let formation = intro ? 0 : 1, expansion = intro ? 0 : 1;
     let angle = 0, target = 0, vel = 0;
     let dragging = false, hovering = null, pointer = null, frame = 0;
@@ -1128,7 +1126,6 @@
 
     // ---------- Entrance ----------
     if (!intro) { requestAnimationFrame(tick); return; }
-    try { sessionStorage.setItem("ring-seen", "1"); } catch {}
     root.classList.add("ring-intro", "ring-lock", "ring-white");
     scrollTo(0, 0);
 
@@ -1148,6 +1145,7 @@
     const cols = [...loader.querySelectorAll(".counter .col")];
     const capL = loader.querySelector(".loader-cap");
 
+    let formed = false, revealed = false, finished = false;
     // Real progress: the pictures on the first 16 cards, plus the fonts.
     const media = cards.map(c => c.el.querySelector("img") || c.video);
     let loaded = 0; const total = media.length + 1;
@@ -1202,7 +1200,6 @@
       return job;
     }
 
-    let formed = false, revealed = false, finished = false;
     tween(2600, k => k, k => { formation = k; setCounter(Math.floor(100 * Math.min(k, loaded / total))); }, () => { formed = true; tryReveal(); });
 
     function tryReveal() {
