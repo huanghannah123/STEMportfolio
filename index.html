@@ -258,6 +258,81 @@
     .ring-cap { display: none; }
     .loader-brand { font-size: 2.2rem; }
   }
+
+  /* Gallery: everything below the hero. Every picture sits in the same 4:5 frame, tiles rise in as
+     you scroll, and selecting one opens a full-screen viewer with the text hidden until asked for. */
+  body { counter-reset: sec; }
+  .sec { counter-increment: sec; padding-top: clamp(3rem, 6vw, 5rem); }
+  .sec-head { align-items: end; margin-bottom: clamp(1.8rem, 3vw, 2.6rem); }
+  .sec-head h2 { font-size: clamp(2.6rem, 5.4vw, 4.2rem); line-height: 1; }
+  .sec-head h2::before { content: counter(sec, decimal-leading-zero); display: block; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem; letter-spacing: .04em; color: var(--muted); margin-bottom: .7rem; font-feature-settings: "zero" 1; }
+  .sub-title { font-size: 1.9rem; display: flex; align-items: baseline; gap: .7rem; }
+  .sub-title::after { content: ""; flex: 1; height: 1px; background: var(--edge); }
+  .grid { gap: clamp(2rem, 3.4vw, 2.8rem) clamp(1rem, 2vw, 1.6rem); }
+  .thumb, .thumb.type { aspect-ratio: 4 / 5; border: 0; border-radius: 12px; background: var(--panel); }
+  .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; }
+  .thumb.fit img { object-fit: contain; padding: 1rem; background: #fff; }
+  .thumb.type { padding: 1.4rem; }
+  .tile-text { padding-top: .9rem; }
+  .tile h3 { font-size: 1.6rem; }
+  .tile .meta { margin: .3rem 0 .4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); }
+  .tile .more { display: none; }
+  .tile-num { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .78rem; font-feature-settings: "zero" 1; }
+
+  /* Scroll-in */
+  .rise { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .9s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0s); }
+  .rise.in { opacity: 1; transform: none; }
+
+  /* Full-screen viewer (projects and art share the look) */
+  #project { position: fixed; inset: 0; z-index: 50; background: var(--page); }
+  .pv { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .pv-top, .pv-bottom, .lb-top, .lb-bottom { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .9rem clamp(1rem, 2.5vw, 1.6rem); font-size: .95rem; }
+  .pv-top a { text-decoration: none; }
+  .pv-title { font-family: var(--display); font-size: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pv-title span { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .75rem; color: var(--muted); margin-right: .5rem; }
+  .pv-ctrl { display: flex; align-items: center; gap: .4rem; }
+  .pv-ctrl .count, .lb-top .count { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem; color: var(--muted); min-width: 3.4rem; text-align: center; font-feature-settings: "zero" 1; }
+  .arrow { font: inherit; font-size: 1.1rem; line-height: 1; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--edge); background: var(--page); color: var(--ink); cursor: pointer; }
+  .arrow:disabled { opacity: .3; cursor: default; }
+  .pv-stage { position: relative; min-height: 0; display: grid; place-items: center; padding: 0 clamp(.6rem, 2vw, 1.6rem); }
+  .pv-stage { overflow: hidden; }
+  .pv-stage img, .pv-stage video { display: block; max-width: 100%; max-height: calc(100svh - 8.4rem); width: auto; height: auto; object-fit: contain; border-radius: 8px; }
+  .pv-stage img { cursor: zoom-in; }
+  .pv-type { width: min(36rem, 100%); aspect-ratio: 4 / 3; background: var(--panel); border-radius: 12px; display: grid; align-content: space-between; padding: 2rem; }
+  .pv-type b { font-family: var(--display); font-weight: 400; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1; }
+  .pv-type span { color: var(--muted); }
+  .linkbtn { font: inherit; font-size: .95rem; background: none; border: 0; padding: .2rem 0; color: var(--ink); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .pv-proj { display: flex; gap: 1.4rem; }
+  .pv-proj a { color: var(--muted); text-decoration: none; }
+  .pv-proj a:hover { color: var(--ink); }
+  .pv-panel { position: absolute; left: 0; right: 0; bottom: 3.6rem; max-height: min(72%, 46rem); overflow: auto; background: var(--page); border-top: 1px solid var(--edge);
+    padding: 1.6rem clamp(1rem, 4vw, 2.5rem) 2rem; transform: translateY(16px); opacity: 0; visibility: hidden; transition: opacity .3s ease, transform .4s cubic-bezier(.2, .7, .2, 1), visibility 0s .4s; }
+  .pv.open .pv-panel { opacity: 1; transform: none; visibility: visible; transition: opacity .3s ease, transform .4s cubic-bezier(.2, .7, .2, 1); }
+  .pv-panel .wrap { padding: 0; }
+  .pv-panel .p-head { padding: 0 0 1.2rem; }
+  .pv-panel .p-body { margin-top: 1.2rem; padding-top: 1.8rem; }
+  .pv-cap { margin: 0; padding: .9rem 1rem; background: var(--panel); border-radius: 10px; max-width: 70ch; }
+  .pv-cap .d { display: block; color: var(--muted); margin-top: .25rem; }
+
+  /* Art and picture viewer */
+  .lb-inner { grid-template-rows: auto minmax(0, 1fr) auto; position: relative; }
+  .lb-stage { padding: 0 clamp(.6rem, 2vw, 1.6rem); min-height: 0; }
+  .lb-stage img { border-radius: 8px; }
+  .lb-foot { position: absolute; left: 0; right: 0; bottom: 3.6rem; max-width: none; margin: 0; text-align: left; background: var(--page); border-top: 1px solid var(--edge);
+    padding: 1.3rem clamp(1rem, 4vw, 2.5rem) 1.6rem; max-height: 50%; overflow: auto; opacity: 0; visibility: hidden; transform: translateY(12px);
+    transition: opacity .3s ease, transform .4s cubic-bezier(.2, .7, .2, 1), visibility 0s .4s; }
+  .lb.open .lb-foot { opacity: 1; visibility: visible; transform: none; transition: opacity .3s ease, transform .4s cubic-bezier(.2, .7, .2, 1); }
+  .lb-foot .t { font-size: 1.6rem; }
+  .lb-foot .d { margin: .5rem 0 0; max-width: 70ch; }
+  .lb-top div { display: flex; gap: .4rem; }
+  .lb-bottom { justify-content: flex-start; }
+
+  @media (max-width: 600px) {
+    .pv-title { display: none; }
+    .pv-proj { display: none; }
+    .pv-panel, .lb-foot { max-height: 78%; }
+  }
 </style>
 </head>
 <body>
@@ -361,12 +436,12 @@
 <dialog class="lb" id="lb" aria-label="Image viewer">
   <div class="lb-inner">
     <div class="lb-top">
-      <button class="btn" type="button" id="lb-close">Close</button>
-      <span class="count" id="lb-count" aria-live="polite"></span>
-      <div><button class="btn" type="button" id="lb-prev">Previous</button><button class="btn" type="button" id="lb-next">Next</button></div>
+      <button class="linkbtn" type="button" id="lb-close">← Close</button>
+      <div><span class="count" id="lb-count" aria-live="polite"></span><button class="arrow" type="button" id="lb-prev" aria-label="Previous">←</button><button class="arrow" type="button" id="lb-next" aria-label="Next">→</button></div>
     </div>
     <div class="lb-stage" id="lb-stage"><img id="lb-img" alt=""></div>
-    <div class="lb-foot"><p class="t" id="lb-title"></p><p class="m" id="lb-meta"></p><p class="d" id="lb-desc"></p></div>
+    <div class="lb-bottom"><button class="linkbtn" type="button" id="lb-more" aria-expanded="false">View description</button></div>
+    <div class="lb-foot" id="lb-foot"><p class="t" id="lb-title"></p><p class="m" id="lb-meta"></p><p class="d" id="lb-desc"></p></div>
   </div>
 </dialog>
 
@@ -809,11 +884,15 @@
     document.getElementById("lb-desc").textContent = it.desc || "";
     document.getElementById("lb-count").textContent = lbList.length > 1 ? `${lbI + 1} / ${lbList.length}` : "";
     document.getElementById("lb-prev").disabled = document.getElementById("lb-next").disabled = lbList.length < 2;
+    document.getElementById("lb-more").hidden = !(it.title || it.caption || it.meta || it.desc);
   }
+  const lbMore = document.getElementById("lb-more");
+  const setLbOpen = o => { lb.classList.toggle("open", o); lbMore.textContent = o ? "Hide description" : "View description"; lbMore.setAttribute("aria-expanded", o); };
+  lbMore.onclick = () => setLbOpen(!lb.classList.contains("open"));
   function openLB(list, i) {
     lbList = list.filter(x => !isVideo(x.src)); if (!lbList.length) return;
     const target = list[i]; lbI = Math.max(0, lbList.indexOf(target)); if (lbI < 0) lbI = 0;
-    showLB(); lb.showModal();
+    setLbOpen(false); showLB(); lb.showModal();
   }
   const stepLB = d => { lbI = (lbI + d + lbList.length) % lbList.length; showLB(); };
   document.getElementById("lb-close").onclick = () => lb.close();
@@ -856,39 +935,79 @@
   }
   const pics = (shots, three) => `<div class="pics${three ? " three" : ""}">${shots.map(s => `<figure><div class="box">${media(s, ' data-zoom')}</div><figcaption>${esc(s.caption)}</figcaption></figure>`).join("")}</div>`;
 
+  // Full-screen viewer: one picture at a time, text hidden behind "View description".
   function renderProject(p) {
     const i = PROJECTS.indexOf(p);
     const prev = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length], next = PROJECTS[(i + 1) % PROJECTS.length];
     const link = q => q.href || "#" + q.id;
+    const slides = p.slides || [];
     const body = document.getElementById("project-body");
     body.innerHTML = `
-      <div class="p-bar"><a href="#work" data-home data-back>← All work</a><span class="pn"><a href="${esc(link(prev))}">prev</a> / <a href="${esc(link(next))}">next</a></span></div>
-      <header class="p-head">
-        <p class="kick">${esc(p.n)} · ${esc(p.kick)}</p>
-        <h1>${esc(p.org && p.org !== p.title ? p.org : p.title)}</h1>
-        <p class="sub">${esc(p.sub || "")}</p>
-      </header>
-      ${slideshow(p.slides)}
-      <div class="p-body">
-        <aside class="p-side"><dl>${Object.entries(p.side || {}).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></aside>
-        <div class="p-main">
-          ${p.body ? p.body() : `<section><h2>What I did</h2><ul class="pts">${(p.points || []).map(t => `<li>${rich(t)}</li>`).join("")}</ul></section>`}
-          ${p.after ? p.after() : ""}
+      <div class="pv${slides.length ? "" : " open"}">
+        <div class="pv-top">
+          <a href="#work" data-home data-back>← All work</a>
+          <p class="pv-title" style="margin:0"><span>${esc(p.n)}</span>${esc(p.title)}</p>
+          <div class="pv-ctrl">${slides.length > 1 ? `<span class="count" data-count></span><button class="arrow" type="button" data-prev aria-label="Previous picture">←</button><button class="arrow" type="button" data-next aria-label="Next picture">→</button>` : ""}</div>
         </div>
-      </div>
-      <nav class="p-next" aria-label="More projects">
-        <a href="${esc(link(prev))}"><span>Previous</span><b>${esc(prev.title)}</b></a>
-        <a class="r" href="${esc(link(next))}"><span>Next</span><b>${esc(next.title)}</b></a>
-      </nav>`;
-    wireShow(body, p.slides || []);
+        <div class="pv-stage" data-stage>${slides.length ? "" : `<div class="pv-type"><b>${esc(p.org || p.title)}</b><span>${esc((p.side && p.side.Tools || "").split(", ").join(" · "))}</span></div>`}</div>
+        <div class="pv-bottom">
+          <button class="linkbtn" type="button" data-desc aria-expanded="${slides.length ? "false" : "true"}">${slides.length ? "View description" : "Hide description"}</button>
+          <span class="pv-proj"><a href="${esc(link(prev))}">← ${esc(prev.title)}</a><a href="${esc(link(next))}">${esc(next.title)} →</a></span>
+        </div>
+        <div class="pv-panel" data-panel>
+          <header class="p-head">
+            <p class="kick">${esc(p.n)} · ${esc(p.kick)}</p>
+            <h1>${esc(p.org && p.org !== p.title ? p.org : p.title)}</h1>
+            <p class="sub">${esc(p.sub || "")}</p>
+          </header>
+          ${slides.length ? `<p class="pv-cap" data-cap></p>` : ""}
+          <div class="p-body">
+            <aside class="p-side"><dl>${Object.entries(p.side || {}).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></aside>
+            <div class="p-main">
+              ${p.body ? p.body() : `<section><h2>What I did</h2><ul class="pts">${(p.points || []).map(t => `<li>${rich(t)}</li>`).join("")}</ul></section>`}
+              ${p.after ? p.after() : ""}
+            </div>
+          </div>
+        </div>
+      </div>`;
+    const pv = body.querySelector(".pv"), btn = body.querySelector("[data-desc]");
+    const setOpen = o => { pv.classList.toggle("open", o); btn.textContent = o ? "Hide description" : "View description"; btn.setAttribute("aria-expanded", o); };
+    btn.onclick = () => setOpen(!pv.classList.contains("open"));
+    let k = 0;
+    const draw = () => {
+      if (!slides.length) return;
+      const s = slides[k];
+      body.querySelector("[data-stage]").innerHTML = media(s);
+      body.querySelector("[data-cap]").innerHTML = `${esc(s.caption)}${s.desc ? `<span class="d">${esc(s.desc)}</span>` : ""}`;
+      const c = body.querySelector("[data-count]"); if (c) c.textContent = `${k + 1} / ${slides.length}`;
+      const img = body.querySelector("[data-stage] img");
+      if (img) img.onclick = () => openLB(slides.map(x => ({ src: x.src, title: x.caption, desc: x.desc })), k);
+    };
+    const step = d => { k = (k + d + slides.length) % slides.length; draw(); };
+    body.querySelector("[data-prev]")?.addEventListener("click", () => step(-1));
+    body.querySelector("[data-next]")?.addEventListener("click", () => step(1));
+    pvKeys = e => {
+      if (lb.open) return;
+      if (e.key === "ArrowLeft" && slides.length > 1) step(-1);
+      else if (e.key === "ArrowRight" && slides.length > 1) step(1);
+      else if (e.key === "Escape") { if (pv.classList.contains("open") && slides.length) setOpen(false); else location.hash = "#work"; }
+    };
+    // Swipe between pictures on phones
+    let sx = null;
+    const st = body.querySelector("[data-stage]");
+    st.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+    st.addEventListener("touchend", e => { if (sx == null || slides.length < 2) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); sx = null; });
+    draw();
     body.querySelectorAll(".pics").forEach(g => {
       const imgs = [...g.querySelectorAll("figure")];
-      imgs.forEach((f, k) => {
+      imgs.forEach((f, n) => {
         const im = f.querySelector("img"); if (!im) return;
-        im.onclick = () => openLB(imgs.map(x => ({ src: x.querySelector("img, video").getAttribute("src"), title: x.querySelector("figcaption").textContent })), k);
+        im.onclick = () => openLB(imgs.map(x => ({ src: x.querySelector("img, video").getAttribute("src"), title: x.querySelector("figcaption").textContent })), n);
       });
     });
   }
+  let pvKeys = null;
+  addEventListener("keydown", e => { if (!proj.hidden && pvKeys) pvKeys(e); });
 
   // ---------- Routing ----------
   const home = document.getElementById("home"), proj = document.getElementById("project");
@@ -901,11 +1020,13 @@
       lastProject = p.id;
       renderProject(p);
       home.hidden = true; proj.hidden = false;
+      document.documentElement.style.overflow = "hidden";
       document.title = `${p.title} · Hannah Huang`;
       window.scrollTo(0, 0);
       return;
     }
     proj.hidden = true; home.hidden = false;
+    document.documentElement.style.overflow = "";
     document.getElementById("project-body").innerHTML = "";
     document.title = "Hannah Huang";
     const target = h === "work" && lastProject ? document.getElementById("tile-" + lastProject) : document.getElementById(h);
@@ -922,6 +1043,18 @@
     catch { e.target.textContent = "Select the address to copy"; }
     setTimeout(() => e.target.textContent = "Copy email", 2000);
   });
+
+  // ---------- Scroll-in ----------
+  (() => {
+    const els = [...document.querySelectorAll(".grid .tile, .sec-head, .sub-title, .about, .contact-line")];
+    els.forEach(el => {
+      el.classList.add("rise");
+      const sib = el.classList.contains("tile") ? [...el.parentNode.children].indexOf(el) % 3 : 0;
+      el.style.setProperty("--d", (sib * .09) + "s");
+    });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    els.forEach(el => io.observe(el));
+  })();
 
   // ---------- Ring hero ----------
   // The loader and the hero are one scene. Every card has a resting angle on a cylinder, and
