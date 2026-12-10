@@ -349,8 +349,7 @@
     .pv-panel .pv-top-row { grid-template-columns: 1fr; }
   }
 
-  /* Art motion: paintings flow through a tilted diagonal stream (after "Glass Exit Carousel"),
-     drawings flip over at the middle like a split-flap sign (after "Fold Carousel"). */
+  /* Art motion: paintings flow through a tilted diagonal stream (after "Glass Exit Carousel"). */
   .art-show { position: relative; margin: 0 0 2.4rem; }
   #paint-stream { width: calc(100vw - 2 * clamp(.6rem, 1.4vw, 1rem)); margin-left: calc(50% - 50vw + clamp(.6rem, 1.4vw, 1rem)); }
   #paint-stream .show-line { max-width: var(--max); margin: 0 auto; padding-left: clamp(1.1rem, 4vw, 2.5rem); padding-right: clamp(1.1rem, 4vw, 2.5rem); }
@@ -367,23 +366,6 @@
   .show-line .t span { font-family: var(--body); font-size: .92rem; color: var(--muted); margin-left: .6rem; }
   .show-line .h { color: var(--muted); font-size: .92rem; flex-shrink: 0; }
 
-  .flap-wrap { position: relative; height: clamp(340px, 60svh, 560px); border-radius: 12px; background: var(--panel); display: grid; place-items: center; overflow: hidden; }
-  .flap { position: relative; height: calc(100% - 3rem); aspect-ratio: 4 / 3; max-width: calc(100% - 2rem); perspective: 1600px; cursor: pointer; }
-  .flap .half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--panel); }
-  .flap .half.top { top: 0; border-radius: 10px 10px 0 0; }
-  .flap .half.bot { bottom: 0; border-radius: 0 0 10px 10px; }
-  .flap .half .pic { position: absolute; left: 0; right: 0; height: 200%; display: grid; place-items: center; }
-  .flap .half.top .pic { top: 0; }
-  .flap .half.bot .pic { bottom: 0; }
-  .flap .half img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
-  .flap .leaf { position: absolute; left: 0; right: 0; top: 0; height: 50%; transform-origin: 50% 100%; transform-style: preserve-3d; z-index: 3; }
-  .flap .leaf .half { height: 100%; }
-  .flap .leaf .back { transform: rotateX(180deg); border-radius: 0 0 10px 10px; }
-  .flap .leaf .back .pic { top: auto; bottom: 0; }
-  .flap .seam { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0, 0, 0, .12); z-index: 4; pointer-events: none; }
-  .flap .shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
-  .flap-ctrl { display: flex; align-items: center; gap: .4rem; }
-  .flap-ctrl .count { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem; color: var(--muted); min-width: 3.4rem; text-align: center; font-feature-settings: "zero" 1; }
   @media (max-width: 600px) {
     .stream { --cw: 62vw; height: 70svh; }
     .show-line .h { display: none; }
@@ -446,7 +428,6 @@
       <h3 class="sub-title" id="paintings">Paintings</h3>
       <div class="art-show" id="paint-stream"></div>
       <h3 class="sub-title" id="drawings">Drawings</h3>
-      <div class="art-show" id="draw-flap"></div>
       <ol class="grid" id="drawing-grid"></ol>
     </section>
 
@@ -1181,54 +1162,6 @@
       requestAnimationFrame(tick);
     }
 
-    // Drawings: the top half of the drawing folds down over the bottom to show the next one.
-    const fHost = document.getElementById("draw-flap");
-    if (fHost) {
-      const items = ART.drawings, N = items.length;
-      const pic = a => `<div class="pic"><img src="${url(a.src)}" alt="" decoding="async"></div>`;
-      fHost.innerHTML = `<div class="flap-wrap"><div class="flap" role="button" tabindex="0" aria-label="Open this drawing full screen">
-          <div class="half top" data-nt></div><div class="half bot" data-cb></div>
-          <div class="leaf"><div class="half top front" data-cf></div><div class="half back" data-nb></div><div class="shade" data-sh></div></div>
-          <div class="seam"></div></div></div>
-        <div class="show-line"><p class="t" data-t></p><div class="flap-ctrl"><span class="count" data-c></span><button class="arrow" type="button" data-p aria-label="Previous drawing">←</button><button class="arrow" type="button" data-n aria-label="Next drawing">→</button></div></div>`;
-      const $ = s => fHost.querySelector(s);
-      const leaf = $(".leaf"), flap = $(".flap"), tEl = $("[data-t]"), cEl = $("[data-c]"), shade = $("[data-sh]");
-      let cur = 0, busy = false, hover = false, onScreen = false, timer = null;
-      const show = i => {
-        $("[data-nt]").innerHTML = pic(items[i]); $("[data-cb]").innerHTML = pic(items[i]); $("[data-cf]").innerHTML = pic(items[i]); $("[data-nb]").innerHTML = pic(items[i]);
-        caption(tEl, items[i]); cEl.textContent = `${i + 1} / ${N}`;
-      };
-      const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      function flipTo(n, dir = 1) {
-        if (busy) return; busy = true;
-        n = (n + N) % N;
-        // Under the leaf: the next drawing's top half; on the leaf's back: its bottom half.
-        $("[data-nt]").innerHTML = pic(items[n]); $("[data-nb]").innerHTML = pic(items[n]);
-        const t0 = performance.now(), dur = 900;
-        const step = now => {
-          const k = Math.min(1, (now - t0) / dur), e = ease(k);
-          leaf.style.transform = `rotateX(${(-180 * e).toFixed(2)}deg)`;
-          shade.style.opacity = (Math.sin(Math.PI * e) * .18).toFixed(3);
-          if (k < 1) return requestAnimationFrame(step);
-          cur = n; show(cur); leaf.style.transform = ""; shade.style.opacity = 0; busy = false;
-        };
-        requestAnimationFrame(step);
-      }
-      const schedule = () => { clearTimeout(timer); timer = setTimeout(() => { if (onScreen && !hover && !document.getElementById("home").hidden && !lb.open) flipTo(cur + 1); schedule(); }, 3200); };
-      $("[data-n]").onclick = () => { flipTo(cur + 1); schedule(); };
-      $("[data-p]").onclick = () => { flipTo(cur - 1, -1); schedule(); };
-      const open = () => openLB(lbList, P + cur);
-      flap.addEventListener("click", open);
-      flap.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-      const wrapEl = $(".flap-wrap");
-      wrapEl.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hover = true; });
-      wrapEl.addEventListener("pointerleave", () => { hover = false; });
-      let sx = null;
-      wrapEl.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
-      wrapEl.addEventListener("touchend", e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) { flipTo(cur + (dx < 0 ? 1 : -1)); schedule(); } sx = null; });
-      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(wrapEl);
-      show(0); schedule();
-    }
   })();
 
   // ---------- Scroll-in ----------
