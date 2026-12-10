@@ -167,6 +167,7 @@
   .stage + .stage { margin-top: 2.2rem; }
   .stage h3 { font-family: var(--display); font-weight: 400; font-size: 1.4rem; margin: 0 0 .3rem; }
   .stage p { margin: 0; }
+  .game-links { display: flex; gap: 1.3rem; flex-wrap: wrap; margin-top: 1rem; }
   .embed { margin-top: 1.2rem; border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; }
   .embed iframe { width: 100%; height: 560px; border: 0; }
   .p-next { border-top: 1px solid var(--edge); margin: 3rem 0 0; padding: 1.6rem 0 2.4rem; display: flex; justify-content: space-between; gap: 1rem; }
@@ -847,7 +848,19 @@
       desc: "Led the technical design of a **smart pet camera and automated treat dispenser**, plus a complete mobile app blueprint."
     },
     "girls-who-code": {
-      desc: "Built game characters and gameplay logic in **JavaScript**, and **mentored 150+ girls** worldwide in coding."
+      desc: "Built **Puffball Drop**, a merge-and-drop puzzle game with 10 original characters, in **JavaScript**, and **mentored 150+ girls** worldwide in coding.",
+      thumb: "puffball-drop-cover.jpg",
+      slides: [
+        { src: "puffball-drop-cover.jpg", caption: "Puffball Drop",
+          desc: "My merge-and-drop puzzle game. Drop puffballs into the jar, and when two of the same kind touch they merge into the next one. The goal is to make Poppy, the pink hero." },
+        { src: "puffball-drop-play.jpg", caption: "Making Poppy",
+          desc: "Gameplay in the browser. The top shows the score, best score and the next piece, and the row along the bottom shows the whole merge chain." },
+        { src: "puffball-drop-characters.jpg", caption: "The 10 puffballs",
+          desc: "I designed all ten characters, from Pip, the smallest, up to Poppy with her cape, scarf and heart antenna. Each one is drawn in code on the canvas." }
+      ],
+      after: () => `<section><h2>Puffball Drop</h2>
+        <p>A merge-and-drop puzzle game I wrote from scratch in <strong>plain JavaScript and HTML canvas</strong>, with no game engine. Each part of the game is its own class: the physics world, the balls, the character types, scoring, input, particles and sound. Matching puffballs merge into bigger ones, all the way up to <strong>Poppy</strong>.</p>
+        <p class="game-links"><a href="https://huanghannah123.github.io/puffball-drop/" target="_blank" rel="noopener">Play the game</a><a href="https://github.com/huanghannah123/puffball-drop" target="_blank" rel="noopener">View the code</a></p></section>`
     },
     "hyperbike": {
       desc: "A motorcycle I **built and rendered myself in Blender**, from the bare frame out to a glossy fairing.",
