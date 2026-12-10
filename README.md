@@ -60,7 +60,7 @@ My question is whether more advanced search methods solve the 2x2x2 Rubik's Cube
 | Georgia Institute of Technology | Pre-College Program, selected from 120 applicants. Built and demoed the first Medi-Pod prototype | Summer 2026 |
 | The Cooper Union | Pre-College Engineering and Design Program. Technical drawings with spatial tolerancing, and co-led a 4-person team on a gyroscope-stabilized cup holder | June to August 2025 |
 | University of Pennsylvania | Social Innovation Program. Led technical design of a smart pet camera and treat dispenser, plus its app blueprint | October 2024 to February 2025 |
-| Girls Who Code | Technical cohort member and peer mentor | Summers 2024 and 2025 |
+| Girls Who Code | Technical cohort member and peer mentor. Built [Puffball Drop](https://github.com/huanghannah123/puffball-drop), a merge-and-drop puzzle game in JavaScript, and mentored 150+ girls | Summers 2024 and 2025 |
 | 2027 Koenigsegg Brutemera Hyperbike | Personal project in Blender, modeled, shaded, and rendered | |
 
 ## Art
