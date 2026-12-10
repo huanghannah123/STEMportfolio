@@ -269,7 +269,7 @@
   .sub-title { font-size: 1.9rem; display: flex; align-items: baseline; gap: .7rem; }
   .sub-title::after { content: ""; flex: 1; height: 1px; background: var(--edge); }
   .grid { gap: clamp(2rem, 3.4vw, 2.8rem) clamp(1rem, 2vw, 1.6rem); }
-  .thumb, .thumb.type { aspect-ratio: 4 / 5; border: 0; border-radius: 12px; background: var(--panel); }
+  .thumb, .thumb.type { aspect-ratio: 4 / 3; max-height: calc(100svh - 15rem); width: 100%; border: 0; border-radius: 12px; background: var(--panel); }
   .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; }
   .thumb.fit img { object-fit: contain; padding: 1rem; background: #fff; }
   .thumb.type { padding: 1.4rem; }
@@ -298,7 +298,6 @@
   .pv-stage { position: relative; min-height: 0; display: grid; place-items: center; padding: 0 clamp(.6rem, 2vw, 1.6rem); }
   .pv-stage { overflow: hidden; }
   .pv-stage img, .pv-stage video { display: block; max-width: 100%; max-height: calc(100svh - 8.4rem); width: auto; height: auto; object-fit: contain; border-radius: 8px; }
-  .pv-stage img { cursor: zoom-in; }
   .pv-type { width: min(36rem, 100%); aspect-ratio: 4 / 3; background: var(--panel); border-radius: 12px; display: grid; align-content: space-between; padding: 2rem; }
   .pv-type b { font-family: var(--display); font-weight: 400; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1; }
   .pv-type span { color: var(--muted); }
@@ -306,21 +305,33 @@
   .pv-proj { display: flex; gap: 1.4rem; }
   .pv-proj a { color: var(--muted); text-decoration: none; }
   .pv-proj a:hover { color: var(--ink); }
-  .pv-panel { position: absolute; left: 0; right: 0; bottom: 3.6rem; max-height: min(72%, 46rem); overflow: auto; background: var(--page); border-top: 1px solid var(--edge);
-    padding: 1.6rem clamp(1rem, 4vw, 2.5rem) 2rem; transform: translateY(16px); opacity: 0; visibility: hidden; transition: opacity .3s ease, transform .4s cubic-bezier(.2, .7, .2, 1), visibility 0s .4s; }
+  .pv-panel { position: absolute; left: 0; right: 0; top: 3.9rem; bottom: 3.6rem; overflow: auto; overscroll-behavior: contain; background: var(--page); border-top: 1px solid var(--edge);
+    padding: 1rem clamp(1rem, 4vw, 2.5rem) 1rem; transform: translateY(16px); opacity: 0; visibility: hidden; transition: opacity .3s ease, transform .4s cubic-bezier(.2, .7, .2, 1), visibility 0s .4s; }
   .pv.open .pv-panel { opacity: 1; transform: none; visibility: visible; transition: opacity .3s ease, transform .4s cubic-bezier(.2, .7, .2, 1); }
   .pv-panel .wrap { padding: 0; }
-  .pv-panel .p-head { padding: 0 0 1.2rem; }
-  .pv-panel .p-body { margin-top: 1.2rem; padding-top: 1.8rem; }
+  .pv-panel .p-head { padding: 0 0 1rem; max-width: none; }
+  .pv-panel .p-head h1 { font-size: clamp(1.8rem, 3vw, 2.5rem); margin-bottom: .35rem; }
+  .pv-panel .p-head .sub { font-size: 1.05rem; }
+  .pv-panel .p-head .kick { margin-bottom: .35rem; }
+  .pv-panel .p-body { grid-template-columns: 1fr; gap: 1.2rem; }
+  .pv-panel { font-size: .97rem; line-height: 1.45; }
+  .pv-panel .p-head { border: 0; }
+  .pv-panel .p-body { border-top: 1px solid var(--edge); }
+  .pv-panel .p-side dl { display: flex; flex-wrap: wrap; gap: .6rem 2rem; }
+  .pv-panel .p-side dl > div { max-width: 22rem; }
+  .pv-panel .pv-top-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+  .pv-panel .p-main h2 { font-size: 1.5rem; margin-bottom: .6rem; }
+  .pv-panel .p-main ul.pts { gap: .5rem; }
+  .pv-panel .p-body { margin-top: .5rem; padding-top: .9rem; }
   .pv-cap { margin: 0; padding: .9rem 1rem; background: var(--panel); border-radius: 10px; max-width: 70ch; }
   .pv-cap .d { display: block; color: var(--muted); margin-top: .25rem; }
 
   /* Art and picture viewer */
   .lb-inner { grid-template-rows: auto minmax(0, 1fr) auto; position: relative; }
-  .lb-stage { padding: 0 clamp(.6rem, 2vw, 1.6rem); min-height: 0; }
-  .lb-stage img { border-radius: 8px; }
+  .lb-stage, .lb-stage.zoom { padding: 0 clamp(.6rem, 2vw, 1.6rem); min-height: 0; overflow: hidden; place-items: center; }
+  .lb-stage img, .lb-stage.zoom img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100svh - 8.4rem); object-fit: contain; border-radius: 8px; cursor: default; }
   .lb-foot { position: absolute; left: 0; right: 0; bottom: 3.6rem; max-width: none; margin: 0; text-align: left; background: var(--page); border-top: 1px solid var(--edge);
-    padding: 1.3rem clamp(1rem, 4vw, 2.5rem) 1.6rem; max-height: 50%; overflow: auto; opacity: 0; visibility: hidden; transform: translateY(12px);
+    padding: 1.3rem clamp(1rem, 4vw, 2.5rem) 1.6rem; max-height: calc(100% - 7.5rem); overflow: auto; opacity: 0; visibility: hidden; transform: translateY(12px);
     transition: opacity .3s ease, transform .4s cubic-bezier(.2, .7, .2, 1), visibility 0s .4s; }
   .lb.open .lb-foot { opacity: 1; visibility: visible; transform: none; transition: opacity .3s ease, transform .4s cubic-bezier(.2, .7, .2, 1); }
   .lb-foot .t { font-size: 1.6rem; }
@@ -331,7 +342,7 @@
   @media (max-width: 600px) {
     .pv-title { display: none; }
     .pv-proj { display: none; }
-    .pv-panel, .lb-foot { max-height: 78%; }
+    .pv-panel .pv-top-row { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -898,7 +909,6 @@
   document.getElementById("lb-close").onclick = () => lb.close();
   document.getElementById("lb-prev").onclick = () => stepLB(-1);
   document.getElementById("lb-next").onclick = () => stepLB(1);
-  lbImg.onclick = () => lbStage.classList.toggle("zoom");
   lb.addEventListener("keydown", e => { if (e.key === "ArrowLeft") stepLB(-1); if (e.key === "ArrowRight") stepLB(1); });
 
   // ---------- Project pages ----------
@@ -955,12 +965,14 @@
           <span class="pv-proj"><a href="${esc(link(prev))}">← ${esc(prev.title)}</a><a href="${esc(link(next))}">${esc(next.title)} →</a></span>
         </div>
         <div class="pv-panel" data-panel>
-          <header class="p-head">
-            <p class="kick">${esc(p.n)} · ${esc(p.kick)}</p>
-            <h1>${esc(p.org && p.org !== p.title ? p.org : p.title)}</h1>
-            <p class="sub">${esc(p.sub || "")}</p>
-          </header>
-          ${slides.length ? `<p class="pv-cap" data-cap></p>` : ""}
+          <div class="pv-top-row">
+            <header class="p-head">
+              <p class="kick">${esc(p.n)} · ${esc(p.kick)}</p>
+              <h1>${esc(p.org && p.org !== p.title ? p.org : p.title)}</h1>
+              <p class="sub">${esc(p.sub || "")}</p>
+            </header>
+            ${slides.length ? `<p class="pv-cap" data-cap></p>` : ""}
+          </div>
           <div class="p-body">
             <aside class="p-side"><dl>${Object.entries(p.side || {}).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></aside>
             <div class="p-main">
@@ -981,7 +993,6 @@
       body.querySelector("[data-cap]").innerHTML = `${esc(s.caption)}${s.desc ? `<span class="d">${esc(s.desc)}</span>` : ""}`;
       const c = body.querySelector("[data-count]"); if (c) c.textContent = `${k + 1} / ${slides.length}`;
       const img = body.querySelector("[data-stage] img");
-      if (img) img.onclick = () => openLB(slides.map(x => ({ src: x.src, title: x.caption, desc: x.desc })), k);
     };
     const step = d => { k = (k + d + slides.length) % slides.length; draw(); };
     body.querySelector("[data-prev]")?.addEventListener("click", () => step(-1));
