@@ -65,7 +65,7 @@ My question is whether more advanced search methods solve the 2x2x2 Rubik's Cube
 
 ## Art
 
-Oil paintings and mixed media, plus drawings in pencil, ink, and charcoal, including design process boards, charcoal still lifes, a figure study, and product sketches.
+Oil paintings and mixed media, plus drawings in pencil, ink, and charcoal, including design process boards, charcoal still lifes, a figure study, and product sketches. On the site, the paintings move through a tilted stream and the drawings flip like a split-flap sign.
 
 <p align="center">
   <img src="stroke-by-stroke.jpg" alt="Painting of a rowing crew passing under bridge arches" width="360">
@@ -76,7 +76,10 @@ Oil paintings and mixed media, plus drawings in pencil, ink, and charcoal, inclu
 
 - Hand-written HTML, CSS, and JavaScript with no frameworks and no build step. The homepage is one self-contained `index.html`, and the capstone research has its own page, `research.html`.
 - Hosted with GitHub Pages from the `main` branch.
-- An interactive drag-and-drop desk, a zoomable image viewer, and a layout that works on phones.
+- The homepage opens with a loader that deals my project photos and paintings into a small tilted ring while a counter tracks the pictures loading. At 100 the ring opens into a full-width 3D carousel over a sky backdrop, which visitors can drag or swipe. It is built with CSS 3D transforms and one pose function, no WebGL.
+- Each project opens full screen, one picture at a time, with the write-up behind a small "View description" button.
+- Paintings move through a tilted diagonal stream, and drawings flip over at the middle like a split-flap sign. Any piece opens full screen with its description behind the same button.
+- Tiles and headings rise in as you scroll, and the layout works on phones.
 - Search setup includes a canonical link, schema.org Person data, and a `sitemap.xml` submitted to Google Search Console.
 
 ```text
@@ -85,6 +88,7 @@ STEMportfolio/
 ├── research.html               # capstone research page
 ├── research/                   # research figures
 ├── og-image.jpg                # link preview image (Medi-Pod sketch)
+├── hero-sky.jpg                # sky backdrop behind the homepage carousel
 ├── medipod-drawing-sheet-*.jpg # Medi-Pod engineering drawings
 ├── stroke-by-stroke.jpg        # featured painting
 ├── hyperbike-*                 # Blender hyperbike renders and video
