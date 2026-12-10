@@ -344,6 +344,44 @@
     .pv-proj { display: none; }
     .pv-panel .pv-top-row { grid-template-columns: 1fr; }
   }
+
+  /* Art motion: paintings flow through a tilted diagonal stream (after "Glass Exit Carousel"),
+     drawings flip over at the middle like a split-flap sign (after "Fold Carousel"). */
+  .art-show { position: relative; margin: 0 0 2.4rem; }
+  .stream { position: relative; height: clamp(340px, 60svh, 560px); border-radius: 12px; background: var(--panel); overflow: hidden;
+    perspective: 1500px; perspective-origin: 50% 45%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .stream.dragging { cursor: grabbing; }
+  .stream-ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+  .stream-card { position: absolute; width: var(--cw, 300px); aspect-ratio: 5 / 4; left: calc(var(--cw, 300px) / -2); top: calc(var(--cw, 300px) * -.4);
+    border-radius: 10px; overflow: hidden; background: #ddd; display: block; will-change: transform, opacity; -webkit-user-drag: none; }
+  .stream-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+  .show-line { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .8rem .2rem 0; }
+  .show-line p { margin: 0; }
+  .show-line .t { font-family: var(--display); font-size: 1.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .show-line .t span { font-family: var(--body); font-size: .92rem; color: var(--muted); margin-left: .6rem; }
+  .show-line .h { color: var(--muted); font-size: .92rem; flex-shrink: 0; }
+
+  .flap-wrap { position: relative; height: clamp(340px, 60svh, 560px); border-radius: 12px; background: var(--panel); display: grid; place-items: center; overflow: hidden; }
+  .flap { position: relative; height: calc(100% - 3rem); aspect-ratio: 4 / 3; max-width: calc(100% - 2rem); perspective: 1600px; cursor: pointer; }
+  .flap .half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--panel); }
+  .flap .half.top { top: 0; border-radius: 10px 10px 0 0; }
+  .flap .half.bot { bottom: 0; border-radius: 0 0 10px 10px; }
+  .flap .half .pic { position: absolute; left: 0; right: 0; height: 200%; display: grid; place-items: center; }
+  .flap .half.top .pic { top: 0; }
+  .flap .half.bot .pic { bottom: 0; }
+  .flap .half img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
+  .flap .leaf { position: absolute; left: 0; right: 0; top: 0; height: 50%; transform-origin: 50% 100%; transform-style: preserve-3d; z-index: 3; }
+  .flap .leaf .half { height: 100%; }
+  .flap .leaf .back { transform: rotateX(180deg); border-radius: 0 0 10px 10px; }
+  .flap .leaf .back .pic { top: auto; bottom: 0; }
+  .flap .seam { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0, 0, 0, .12); z-index: 4; pointer-events: none; }
+  .flap .shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+  .flap-ctrl { display: flex; align-items: center; gap: .4rem; }
+  .flap-ctrl .count { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem; color: var(--muted); min-width: 3.4rem; text-align: center; font-feature-settings: "zero" 1; }
+  @media (max-width: 600px) {
+    .stream { --cw: 210px; }
+    .show-line .h { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -400,8 +438,10 @@
         <p>Paintings and drawings from my portfolio at <a href="https://morningsunart.com/portfolios/hannah-huang/" target="_blank" rel="noopener">Morning Sun Art</a>. Select a piece to see it larger and read about it.</p>
       </div>
       <h3 class="sub-title" id="paintings">Paintings</h3>
+      <div class="art-show" id="paint-stream"></div>
       <ol class="grid" id="painting-grid"></ol>
       <h3 class="sub-title" id="drawings">Drawings</h3>
+      <div class="art-show" id="draw-flap"></div>
       <ol class="grid" id="drawing-grid"></ol>
     </section>
 
@@ -1054,6 +1094,120 @@
     catch { e.target.textContent = "Select the address to copy"; }
     setTimeout(() => e.target.textContent = "Copy email", 2000);
   });
+
+  // ---------- Art motion ----------
+  (() => {
+    const P = ART.paintings.length;
+    const lbList = ART_ALL.map(x => ({ src: x.src, title: x.title, meta: artMeta(x), desc: x.desc, alt: x.alt }));
+    const caption = (el, a) => { el.innerHTML = `${esc(a.title)}<span>${esc(artMeta(a))}</span>`; };
+
+    // Paintings: a diagonal stream of tilted cards that flows in at the top left and exits at the bottom right.
+    const sHost = document.getElementById("paint-stream");
+    if (sHost) {
+      sHost.innerHTML = `<div class="stream" aria-label="Paintings. Drag to browse, select one to see it full screen."><div class="stream-ring"></div></div>
+        <div class="show-line"><p class="t" data-t></p><p class="h">Drag to browse. Select a painting to see it full screen.</p></div>`;
+      const stage = sHost.querySelector(".stream"), ring = sHost.querySelector(".stream-ring"), tEl = sHost.querySelector("[data-t]");
+      const items = ART.paintings, N = items.length;
+      const cards = items.map((a, i) => {
+        const el = document.createElement("a");
+        el.href = "#art"; el.className = "stream-card"; el.draggable = false; el.dataset.i = i;
+        el.innerHTML = `<img src="${url(a.src)}" alt="" draggable="false" decoding="async"><span class="sr">${esc(a.title)}</span>`;
+        ring.appendChild(el); return { el, last: "" };
+      });
+      let off = 0, target = 0, vel = 0, hover = false, drag = null, moved = 0, onScreen = false, lastT = performance.now(), front = -1;
+      const wrap = p => ((p % N) + N + N / 2) % N - N / 2;
+      function tick(now) {
+        const dt = Math.min(64, now - lastT); lastT = now;
+        if (onScreen && !document.getElementById("home").hidden) {
+          if (!drag && !hover) target += dt / 3200;       // one painting about every 3 seconds
+          vel += (target - off) * .02 * (dt / 16.7); vel *= Math.pow(.8, dt / 16.7); off += vel * (dt / 16.7);
+          const cw = parseFloat(getComputedStyle(stage).getPropertyValue("--cw")) || 300;
+          let best = 9, bi = 0;
+          cards.forEach((c, i) => {
+            const p = wrap(i - off), ap = Math.abs(p);
+            if (ap < best) { best = ap; bi = i; }
+            // Past the front a card speeds up, tips over, and leaves: the "exit".
+            const ex = Math.max(0, p - .2);
+            const x = p * cw * .66 + ex * ex * cw * .25, y = p * cw * .34 + ex * ex * cw * .12, z = -ap * 150 + ex * 60;
+            const tf = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateY(${(-26 - ex * 14).toFixed(2)}deg) rotateX(${(10 + ex * 18).toFixed(2)}deg) rotateZ(${(-9 - ex * 6).toFixed(2)}deg)`;
+            const op = Math.max(0, Math.min(1, 3.6 - ap)).toFixed(3);
+            const key = tf + op;
+            if (c.last !== key) { c.last = key; c.el.style.transform = tf; c.el.style.opacity = op; c.el.style.visibility = +op < .02 ? "hidden" : ""; }
+          });
+          if (bi !== front) { front = bi; caption(tEl, items[bi]); }
+        }
+        requestAnimationFrame(tick);
+      }
+      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(stage);
+      stage.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hover = true; });
+      stage.addEventListener("pointerleave", () => { hover = false; });
+      stage.addEventListener("pointerdown", e => { if (e.button === 0) { drag = { x: e.clientX, t: target }; moved = 0; } });
+      addEventListener("pointermove", e => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x; moved = Math.max(moved, Math.abs(dx));
+        if (moved > 6) stage.classList.add("dragging");
+        target = drag.t - dx / 230;
+      });
+      addEventListener("pointerup", () => { drag = null; stage.classList.remove("dragging"); });
+      stage.addEventListener("click", e => {
+        e.preventDefault();
+        if (moved > 6) { moved = 0; return; }
+        const el = e.target.closest(".stream-card");
+        if (el) openLB(lbList, +el.dataset.i);
+      });
+      caption(tEl, items[0]);
+      requestAnimationFrame(tick);
+    }
+
+    // Drawings: the top half of the drawing folds down over the bottom to show the next one.
+    const fHost = document.getElementById("draw-flap");
+    if (fHost) {
+      const items = ART.drawings, N = items.length;
+      const pic = a => `<div class="pic"><img src="${url(a.src)}" alt="" decoding="async"></div>`;
+      fHost.innerHTML = `<div class="flap-wrap"><div class="flap" role="button" tabindex="0" aria-label="Open this drawing full screen">
+          <div class="half top" data-nt></div><div class="half bot" data-cb></div>
+          <div class="leaf"><div class="half top front" data-cf></div><div class="half back" data-nb></div><div class="shade" data-sh></div></div>
+          <div class="seam"></div></div></div>
+        <div class="show-line"><p class="t" data-t></p><div class="flap-ctrl"><span class="count" data-c></span><button class="arrow" type="button" data-p aria-label="Previous drawing">←</button><button class="arrow" type="button" data-n aria-label="Next drawing">→</button></div></div>`;
+      const $ = s => fHost.querySelector(s);
+      const leaf = $(".leaf"), flap = $(".flap"), tEl = $("[data-t]"), cEl = $("[data-c]"), shade = $("[data-sh]");
+      let cur = 0, busy = false, hover = false, onScreen = false, timer = null;
+      const show = i => {
+        $("[data-nt]").innerHTML = pic(items[i]); $("[data-cb]").innerHTML = pic(items[i]); $("[data-cf]").innerHTML = pic(items[i]); $("[data-nb]").innerHTML = pic(items[i]);
+        caption(tEl, items[i]); cEl.textContent = `${i + 1} / ${N}`;
+      };
+      const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      function flipTo(n, dir = 1) {
+        if (busy) return; busy = true;
+        n = (n + N) % N;
+        // Under the leaf: the next drawing's top half; on the leaf's back: its bottom half.
+        $("[data-nt]").innerHTML = pic(items[n]); $("[data-nb]").innerHTML = pic(items[n]);
+        const t0 = performance.now(), dur = 900;
+        const step = now => {
+          const k = Math.min(1, (now - t0) / dur), e = ease(k);
+          leaf.style.transform = `rotateX(${(-180 * e).toFixed(2)}deg)`;
+          shade.style.opacity = (Math.sin(Math.PI * e) * .18).toFixed(3);
+          if (k < 1) return requestAnimationFrame(step);
+          cur = n; show(cur); leaf.style.transform = ""; shade.style.opacity = 0; busy = false;
+        };
+        requestAnimationFrame(step);
+      }
+      const schedule = () => { clearTimeout(timer); timer = setTimeout(() => { if (onScreen && !hover && !document.getElementById("home").hidden && !lb.open) flipTo(cur + 1); schedule(); }, 3200); };
+      $("[data-n]").onclick = () => { flipTo(cur + 1); schedule(); };
+      $("[data-p]").onclick = () => { flipTo(cur - 1, -1); schedule(); };
+      const open = () => openLB(lbList, P + cur);
+      flap.addEventListener("click", open);
+      flap.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+      const wrapEl = $(".flap-wrap");
+      wrapEl.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hover = true; });
+      wrapEl.addEventListener("pointerleave", () => { hover = false; });
+      let sx = null;
+      wrapEl.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+      wrapEl.addEventListener("touchend", e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) { flipTo(cur + (dx < 0 ? 1 : -1)); schedule(); } sx = null; });
+      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(wrapEl);
+      show(0); schedule();
+    }
+  })();
 
   // ---------- Scroll-in ----------
   (() => {
