@@ -6,6 +6,7 @@ Engineer and designer focused on human factors. Manhasset, NY
 
 [![Live site](https://img.shields.io/badge/Live%20site-huanghannah123.github.io%2FSTEMportfolio-000000?style=for-the-badge)](https://huanghannah123.github.io/STEMportfolio/)
 [![Research](https://img.shields.io/badge/Capstone-research-000000?style=for-the-badge)](https://huanghannah123.github.io/STEMportfolio/research.html)
+[![Play Puffball Drop](https://img.shields.io/badge/Play-Puffball%20Drop-000000?style=for-the-badge)](https://huanghannah123.github.io/STEMportfolio/puffball-drop/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Hannah%20Huang-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/hannah-h-a89bb93b3)
 [![Email](https://img.shields.io/badge/Email-hannahhuang0407%40gmail.com-555555?style=for-the-badge&logo=gmail&logoColor=white)](mailto:hannahhuang0407@gmail.com)
 
@@ -53,6 +54,23 @@ My question is whether more advanced search methods solve the 2x2x2 Rubik's Cube
   <br><sub>Success rate by optimal distance, with 95% confidence intervals</sub>
 </p>
 
+## Puffball Drop
+
+<img src="puffball-drop-cover.jpg" alt="Puffball Drop cover" width="300" align="right">
+
+**[Play it in your browser](https://huanghannah123.github.io/STEMportfolio/puffball-drop/)**. I built this merge-and-drop puzzle game during Girls Who Code, in plain JavaScript and HTML canvas with no game engine. Drop puffballs into a jar, and when two of the same kind touch they merge into the next one. The goal is to make Poppy, the caped hero. There are 10 original characters, and the physics, scoring, input, particles, and sound each live in their own class. The full source and design notes are in [puffball-drop](https://github.com/huanghannah123/puffball-drop).
+
+<br clear="right">
+
+## 2027 Koenigsegg Brutemera Hyperbike
+
+A personal project in Blender. I modeled the hyperbike from a reference model, then followed a tutorial for the shading and coloring and rendered it myself. The site shows the blockout, clay, frame, and final renders, plus a short clip from Blender.
+
+<p align="center">
+  <img src="hyperbike-render.jpg" alt="Final render of the hyperbike, front view" width="640">
+  <br><sub>Final render, front view</sub>
+</p>
+
 ## Programs and projects
 
 | Program or project | Role | Dates |
@@ -60,7 +78,7 @@ My question is whether more advanced search methods solve the 2x2x2 Rubik's Cube
 | Georgia Institute of Technology | Pre-College Program, selected from 120 applicants. Built and demoed the first Medi-Pod prototype | Summer 2026 |
 | The Cooper Union | Pre-College Engineering and Design Program. Technical drawings with spatial tolerancing, and co-led a 4-person team on a gyroscope-stabilized cup holder | June to August 2025 |
 | University of Pennsylvania | Social Innovation Program. Led technical design of a smart pet camera and treat dispenser, plus its app blueprint | October 2024 to February 2025 |
-| Girls Who Code | Technical cohort member and peer mentor. Built [Puffball Drop](https://github.com/huanghannah123/puffball-drop), a merge-and-drop puzzle game in JavaScript, and mentored 150+ girls | Summers 2024 and 2025 |
+| Girls Who Code | Technical cohort member and peer mentor. Built [Puffball Drop](https://huanghannah123.github.io/STEMportfolio/puffball-drop/), a merge-and-drop puzzle game in JavaScript, and mentored 150+ girls | Summers 2024 and 2025 |
 | 2027 Koenigsegg Brutemera Hyperbike | Personal project in Blender, modeled, shaded, and rendered | |
 
 ## Art
@@ -75,8 +93,10 @@ Oil paintings and mixed media, plus drawings in pencil, ink, and charcoal, inclu
 ## How the site is built
 
 - Hand-written HTML, CSS, and JavaScript with no frameworks and no build step. The homepage is one self-contained `index.html`, and the capstone research has its own page, `research.html`.
-- Hosted with GitHub Pages from the `main` branch.
-- An interactive drag-and-drop desk, a zoomable image viewer, and a layout that works on phones.
+- The homepage opens with a loader that deals project cards into a small ring. The ring then opens into a 3D carousel over a sky backdrop, and visitors can drag or swipe to turn it.
+- Project pages use a full-screen image viewer that always fits pictures to the screen. The Art section shows paintings in a moving diagonal stream.
+- Puffball Drop runs from the `puffball-drop/` folder, so the game plays on the site itself.
+- The layout works on phones. Hosted with GitHub Pages from the `main` branch.
 - Search setup includes a canonical link, schema.org Person data, and a `sitemap.xml` submitted to Google Search Console.
 
 ```text
@@ -84,6 +104,9 @@ STEMportfolio/
 ├── index.html                  # homepage (STEM and Art)
 ├── research.html               # capstone research page
 ├── research/                   # research figures
+├── puffball-drop/              # playable copy of the Puffball Drop game
+├── puffball-drop-*.jpg         # Puffball Drop screenshots
+├── hero-sky.jpg                # sky backdrop for the homepage ring
 ├── og-image.jpg                # link preview image (Medi-Pod sketch)
 ├── medipod-drawing-sheet-*.jpg # Medi-Pod engineering drawings
 ├── stroke-by-stroke.jpg        # featured painting
