@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Puffball Drop</title>
+  <meta name="claude:search" content="A cartoon drop-and-merge physics puzzle game with cute pastel puffball characters. Aim and drop puffballs into a jar; two of the same kind merge into a bigger one. Similar to watermelon-merge style games, drawn entirely with canvas shapes." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="shell">
+    <canvas id="game" aria-label="Puffball Drop game board"></canvas>
+    <div class="controls">
+      <button id="restart-btn" type="button">Restart (R)</button>
+      <button id="mute-btn" type="button">Sound: on (M)</button>
+    </div>
+    <p class="hint">Move to aim, click or tap to drop. Match two of the same puffball to merge them into the next one. Your goal: make Poppy, the caped hero!</p>
+    <p class="hint"><a href="../#girls-who-code">← Back to Hannah Huang's portfolio</a> · <a href="https://github.com/huanghannah123/puffball-drop" target="_blank" rel="noopener">View the code</a></p>
+  </main>
+
+  <!-- Classic scripts (not ES modules) so the game also runs by double-clicking index.html. Order matters. -->
+  <script src="src/characters.js"></script>
+  <script src="src/CharacterType.js"></script>
+  <script src="src/Ball.js"></script>
+  <script src="src/PhysicsWorld.js"></script>
+  <script src="src/Particles.js"></script>
+  <script src="src/ScoreManager.js"></script>
+  <script src="src/PieceQueue.js"></script>
+  <script src="src/SoundFX.js"></script>
+  <script src="src/InputController.js"></script>
+  <script src="src/Renderer.js"></script>
+  <script src="src/Game.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
