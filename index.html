@@ -293,6 +293,9 @@
   .pv-title { font-family: var(--display); font-size: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pv-title span { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .75rem; color: var(--muted); margin-right: .5rem; }
   .pv-ctrl { display: flex; align-items: center; gap: .4rem; }
+  .play-btn { margin-right: .6rem; padding: .5rem 1rem; border-radius: 999px; background: #d64882; color: #fff; text-decoration: none; font-size: .95rem; white-space: nowrap; }
+  .play-btn:hover { background: #b93a6f; }
+  @media (max-width: 520px) { .play-btn { margin-right: .2rem; padding: .45rem .8rem; } .pv-ctrl:has(.play-btn) .count { display: none; } }
   .pv-ctrl .count, .lb-top .count { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem; color: var(--muted); min-width: 3.4rem; text-align: center; font-feature-settings: "zero" 1; }
   .arrow { font: inherit; font-size: 1.1rem; line-height: 1; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--edge); background: var(--page); color: var(--ink); cursor: pointer; }
   .arrow:disabled { opacity: .3; cursor: default; }
@@ -850,6 +853,7 @@
     "girls-who-code": {
       desc: "Built **Puffball Drop**, a merge-and-drop puzzle game with 10 original characters, in **JavaScript**, and **mentored 150+ girls** worldwide in coding.",
       thumb: "puffball-drop-cover.jpg",
+      play: "puffball-drop/",
       slides: [
         { src: "puffball-drop-cover.jpg", caption: "Puffball Drop",
           desc: "My merge-and-drop puzzle game. Drop puffballs into the jar, and when two of the same kind touch they merge into the next one. The goal is to make Poppy, the pink hero." },
@@ -1010,7 +1014,7 @@
         <div class="pv-top">
           <a href="#work" data-home data-back>← All work</a>
           <p class="pv-title" style="margin:0"><span>${esc(p.n)}</span>${esc(p.title)}</p>
-          <div class="pv-ctrl">${slides.length > 1 ? `<span class="count" data-count></span><button class="arrow" type="button" data-prev aria-label="Previous picture">←</button><button class="arrow" type="button" data-next aria-label="Next picture">→</button>` : ""}</div>
+          <div class="pv-ctrl">${p.play ? `<a class="play-btn" href="${esc(p.play)}">▶ Play the game</a>` : ""}${slides.length > 1 ? `<span class="count" data-count></span><button class="arrow" type="button" data-prev aria-label="Previous picture">←</button><button class="arrow" type="button" data-next aria-label="Next picture">→</button>` : ""}</div>
         </div>
         <div class="pv-stage" data-stage>${slides.length ? "" : `<div class="pv-type"><b>${esc(p.org || p.title)}</b><span>${esc((p.side && p.side.Tools || "").split(", ").join(" · "))}</span></div>`}</div>
         <div class="pv-bottom">
@@ -1046,6 +1050,7 @@
       body.querySelector("[data-cap]").innerHTML = `${esc(s.caption)}${s.desc ? `<span class="d">${esc(s.desc)}</span>` : ""}`;
       const c = body.querySelector("[data-count]"); if (c) c.textContent = `${k + 1} / ${slides.length}`;
       const img = body.querySelector("[data-stage] img");
+      if (img && p.play && k === 0) { img.style.cursor = "pointer"; img.title = "Play the game"; img.onclick = () => { location.href = p.play; }; }
     };
     const step = d => { k = (k + d + slides.length) % slides.length; draw(); };
     body.querySelector("[data-prev]")?.addEventListener("click", () => step(-1));
