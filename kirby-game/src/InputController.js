@@ -1,13 +1,6 @@
-/**
- * InputController: turns raw pointer / keyboard events into game intents
- * (aim, drop, restart, mute). The Game never touches DOM events directly.
- */
+// Handles the mouse, touch screen, and keyboard.
+
 class InputController {
-  /**
-   * @param {HTMLCanvasElement} canvas
-   * @param {{ toWorldX(clientX: number): number }} mapper converts screen coords to world coords
-   * @param {{ onAim(x:number):void, onNudge(dx:number):void, onDrop():void, onRestart():void, onToggleMute():void, onFirstGesture():void }} handlers
-   */
   constructor(canvas, mapper, handlers) {
     this.canvas = canvas;
     this.mapper = mapper;
@@ -24,13 +17,14 @@ class InputController {
       this.handlers.onFirstGesture();
       this.handlers.onAim(this.mapper.toWorldX(e.clientX));
     });
-    // Drop on release so touch players can drag to aim, then lift to drop.
+    // Drop when you let go, so on a phone you can drag to aim first
     c.addEventListener('pointerup', (e) => {
       e.preventDefault();
       this.handlers.onAim(this.mapper.toWorldX(e.clientX));
       this.handlers.onDrop();
     });
 
+    // Keyboard: space, enter, or down = drop, R = restart, M = sound
     window.addEventListener('keydown', (e) => {
       this.handlers.onFirstGesture();
       this.keysDown.add(e.key);
@@ -54,7 +48,7 @@ class InputController {
     window.addEventListener('keyup', (e) => this.keysDown.delete(e.key));
   }
 
-  /** Continuous keyboard aiming, polled once per frame. */
+  // Holding left or right (or A and D) keeps moving the ball
   update(dt) {
     const speed = 380;
     if (this.keysDown.has('ArrowLeft') || this.keysDown.has('a')) this.handlers.onNudge(-speed * dt);

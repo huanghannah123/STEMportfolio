@@ -1,9 +1,8 @@
-/**
- * CharacterType (flyweight): shared, immutable description of one tier of puffball.
- * Holds its look (palette, face parts, accessory) and scoring, and knows how to draw itself
- * onto a canvas. Many Ball instances share one CharacterType, so the per-ball state
- * (position, velocity, squash, blink) lives in Ball while the appearance lives here.
- */
+// This file draws the characters.
+// Each character has a color, eyes, a mouth, and an accessory (like a hat).
+// Everything is drawn with shapes, so there are no image files.
+
+// Colors for the face
 const INK = '#4a3048';
 const BLUSH = 'rgba(255, 120, 150, 0.45)';
 
@@ -18,16 +17,13 @@ class CharacterType {
     this.mouth = mouth;
     this.accessory = accessory;
     this.hero = hero;
-    this.points = ((tier + 1) * (tier + 2)) / 2; // 1, 3, 6, 10, 15 ...
+    // Bigger characters are worth more points: 1, 3, 6, 10, 15...
+    this.points = ((tier + 1) * (tier + 2)) / 2;
     Object.freeze(this);
   }
 
-  /**
-   * Draw the character centered at (0, 0) with radius r. The caller handles translate/rotate/scale.
-   * @param {CanvasRenderingContext2D} ctx
-   * @param {number} r
-   * @param {{blinking?: boolean}} [state]
-   */
+  // Draw the whole character. r is the radius (how big it is).
+  // Things in back get drawn first so the body covers them.
   draw(ctx, r, state = {}) {
     this.drawAccessory(ctx, r, 'back');
     this.drawBody(ctx, r);
@@ -36,7 +32,7 @@ class CharacterType {
     if (this.hero) CharacterType.drawHeroDetails(ctx, r);
   }
 
-  /** Front-layer details only the hero has: heart antenna and a scarf with a star pin. */
+  // Extra parts that only Poppy has: the heart on top, the scarf, and the star
   static drawHeroDetails(ctx, r) {
     ctx.save();
     ctx.strokeStyle = '#e8679e';
@@ -55,7 +51,6 @@ class CharacterType {
     ctx.bezierCurveTo(hx - hs * 1.6, hy - hs * 0.2, hx - hs * 0.6, hy - hs * 1.3, hx, hy - hs * 0.4);
     ctx.bezierCurveTo(hx + hs * 0.6, hy - hs * 1.3, hx + hs * 1.6, hy - hs * 0.2, hx, hy + hs);
     ctx.fill();
-    // scarf across the lower body
     ctx.fillStyle = '#2bb7a8';
     ctx.strokeStyle = '#1a8075';
     ctx.lineWidth = Math.max(1.5, r * 0.03);
@@ -75,6 +70,7 @@ class CharacterType {
     ctx.restore();
   }
 
+  // Draw the circle body with shading so it looks round
   drawBody(ctx, r) {
     const grad = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.05, 0, 0, r * 1.05);
     grad.addColorStop(0, '#ffffff');
@@ -89,17 +85,16 @@ class CharacterType {
       ctx.strokeStyle = this.shade;
       ctx.stroke();
     }
-    // soft glossy highlight
     ctx.fillStyle = 'rgba(255,255,255,0.55)';
     ctx.beginPath();
     ctx.ellipse(-r * 0.38, -r * 0.5, r * 0.22, r * 0.12, -0.6, 0, Math.PI * 2);
     ctx.fill();
   }
 
+  // Draw the cheeks, then the eyes, then the mouth
   drawFace(ctx, r, blinking) {
     const eyeX = r * 0.32;
     const eyeY = -r * 0.05;
-    // blush
     ctx.fillStyle = BLUSH;
     for (const side of [-1, 1]) {
       ctx.beginPath();
@@ -114,6 +109,7 @@ class CharacterType {
     this.drawMouth(ctx, 0, r * 0.2, r);
   }
 
+  // Each character has a different eye style, so this uses a switch
   drawEye(ctx, x, y, r, blinking) {
     const s = r * 0.11;
     const style = blinking && ['dot', 'shiny', 'sparkle'].includes(this.eyes) ? 'closed' : this.eyes;
@@ -124,11 +120,11 @@ class CharacterType {
         ctx.lineTo(x + s, y);
         ctx.stroke();
         break;
-      case 'happy': // ^ ^
+      case 'happy':
         ctx.arc(x, y + s * 0.5, s, Math.PI * 1.15, Math.PI * 1.85);
         ctx.stroke();
         break;
-      case 'sleepy': // u u
+      case 'sleepy':
         ctx.arc(x, y - s * 0.4, s, Math.PI * 0.15, Math.PI * 0.85);
         ctx.stroke();
         break;
@@ -155,6 +151,7 @@ class CharacterType {
     }
   }
 
+  // The little white dot that makes the eyes look shiny
   sparkle(ctx, x, y, size) {
     ctx.save();
     ctx.fillStyle = '#ffffff';
@@ -164,6 +161,7 @@ class CharacterType {
     ctx.restore();
   }
 
+  // Same idea as the eyes, but for mouths
   drawMouth(ctx, x, y, r) {
     const m = r * 0.1;
     ctx.beginPath();
@@ -172,7 +170,7 @@ class CharacterType {
         ctx.arc(x, y - m * 0.4, m, Math.PI * 0.2, Math.PI * 0.8);
         ctx.stroke();
         break;
-      case 'cat': // "w"
+      case 'cat':
         ctx.arc(x - m * 0.5, y - m * 0.3, m * 0.5, Math.PI * 0.1, Math.PI * 0.95);
         ctx.moveTo(x + m * 0.95, y - m * 0.2);
         ctx.arc(x + m * 0.5, y - m * 0.3, m * 0.5, Math.PI * 0.05, Math.PI * 0.9);
@@ -209,6 +207,7 @@ class CharacterType {
     }
   }
 
+  // Draw the accessory, either behind the body or in front of it
   drawAccessory(ctx, r, layer) {
     const fn = ACCESSORIES[this.accessory];
     if (fn && fn.layer === layer) {
@@ -218,7 +217,7 @@ class CharacterType {
     }
   }
 
-  /** Builds a star path; callers fill or stroke it. */
+  // Make a star by switching between a far point and a close point
   static star(ctx, cx, cy, outer, inner, points = 5) {
     ctx.beginPath();
     for (let i = 0; i < points * 2; i++) {
@@ -230,7 +229,8 @@ class CharacterType {
   }
 }
 
-/** Accessory painters. 'back' ones draw behind the body, 'front' ones on top of it. */
+// All the accessories.
+// "back" means it goes behind the body and "front" means it goes on top.
 const ACCESSORIES = {
   sprout: {
     layer: 'front',
@@ -421,11 +421,11 @@ const ACCESSORIES = {
       ctx.fillStyle = '#6a4fc7';
       ctx.strokeStyle = '#46329a';
       ctx.lineWidth = Math.max(1.5, r * 0.035);
-      ctx.beginPath(); // brim
+      ctx.beginPath();
       ctx.ellipse(0, 0, r * 0.6, r * 0.13, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.beginPath(); // cone with a floppy tip
+      ctx.beginPath();
       ctx.moveTo(-r * 0.38, -r * 0.02);
       ctx.quadraticCurveTo(-r * 0.1, -r * 0.6, r * 0.3, -r * 0.95);
       ctx.quadraticCurveTo(r * 0.12, -r * 0.5, r * 0.38, -r * 0.02);
@@ -443,11 +443,11 @@ const ACCESSORIES = {
       ctx.fillStyle = '#ffffff';
       ctx.strokeStyle = '#d9cfc4';
       ctx.lineWidth = Math.max(1.5, r * 0.03);
-      ctx.beginPath(); // band
+      ctx.beginPath();
       ctx.rect(-r * 0.38, -r * 1.02, r * 0.76, r * 0.2);
       ctx.fill();
       ctx.stroke();
-      ctx.beginPath(); // puffy top
+      ctx.beginPath();
       for (const [dx, dy, pr] of [[-0.25, -1.15, 0.22], [0.25, -1.15, 0.22], [0, -1.3, 0.26]]) {
         ctx.moveTo(r * (dx + pr), r * dy);
         ctx.arc(r * dx, r * dy, r * pr, 0, Math.PI * 2);
@@ -476,7 +476,6 @@ const ACCESSORIES = {
     },
   },
   hero: {
-    // Poppy: a flowing teal cape behind, a heart-tipped antenna and a little gold scarf pin in front.
     layer: 'back',
     draw(ctx, r) {
       ctx.fillStyle = '#2bb7a8';
@@ -512,5 +511,5 @@ const ACCESSORIES = {
   },
 };
 
-/** The full evolution chain, index === tier. */
+// Turn the list from characters.js into characters that can be drawn
 const CHARACTERS = CHARACTER_DATA.map((data, tier) => new CharacterType({ ...data, tier }));

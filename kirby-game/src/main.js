@@ -1,4 +1,5 @@
-/** Entry point: create the Game and hook up the HTML buttons. */
+// Starts the game and makes the buttons work.
+
 window.addEventListener('DOMContentLoaded', () => {
   const game = new Game(document.getElementById('game'));
   const muteBtn = document.getElementById('mute-btn');
@@ -14,5 +15,6 @@ window.addEventListener('DOMContentLoaded', () => {
     e.currentTarget.blur();
   });
 
-  window.kirbyGame = game; // handy for poking at state from the dev console
+  // so I can test things in the console
+  window.kirbyGame = game;
 });
