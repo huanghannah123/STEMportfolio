@@ -34,15 +34,16 @@
 }
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Crect x='4' y='4' width='56' height='56' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' text-anchor='middle' fill='%23fff'%3EHH%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Afacad:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="images/hyperbike-cutout.webp" as="image">
 <style>
+  @font-face { font-family: "Archivo"; src: url("fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Afacad"; src: url("fonts/afacad.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
   /* Layout after davidsmiller.com: a quiet header, a grid of picture tiles with short descriptions,
      and one page per project with a slideshow and a write-up. Black and white; only the work is in color. */
   :root {
     --ink: #111; --muted: #5c5c5c; --edge: #dcdcdc; --panel: #f4f4f4; --page: #fff;
-    --display: "Instrument Serif", Georgia, serif;
+    --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
     --body: "Afacad", system-ui, sans-serif;
     --max: 1180px;
   }
@@ -60,14 +61,14 @@
   /* Header */
   .site-head { border-bottom: 1px solid var(--edge); position: sticky; top: 0; background: rgba(255,255,255,.96); z-index: 5; }
   .site-head .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; padding-top: 1.1rem; padding-bottom: 1rem; flex-wrap: wrap; }
-  .mark { font-family: var(--display); font-size: 1.75rem; line-height: 1; text-decoration: none; }
+  .mark { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 1.75rem; line-height: 1; text-decoration: none; }
   .site-head nav { display: flex; gap: 1.6rem; flex-wrap: wrap; font-size: .98rem; }
   .site-head nav a { text-decoration: none; color: var(--muted); }
   .site-head nav a:hover, .site-head nav a[aria-current="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 
   /* Intro */
   .intro { padding: clamp(2.6rem, 6vw, 4.5rem) 0 clamp(2rem, 4vw, 3rem); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2.5rem; align-items: end; }
-  .intro h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1; margin: 0 0 .9rem; letter-spacing: -.01em; }
+  .intro h1 { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1; margin: 0 0 .9rem; letter-spacing: -.01em; }
   .intro .role { font-size: 1.2rem; margin: 0; }
   .intro .bio { margin: 0; color: var(--ink); max-width: 52ch; }
   .intro .links { margin: 1.1rem 0 0; display: flex; gap: 1.3rem; flex-wrap: wrap; font-size: .98rem; }
@@ -75,9 +76,9 @@
   /* Section heads */
   .sec { padding: clamp(2rem, 4vw, 3rem) 0 clamp(2.5rem, 5vw, 4rem); border-top: 1px solid var(--edge); scroll-margin-top: 4.5rem; }
   .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1.8rem; flex-wrap: wrap; }
-  .sec-head h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 3.6vw, 2.7rem); line-height: 1.05; margin: 0; }
+  .sec-head h2 { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: clamp(2rem, 3.6vw, 2.7rem); line-height: 1.05; margin: 0; }
   .sec-head p { margin: 0; color: var(--muted); max-width: 52ch; }
-  .sub-title { font-family: var(--display); font-weight: 400; font-size: 1.6rem; margin: 2.6rem 0 1.2rem; }
+  .sub-title { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 1.6rem; margin: 2.6rem 0 1.2rem; }
   .sub-title:first-of-type { margin-top: 0; }
 
   /* Tile grid */
@@ -87,13 +88,11 @@
   .thumb { background: var(--panel); border-radius: 10px; overflow: hidden; border: 1px solid var(--edge); }
   .thumb img, .thumb video { width: 100%; height: auto; }
   .thumb.type { aspect-ratio: 4 / 3; display: grid; align-content: space-between; padding: 1.3rem 1.4rem; }
-  .thumb.type b { font-family: var(--display); font-weight: 400; font-size: clamp(1.9rem, 2.8vw, 2.5rem); line-height: 1.05; max-width: 12ch; }
+  .thumb.type b { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: clamp(1.9rem, 2.8vw, 2.5rem); line-height: 1.05; max-width: 12ch; }
   .thumb.type span { line-height: 1.45; }
   .thumb.type span { font-size: .95rem; color: var(--muted); }
   .tile-text { padding-top: .85rem; }
-  .tile-top { display: flex; gap: .6rem; align-items: baseline; }
-  .tile-num { font-size: .9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .tile h3 { font-family: var(--display); font-weight: 400; font-size: 1.55rem; line-height: 1.1; margin: 0; }
+  .tile h3 { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 1.55rem; line-height: 1.1; margin: 0; }
   .tile a:hover h3 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
   .tile .meta { font-size: .9rem; color: var(--muted); margin: .25rem 0 .45rem; }
   .tile .desc { margin: 0; font-size: 1rem; line-height: 1.5; }
@@ -104,8 +103,7 @@
   .about p { margin: 0 0 1rem; max-width: 56ch; }
   .stats { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--edge); align-self: start; }
   .stats a { padding: 1.1rem 1rem 1.2rem 0; border-bottom: 1px solid var(--edge); text-decoration: none; display: grid; gap: .3rem; }
-  .stats a:nth-child(even) { padding-left: 1.1rem; border-left: 1px solid var(--edge); }
-  .stats b { font-family: var(--display); font-weight: 400; font-size: 2.4rem; line-height: 1; }
+  .stats b { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 2.4rem; line-height: 1; }
   .stats span { font-size: .95rem; color: var(--muted); }
 
   /* Contact */
@@ -124,7 +122,7 @@
   .p-bar .pn { display: flex; gap: .5rem; color: var(--muted); }
   .p-head { padding: clamp(1.8rem, 4vw, 2.8rem) 0 1.6rem; max-width: 60rem; }
   .p-head .kick { font-size: .95rem; color: var(--muted); margin: 0 0 .6rem; }
-  .p-head h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.5rem, 5.5vw, 4rem); line-height: 1; margin: 0 0 .7rem; }
+  .p-head h1 { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: clamp(2.5rem, 5.5vw, 4rem); line-height: 1; margin: 0 0 .7rem; }
   .p-head .sub { font-size: 1.25rem; margin: 0; max-width: 46ch; }
 
   .show { margin: .4rem 0 0; }
@@ -145,17 +143,16 @@
   .p-side dl { margin: 0; display: grid; gap: 1rem; font-size: .97rem; }
   .p-side dt { color: var(--muted); font-size: .88rem; margin-bottom: .1rem; }
   .p-side dd { margin: 0; }
-  .p-main h2 { font-family: var(--display); font-weight: 400; font-size: 1.85rem; line-height: 1.1; margin: 0 0 .9rem; }
+  .p-main h2 { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 1.85rem; line-height: 1.1; margin: 0 0 .9rem; }
   .p-main section + section { margin-top: 2.8rem; }
   .p-main p, .p-main li { max-width: 68ch; }
   .p-main ul.pts { margin: 0; padding-left: 1.1rem; display: grid; gap: .8rem; }
-  .p-main .big { font-family: var(--display); font-size: 1.7rem; line-height: 1.2; margin: 0 0 .8rem; }
+  .p-main .big { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 1.7rem; line-height: 1.2; margin: 0 0 .8rem; }
   .features { list-style: none; margin: 1.2rem 0 0; padding: 0; border-top: 1px solid var(--edge); }
   .features li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--edge); }
   .features li span:first-child { color: var(--muted); font-size: .95rem; }
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; counter-reset: s; }
-  .steps li { background: var(--panel); border-radius: 10px; padding: 1rem 1.1rem; counter-increment: s; }
-  .steps li::before { content: counter(s); font-family: var(--display); font-size: 1.6rem; line-height: 1; display: block; margin-bottom: .4rem; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .steps li { background: var(--panel); border-radius: 10px; padding: 1rem 1.1rem; }
   .steps .when { display: block; font-size: .88rem; color: var(--muted); }
   .steps b { display: block; font-weight: 600; margin: .15rem 0 .2rem; }
   .pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin: 1rem 0 0; align-items: start; }
@@ -166,7 +163,7 @@
   .pics video { cursor: default; }
   .pics figcaption { font-size: .93rem; color: var(--muted); margin-top: .5rem; text-align: center; }
   .stage + .stage { margin-top: 2.2rem; }
-  .stage h3 { font-family: var(--display); font-weight: 400; font-size: 1.4rem; margin: 0 0 .3rem; }
+  .stage h3 { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 1.4rem; margin: 0 0 .3rem; }
   .stage p { margin: 0; }
   .game-links { display: flex; gap: 1.3rem; flex-wrap: wrap; margin-top: 1rem; }
   .embed { margin-top: 1.2rem; border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; }
@@ -174,7 +171,7 @@
   .p-next { border-top: 1px solid var(--edge); margin: 3rem 0 0; padding: 1.6rem 0 2.4rem; display: flex; justify-content: space-between; gap: 1rem; }
   .p-next a { text-decoration: none; display: grid; gap: .2rem; }
   .p-next a span { font-size: .88rem; color: var(--muted); }
-  .p-next a b { font-family: var(--display); font-weight: 400; font-size: 1.5rem; }
+  .p-next a b { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 1.5rem; }
   .p-next a:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
   .p-next .r { text-align: right; }
 
@@ -190,7 +187,7 @@
   .lb-stage.zoom { place-items: start center; }
   .lb-stage.zoom img { max-width: none; max-height: none; width: 200%; cursor: zoom-out; }
   .lb-foot { padding: .8rem 1.2rem 1.3rem; max-width: 62rem; margin: 0 auto; text-align: center; }
-  .lb-foot .t { font-family: var(--display); font-size: 1.35rem; margin: 0; }
+  .lb-foot .t { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 1.35rem; margin: 0; }
   .lb-foot .m { color: var(--muted); font-size: .93rem; margin: .1rem 0 0; }
   .lb-foot .d { margin: .5rem auto 0; font-size: .98rem; max-width: 70ch; }
 
@@ -209,65 +206,10 @@
     .embed iframe { height: 460px; }
   }
 
-  /* Ring hero: the loader and the hero are one 3D scene at two moments (after avivashishta.com).
-     Two numbers drive it: formation deals the cards around a small tilted ring, expansion opens
-     that same ring into the full-width carousel. */
-  .ring-hero { height: calc(100svh - var(--head-h, 64px)); min-height: 560px; display: grid; grid-template-rows: minmax(0, 1fr) auto;
-    padding: .7rem clamp(.6rem, 1.4vw, 1rem) 0; border-bottom: 1px solid var(--edge); background: var(--page); position: relative; }
-  .ring-frame { position: relative; border-radius: 12px; overflow: hidden; }
-  /* Backdrop: a blue sky with sunset clouds (hero-sky.jpg) */
-  .ring-bg { position: absolute; inset: 0; background: #7fb4e6 url("hero-sky.jpg") center 62% / cover no-repeat; transition: opacity .9s ease; }
-  html.ring-white .ring-bg { opacity: 0; }
-  .ring-stage { position: absolute; inset: 0; perspective: calc(var(--rp, 450) * 1px); perspective-origin: 50% 50%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-  .ring-stage.dragging { cursor: grabbing; }
-  .ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d;
-    transform: translateY(calc(var(--ry, 0) * 1px)) rotateZ(calc(var(--rr, 0) * 1deg)) rotateX(calc(var(--rt, 0) * 1deg)); }
-  .ring-card { position: absolute; left: -90px; top: -160px; width: 180px; height: 320px; display: block; border-radius: 10px; overflow: hidden;
-    background: var(--panel); text-decoration: none; will-change: transform, opacity; -webkit-user-drag: none; }
-  .ring-card img, .ring-card video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
-  .ring-card.fit img { object-fit: contain; padding: 8px; background: #fff; }
-  .ring-card:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .ring-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; padding: 1rem .3rem 1.2rem; }
-  .ring-line { margin: 0; font-family: var(--display); font-size: clamp(1.35rem, 2.2vw, 1.85rem); line-height: 1.2; max-width: 34em; }
-  .ring-line a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-  .ring-cap { margin: .35rem 0 0; color: var(--muted); font-size: .95rem; text-align: right; flex-shrink: 0; max-width: 40%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  /* Loader: a white page over everything but the ring */
-  html.ring-lock { overflow: hidden; }
-  html.ring-intro .ring-hero { z-index: 101; background: transparent; border-bottom-color: transparent; }
-  html.ring-intro .ring-frame { overflow: visible; }
-  html.ring-intro .ring-bar, html.ring-intro .site-head { opacity: 0; }
-  html.ring-intro .site-head { pointer-events: none; }
-  html.ring-intro .mark { visibility: hidden; }
-  .ring-bar, .site-head { transition: opacity .5s ease; }
-  .loader { position: fixed; inset: 0; z-index: 100; background: var(--page); }
-  .loader.out { pointer-events: none; background: transparent; transition: background-color .8s ease; }
-  .loader-brand { position: fixed; left: clamp(1.1rem, 4vw, 2.5rem); top: 1.6rem; z-index: 102; margin: 0; font-family: var(--display); font-weight: 400;
-    font-size: 3rem; line-height: 1; transform-origin: 0 0; }
-  .loader-ui { position: fixed; left: 0; right: 0; bottom: 0; z-index: 102; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem;
-    padding: 0 clamp(1.1rem, 4vw, 2.5rem) clamp(1rem, 3vw, 2rem); transition: opacity .3s ease; }
-  .loader.out .loader-ui { opacity: 0; pointer-events: none; }
-  .loader-left { display: grid; gap: .8rem; justify-items: start; }
-  .loader-cap { margin: 0; color: var(--muted); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem; letter-spacing: .02em; }
-  .counter { display: flex; align-items: flex-start; font-family: "IBM Plex Mono", ui-monospace, monospace; font-feature-settings: "zero" 1, "tnum" 1; font-size: clamp(3.6rem, 9vw, 7rem); line-height: 1; letter-spacing: -.04em; }
-  .counter .col { display: block; height: 1.15em; width: .6em; overflow: hidden; text-align: center; }
-  .counter .strip { display: block; transition: transform .22s cubic-bezier(.3, 0, .2, 1); }
-  .counter .strip span { display: block; height: 1.15em; line-height: 1.15; }
-  .counter .pct { display: none; }
-
-  @media (max-width: 600px) {
-    .ring-cap { display: none; }
-    .loader-brand { font-size: 2.2rem; }
-  }
-
-  /* Gallery: everything below the hero. Every picture sits in the same 4:5 frame, tiles rise in as
-     you scroll, and selecting one opens a full-screen viewer with the text hidden until asked for. */
-  body { counter-reset: sec; }
-  .sec { counter-increment: sec; padding-top: clamp(3rem, 6vw, 5rem); }
+  /* Gallery: everything below the hero. Every picture sits in the same 4:5 frame, and selecting one opens a full-screen viewer with the text hidden until asked for. */
+  .sec { padding-top: clamp(3rem, 6vw, 5rem); }
   .sec-head { align-items: end; margin-bottom: clamp(1.8rem, 3vw, 2.6rem); }
   .sec-head h2 { font-size: clamp(2.6rem, 5.4vw, 4.2rem); line-height: 1; }
-  .sec-head h2::before { content: counter(sec, decimal-leading-zero); display: block; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem; letter-spacing: .04em; color: var(--muted); margin-bottom: .7rem; font-feature-settings: "zero" 1; }
   .sub-title { font-size: 1.9rem; display: flex; align-items: baseline; gap: .7rem; }
   .sub-title::after { content: ""; flex: 1; height: 1px; background: var(--edge); }
   .grid { gap: clamp(2rem, 3.4vw, 2.8rem) clamp(1rem, 2vw, 1.6rem); }
@@ -280,31 +222,20 @@
   .tile .meta { margin: .3rem 0 .4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tile .desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); }
   .tile .more { display: none; }
-  .tile-num { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .78rem; font-feature-settings: "zero" 1; }
-
-  /* Scroll-in */
-  .rise { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .9s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0s); }
-  .rise.in { opacity: 1; transform: none; }
 
   /* Full-screen viewer (projects and art share the look) */
   #project { position: fixed; inset: 0; z-index: 50; background: var(--page); }
   .pv { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
   .pv-top, .pv-bottom, .lb-top, .lb-bottom { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .9rem clamp(1rem, 2.5vw, 1.6rem); font-size: .95rem; }
   .pv-top a { text-decoration: none; }
-  .pv-title { font-family: var(--display); font-size: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pv-title span { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .75rem; color: var(--muted); margin-right: .5rem; }
+  .pv-title { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pv-ctrl { display: flex; align-items: center; gap: .4rem; }
-  .play-btn { margin-right: .6rem; padding: .5rem 1rem; border-radius: 999px; background: #d64882; color: #fff; text-decoration: none; font-size: .95rem; white-space: nowrap; }
-  .play-btn:hover { background: #b93a6f; }
-  @media (max-width: 520px) { .play-btn { margin-right: .2rem; padding: .45rem .8rem; } .pv-ctrl:has(.play-btn) .count { display: none; } }
-  .pv-ctrl .count, .lb-top .count { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .8rem; color: var(--muted); min-width: 3.4rem; text-align: center; font-feature-settings: "zero" 1; }
-  .arrow { font: inherit; font-size: 1.1rem; line-height: 1; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--edge); background: var(--page); color: var(--ink); cursor: pointer; }
-  .arrow:disabled { opacity: .3; cursor: default; }
+  .pv-ctrl .count, .lb-top .count { font-size: .8rem; color: var(--muted); min-width: 3.4rem; text-align: center; font-feature-settings: "zero" 1; }
   .pv-stage { position: relative; min-height: 0; display: grid; place-items: center; padding: 0 clamp(.6rem, 2vw, 1.6rem); }
   .pv-stage { overflow: hidden; }
   .pv-stage img, .pv-stage video { display: block; max-width: 100%; max-height: calc(100svh - 8.4rem); width: auto; height: auto; object-fit: contain; border-radius: 8px; }
   .pv-type { width: min(36rem, 100%); aspect-ratio: 4 / 3; background: var(--panel); border-radius: 12px; display: grid; align-content: space-between; padding: 2rem; }
-  .pv-type b { font-family: var(--display); font-weight: 400; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1; }
+  .pv-type b { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1; }
   .pv-type span { color: var(--muted); }
   .linkbtn { font: inherit; font-size: .95rem; background: none; border: 0; padding: .2rem 0; color: var(--ink); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
   .pv-proj { display: flex; gap: 1.4rem; }
@@ -363,13 +294,115 @@
   .stream-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
   .show-line { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .8rem .2rem 0; }
   .show-line p { margin: 0; }
-  .show-line .t { font-family: var(--display); font-size: 1.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .show-line .t { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 1.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .show-line .t span { font-family: var(--body); font-size: .92rem; color: var(--muted); margin-left: .6rem; }
   .show-line .h { color: var(--muted); font-size: .92rem; flex-shrink: 0; }
 
   @media (max-width: 600px) {
     .stream { --cw: 62vw; height: 70svh; }
     .show-line .h { display: none; }
+  }
+
+  /* Hero: one name set edge to edge, the hyperbike cutout over it, one key light from the upper left,
+     facts pinned to the corners, one glass dock. The moving light is the only thing on the site that
+     moves on its own. --lx is where the light is (0 to 100), --on is how far it has come up. */
+  @property --on { syntax: "<number>"; inherits: true; initial-value: 1; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hero { --lx: 22; --on: 1; position: relative; height: calc(100svh - 3.65rem); min-height: 480px; max-height: 1000px; overflow: hidden; isolation: isolate;
+    background: radial-gradient(90% 120% at calc(var(--lx) * 1%) 0%, #fbfbfc 0%, #e4e6e9 48%, #c3c7cc 100%); }
+  .hero-word { position: absolute; left: 0; right: 0; top: 46%; transform: translateY(-50%); margin: 0; display: flex; justify-content: center;
+    font-family: var(--display); font-weight: 850; font-size: min(24vw, 62svh); line-height: .74; letter-spacing: -.055em; white-space: nowrap; z-index: 1;
+    color: transparent; background: radial-gradient(60% 190% at calc(var(--lx) * 1%) 0%, var(--w1) 0%, var(--w2) 55%, var(--w3) 100%); -webkit-background-clip: text; background-clip: text; padding: .06em 0; }
+  .hero { --w1: #d9803f; --w3: #8a3f14; --w2: #b45921; }
+  .hero-bike { position: absolute; left: 50%; top: 50%; height: min(74%, 33vw); aspect-ratio: 1261 / 904; transform: translate(-50%, -50%); z-index: 2; display: block; }
+  .hero-bike img { position: relative; width: 100%; height: 100%; }
+  .hero-shadow { position: absolute; left: -4%; right: -6%; bottom: -1.5%; height: 26%; transform: translateX(calc((50 - var(--lx)) * .06%)) rotate(-4.5deg);
+    background: radial-gradient(17% 13% at 21% 70%, rgba(14,16,19,.8), rgba(14,16,19,0) 100%), radial-gradient(14% 11% at 80% 70%, rgba(14,16,19,.75), rgba(14,16,19,0) 100%),
+      radial-gradient(50% 42% at 50% 62%, rgba(20,22,26,.42), rgba(20,22,26,.2) 50%, rgba(20,22,26,0) 100%); }
+  .hero-sheen { position: absolute; inset: 0; mix-blend-mode: soft-light; opacity: var(--on);
+    background: radial-gradient(38% 90% at calc(var(--lx) * 1.5% - 10%) 10%, #fff 0%, rgba(255,255,255,.35) 45%, rgba(0,0,0,.35) 100%);
+    -webkit-mask: url("images/hyperbike-cutout.webp") center / 100% 100% no-repeat; mask: url("images/hyperbike-cutout.webp") center / 100% 100% no-repeat; }
+  .hero::after { content: ""; position: absolute; inset: 0; z-index: 3; background: #16181b; opacity: calc((1 - var(--on)) * .72); pointer-events: none; }
+  .spec { position: absolute; z-index: 4; margin: 0; font-size: .95rem; line-height: 1.3; color: #3a3d42; }
+  .spec b { display: block; font-family: var(--display); font-weight: 700; font-size: 1.05rem; letter-spacing: -.02em; color: var(--ink); }
+  .spec.tl, .spec.bl { left: clamp(1.1rem, 2.4vw, 2rem); } .spec.tr, .spec.br { right: clamp(1.1rem, 2.4vw, 2rem); text-align: right; }
+  .spec.tl, .spec.tr { top: 1.2rem; } .spec.bl, .spec.br { bottom: 1.3rem; }
+  .dock { position: absolute; z-index: 5; left: 50%; bottom: 1.1rem; transform: translateX(-50%); display: flex; align-items: center; gap: .2rem; padding: .3rem; border-radius: 14px; white-space: nowrap;
+    background: rgba(255,255,255,.42); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.65), 0 6px 22px rgba(20,22,26,.14); }
+  .dock a { text-decoration: none; padding: .5rem .85rem; border-radius: 10px; font-size: 1rem; line-height: 1.2; }
+  .dock a.go { background: var(--ink); color: #fff; font-weight: 600; }
+
+  /* Type and layout below the hero */
+  .mark { font-size: 1.2rem; }
+  .site-head .wrap { max-width: none; padding-left: clamp(1.1rem, 2.4vw, 2rem); padding-right: clamp(1.1rem, 2.4vw, 2rem); }
+  .site-foot .wrap > span:last-child { display: flex; gap: 1.3rem; flex-wrap: wrap; }
+  .intro { padding: clamp(4rem, 9vw, 7.5rem) 0; align-items: start; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 5vw, 4.5rem); }
+  .intro h2 { font-family: var(--display); font-weight: 800; font-size: clamp(2.3rem, 5vw, 4rem); line-height: .98; letter-spacing: -.045em; margin: 0; text-wrap: balance; }
+  .intro .bio { font-size: 1.2rem; line-height: 1.5; }
+  .sec { border-top: 0; padding-top: clamp(3.5rem, 7vw, 6rem); padding-bottom: clamp(3.5rem, 7vw, 6rem); }
+  .sec-head h2 { font-weight: 800; font-size: clamp(2.8rem, 8vw, 6.4rem); line-height: .9; letter-spacing: -.055em; }
+  .sub-title { font-size: 1.5rem; }
+  .sub-title::after { content: none; }
+  .tile h3 { font-size: 1.35rem; }
+  .tile .desc { -webkit-line-clamp: 3; color: var(--ink); max-width: 56ch; }
+  .tile .meta { white-space: normal; }
+
+  #work-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(3rem, 6vw, 5rem) clamp(1.2rem, 2.6vw, 2.2rem); }
+  #work-grid .tile { grid-column: span 7; }
+  #work-grid .tile:nth-child(3), #work-grid .tile:nth-child(4), #work-grid .tile:nth-child(7) { grid-column: span 5; }
+  #work-grid .tile:first-child { grid-column: 1 / -1; }
+  #work-grid .thumb { aspect-ratio: auto; max-height: none; height: clamp(15rem, 31vw, 25rem); border-radius: 6px; }
+  #work-grid .tile:first-child a { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(1.2rem, 2.6vw, 2.2rem); align-items: end; }
+  #work-grid .tile:first-child .thumb { height: auto; aspect-ratio: 2600 / 1682; }
+  #work-grid .tile:first-child h3 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: .95; letter-spacing: -.045em; }
+  #work-grid .tile.plain { align-self: end; }
+  #work-grid .tile.plain h3 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: .95; letter-spacing: -.045em; }
+
+  #drawing-grid { display: flex; flex-wrap: wrap; gap: 2.4rem clamp(1rem, 2vw, 1.6rem); }
+  #drawing-grid .tile { flex: var(--r, 1) 1 calc(var(--r, 1) * 19rem); min-width: 0; }
+  #drawing-grid .thumb { aspect-ratio: var(--r, 1); max-height: none; border-radius: 4px; }
+
+  .show-line .t { font-size: 1.2rem; }
+  .show-line .h { display: flex; gap: 1.2rem; }
+  .stats { display: block; }
+  .stats a, .stats a:nth-child(n) { grid-template-columns: 9.5rem minmax(0, 1fr); align-items: baseline; gap: 1rem; padding: .95rem 0; }
+  .stats b { font-size: 1.6rem; }
+
+  /* Viewer */
+  .btn.solid { background: var(--ink); color: #fff; border-color: var(--ink); margin-right: .6rem; }
+  .pv-title { font-size: 1.05rem; }
+  .pv-ctrl, .lb-top div { gap: 1rem; align-items: center; }
+  .linkbtn:disabled { opacity: .35; cursor: default; }
+  .pv-proj > span { color: var(--muted); }
+  .pv-proj a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .pv-panel .p-head .kick { margin: .35rem 0 0; }
+  .pv-cap { background: none; padding: 0; border-radius: 0; }
+  .pv-panel .p-main h2 { font-size: 1.3rem; }
+  .stage h3 { font-size: 1.15rem; }
+  .steps { gap: 1.4rem 2.2rem; }
+  .steps li { background: none; border-radius: 0; padding: 0; }
+  .pics .box, .embed { border: 0; border-radius: 6px; }
+  .lb-foot .t { font-size: 1.3rem; }
+
+  @media (max-width: 900px) {
+    .intro { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 700px) {
+    .hero { height: calc(100svh - 5.4rem); }
+    .hero-word { flex-direction: column; align-items: center; top: 43%; font-size: min(49vw, 30svh); gap: .62em; }
+    .hero-bike { width: 94vw; height: auto; top: 43%; }
+    .spec { font-size: .88rem; } .spec b { font-size: .98rem; }
+    .spec.bl, .spec.br { bottom: 5.2rem; }
+    .dock { bottom: 1.2rem; } .dock a { padding: .55rem .7rem; }
+    #work-grid .tile:nth-child(n) { grid-column: 1 / -1; }
+    #work-grid .tile:first-child a { grid-template-columns: 1fr; gap: 0; }
+    #work-grid .thumb { height: 62vw; }
+    .stats a, .stats a:nth-child(n) { grid-template-columns: 7.5rem minmax(0, 1fr); }
+    .stats b { font-size: 1.35rem; }
+  }
+  @media (max-width: 600px) {
+    .show-line .h { display: flex; }
+    .site-head .wrap { gap: .5rem 1rem; }
   }
 </style>
 </head>
@@ -391,42 +424,47 @@
 
 <main id="main">
 <div id="home">
-  <section class="ring-hero" id="top" aria-label="Selected work. Drag or swipe to turn the ring.">
-    <div class="ring-frame">
-      <div class="ring-bg" aria-hidden="true"></div>
-      <div class="ring-stage"><div class="ring"></div></div>
-    </div>
-    <div class="ring-bar">
-      <p class="ring-line">Engineering and art by Hannah Huang. Start with <a href="#medi-pod">Medi-Pod</a>, <a href="research.html">my research</a>, or <a href="#art" data-home>my paintings</a>.</p>
-      <p class="ring-cap"></p>
+  <section class="hero" id="top" aria-label="Introduction">
+    <h1 class="sr">Hannah Huang</h1>
+    <p class="hero-word" aria-hidden="true"><span>HAN</span><span>NAH</span></p>
+    <a class="hero-bike" href="#hyperbike" aria-label="Hyperbike, a motorcycle Hannah modeled and rendered in Blender">
+      <span class="hero-shadow"></span>
+      <img src="images/hyperbike-cutout.webp" alt="" width="1261" height="904" fetchpriority="high">
+      <span class="hero-sheen"></span>
+    </a>
+    <p class="spec tl"><b>Human factors</b>Engineering and art</p>
+    <p class="spec tr"><b>55 people</b>tested Medi-Pod</p>
+    <p class="spec bl"><b>Hyperbike</b>Modeled in Blender</p>
+    <p class="spec br"><b>Manhasset</b>New York</p>
+    <div class="dock">
+      <a href="#medi-pod">Medi-Pod</a><a href="research.html">Research</a><a href="#art" data-home>Art</a><a class="go" href="#work" data-home>See the work</a>
     </div>
   </section>
   <div class="wrap">
     <section class="intro">
       <div>
-        <h1>Hannah Huang</h1>
-        <p class="role">Engineer and designer focused on <strong>human factors</strong></p>
+        <h2>Engineer and designer focused on human factors</h2>
       </div>
       <div>
         <p class="bio">Medi-Pod started with my grandmother, and it's why I start every project with the people who will use it. I've since <strong>interviewed 55 elders and caregivers</strong>, drawn parts to tolerance in <strong>CAD</strong>, and written <strong>search algorithms for the Rubik's Cube</strong>, a puzzle I've competed in since 2022.</p>
-        <p class="links"><a href="#medi-pod">See Medi-Pod</a><a href="research.html">Read my research</a><a href="https://www.linkedin.com/in/hannah-h-a89bb93b3" target="_blank" rel="noopener">LinkedIn</a><a href="#contact" data-home>Email</a></p>
+        <p class="links"><a href="https://www.linkedin.com/in/hannah-h-a89bb93b3" target="_blank" rel="noopener">LinkedIn</a><a href="#contact" data-home>Email</a></p>
       </div>
     </section>
 
     <section class="sec" id="work">
       <div class="sec-head">
         <h2>Engineering work</h2>
-        <p>Programs and projects, newest first. Select one to see the photos and the full write-up.</p>
+        <p>Select a project to see the photos and the full write-up.</p>
       </div>
       <ol class="grid" id="work-grid">
         <!-- Plain copy for search engines and visitors without JavaScript. The script below replaces it, so edit the text there. -->
-        <li class="tile" id="tile-medi-pod"><a href="#medi-pod"><div class="thumb"><img src="medipod-drawing-sheet-1.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><div class="tile-top"><span class="tile-num">01</span><h3>Medi-Pod</h3></div><p class="meta">Independent project · Jun to Nov 2026 · Queens, NY</p><p class="desc">A medicine dispenser for older adults with memory loss, revised in CAD after testing with <strong>55 elders and caregivers</strong>.</p><span class="more">View project</span></div></a></li>
-        <li class="tile" id="tile-georgia-tech"><a href="#georgia-tech"><div class="thumb"><img src="images/blender-model-date-panel-three-modules.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><div class="tile-top"><span class="tile-num">02</span><h3>Georgia Tech</h3></div><p class="meta">Atlanta, GA · Summer 2026</p><p class="desc">Selected from 120 applicants. Built and demoed the <strong>first working prototype of Medi-Pod</strong> in a two-week sprint.</p><span class="more">View project</span></div></a></li>
-        <li class="tile" id="tile-cooper-union"><a href="#cooper-union"><div class="thumb"><img src="images/final-printed-prototype-cup-held-in.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><div class="tile-top"><span class="tile-num">03</span><h3>Cooper Union</h3></div><p class="meta">New York, NY · Jun to Aug 2025</p><p class="desc">Co-led a 4-person team to design and fabricate a <strong>gyroscope-stabilized cup holder</strong> that keeps its balance under motion.</p><span class="more">View project</span></div></a></li>
-        <li class="tile" id="tile-upenn"><a href="#upenn"><div class="thumb type"><b>University of Pennsylvania</b><span>Hardware-Software Integration · UI/UX Wireframing · Market Research · User Interviews</span></div><div class="tile-text"><div class="tile-top"><span class="tile-num">04</span><h3>UPenn</h3></div><p class="meta">Virtual · Oct 2024 to Feb 2025</p><p class="desc">Led the technical design of a <strong>smart pet camera and automated treat dispenser</strong>, plus a complete mobile app blueprint.</p><span class="more">View project</span></div></a></li>
-        <li class="tile" id="tile-girls-who-code"><a href="#girls-who-code"><div class="thumb"><img src="puffball-drop-cover.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><div class="tile-top"><span class="tile-num">05</span><h3>Girls Who Code</h3></div><p class="meta">Virtual · Summer 2024 &amp; 2025</p><p class="desc">Built <strong>Puffball Drop</strong>, a merge-and-drop puzzle game with 10 original characters, in <strong>JavaScript</strong>, and <strong>mentored 150+ girls</strong> worldwide in coding.</p><span class="more">View project</span></div></a></li>
-        <li class="tile" id="tile-hyperbike"><a href="#hyperbike"><div class="thumb"><img src="hyperbike-render.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><div class="tile-top"><span class="tile-num">06</span><h3>Hyperbike</h3></div><p class="meta">Personal project</p><p class="desc">A motorcycle I <strong>built and rendered myself in Blender</strong>, from the bare frame out to a glossy fairing.</p><span class="more">View project</span></div></a></li>
-        <li class="tile" id="tile-research"><a href="research.html"><div class="thumb fit"><img src="research/four_solver_plots.png" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><div class="tile-top"><span class="tile-num">07</span><h3>Capstone research</h3></div><p class="meta">Friends Academy capstone · Aug 2026 to present</p><p class="desc">How should a computer solve a Rubik's Cube? I compare <strong>BFS, A*, IDA*, and Monte Carlo Tree Search</strong> in Python on the 2x2x2 cube. Presenting at LISEF.</p><span class="more">Read the research</span></div></a></li>
+        <li class="tile" id="tile-medi-pod"><a href="#medi-pod"><div class="thumb"><img src="medipod-drawing-sheet-1.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Medi-Pod</h3><p class="meta">Independent project, Jun to Nov 2026, Queens, NY</p><p class="desc">A medicine dispenser for older adults with memory loss, revised in CAD after testing with <strong>55 elders and caregivers</strong>.</p><span class="more">View project</span></div></a></li>
+        <li class="tile" id="tile-georgia-tech"><a href="#georgia-tech"><div class="thumb"><img src="images/blender-model-date-panel-three-modules.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Georgia Tech</h3><p class="meta">Atlanta, GA, Summer 2026</p><p class="desc">Selected from 120 applicants. Built and demoed the <strong>first working prototype of Medi-Pod</strong> in a two-week sprint.</p><span class="more">View project</span></div></a></li>
+        <li class="tile" id="tile-cooper-union"><a href="#cooper-union"><div class="thumb"><img src="images/final-printed-prototype-cup-held-in.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Cooper Union</h3><p class="meta">New York, NY, Jun to Aug 2025</p><p class="desc">Co-led a 4-person team to design and fabricate a <strong>gyroscope-stabilized cup holder</strong> that keeps its balance under motion.</p><span class="more">View project</span></div></a></li>
+        <li class="tile plain" id="tile-upenn"><a href="#upenn"><div class="tile-text"><h3>UPenn</h3><p class="meta">Virtual, Oct 2024 to Feb 2025</p><p class="desc">Led the technical design of a <strong>smart pet camera and automated treat dispenser</strong>, plus a complete mobile app blueprint.</p><span class="more">View project</span></div></a></li>
+        <li class="tile" id="tile-girls-who-code"><a href="#girls-who-code"><div class="thumb"><img src="puffball-drop-cover.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Girls Who Code</h3><p class="meta">Virtual, Summer 2024 &amp; 2025</p><p class="desc">Built <strong>Puffball Drop</strong>, a merge-and-drop puzzle game with 10 original characters, in <strong>JavaScript</strong>, and <strong>mentored 150+ girls</strong> worldwide in coding.</p><span class="more">View project</span></div></a></li>
+        <li class="tile" id="tile-hyperbike"><a href="#hyperbike"><div class="thumb"><img src="hyperbike-render.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Hyperbike</h3><p class="meta">Personal project</p><p class="desc">A motorcycle I <strong>built and rendered myself in Blender</strong>, from the bare frame out to a glossy fairing.</p><span class="more">View project</span></div></a></li>
+        <li class="tile" id="tile-research"><a href="research.html"><div class="thumb fit"><img src="research/four_solver_plots.png" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Capstone research</h3><p class="meta">Friends Academy capstone, Aug 2026 to present</p><p class="desc">How should a computer solve a Rubik's Cube? I compare <strong>BFS, A*, IDA*, and Monte Carlo Tree Search</strong> in Python on the 2x2x2 cube. Presenting at LISEF.</p><span class="more">Read the research</span></div></a></li>
       </ol>
     </section>
 
@@ -452,14 +490,14 @@
       <h3 class="sub-title" id="drawings">Drawings</h3>
       <ol class="grid" id="drawing-grid">
         <!-- Plain copy for search engines and visitors without JavaScript. The script below replaces it, so edit the text there. -->
-        <li class="tile"><a href="#art" data-art="10"><div class="thumb"><img src="images/process-board-i.jpg" alt="Design board for a public smoking bridge: perspective of the bridge with a top view, a low-angle perspective, a side view of the stairs, and people standing under the smoking area" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Process Board I</h3><p class="meta">Pencil, Ink pen, 18 × 24 in, 2026</p><p class="desc">Inspired by the daily smoke at my local bus stop and Japan's kitsuenjo, this drawing explores a public bridge designed to separate smokers and non-smokers.</p></div></a></li>
-        <li class="tile"><a href="#art" data-art="11"><div class="thumb"><img src="images/process-board-ii.jpg" alt="Revision board for the smoking pavilion: plan, entrance perspective, side view with exhaust vents, a perforated ventilated screen with warm air rising to the roof, and an overall view" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Process Board II</h3><p class="meta">Pencil, Ink pen, 18 × 24 in, 2026</p><p class="desc">This revision board illustrates where the smoke goes by integrating carbon capture principles and passive ventilation vents that draw warm air up and away.</p></div></a></li>
-        <li class="tile"><a href="#art" data-art="12"><div class="thumb"><img src="images/the-suds-of-texture.jpg" alt="Pots and pans on a dish rack, seen from above" loading="lazy" decoding="async"></div><div class="tile-text"><h3>The Suds of Texture</h3><p class="meta">Charcoal, 18 × 24 in, 2026</p><p class="desc">I chose charcoal because washing dishes is my least favorite chore.</p></div></a></li>
-        <li class="tile"><a href="#art" data-art="13"><div class="thumb"><img src="images/soft-folds.jpg" alt="Still life of fruit, a vase, and a patterned cloth draped over a cabinet" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Soft Folds</h3><p class="meta">Charcoal, 24 × 20 in, 2026</p><p class="desc">I set up this still life to practice one of the hardest subjects in drawing: drapery.</p></div></a></li>
-        <li class="tile"><a href="#art" data-art="14"><div class="thumb"><img src="images/veiled.jpg" alt="A draped classical statue in front of drafted Greek columns and arches" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Veiled</h3><p class="meta">Charcoal, 24 × 18 in, 2026</p><p class="desc">The challenge in this drawing was drawing cloth that is actually stone.</p></div></a></li>
-        <li class="tile"><a href="#art" data-art="15"><div class="thumb"><img src="images/product-sketches.jpg" alt="Product sketches over construction boxes: earbud case, perfume bottle, sports car" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Product sketches</h3><p class="meta">2026</p><p class="desc">An earbud case, a perfume bottle, and a sports car, each built up over pencil construction boxes.</p></div></a></li>
-        <li class="tile"><a href="#art" data-art="16"><div class="thumb"><img src="images/one-point-perspective-street.jpg" alt="One-point perspective street scene" loading="lazy" decoding="async"></div><div class="tile-text"><h3>One-point perspective street</h3><p class="meta"></p></div></a></li>
-        <li class="tile"><a href="#art" data-art="17"><div class="thumb"><img src="images/form-shading-study.jpg" alt="Three-stage form shading study" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Form shading study</h3><p class="meta"></p></div></a></li>
+        <li class="tile" style="--r:1.354"><a href="#art" data-art="10"><div class="thumb"><img src="images/process-board-i.jpg" alt="Design board for a public smoking bridge: perspective of the bridge with a top view, a low-angle perspective, a side view of the stairs, and people standing under the smoking area" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Process Board I</h3><p class="meta">Pencil, Ink pen, 18 × 24 in, 2026</p><p class="desc">Inspired by the daily smoke at my local bus stop and Japan's kitsuenjo, this drawing explores a public bridge designed to separate smokers and non-smokers.</p></div></a></li>
+        <li class="tile" style="--r:1.349"><a href="#art" data-art="11"><div class="thumb"><img src="images/process-board-ii.jpg" alt="Revision board for the smoking pavilion: plan, entrance perspective, side view with exhaust vents, a perforated ventilated screen with warm air rising to the roof, and an overall view" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Process Board II</h3><p class="meta">Pencil, Ink pen, 18 × 24 in, 2026</p><p class="desc">This revision board illustrates where the smoke goes by integrating carbon capture principles and passive ventilation vents that draw warm air up and away.</p></div></a></li>
+        <li class="tile" style="--r:1.350"><a href="#art" data-art="12"><div class="thumb"><img src="images/the-suds-of-texture.jpg" alt="Pots and pans on a dish rack, seen from above" loading="lazy" decoding="async"></div><div class="tile-text"><h3>The Suds of Texture</h3><p class="meta">Charcoal, 18 × 24 in, 2026</p><p class="desc">I chose charcoal because washing dishes is my least favorite chore.</p></div></a></li>
+        <li class="tile" style="--r:0.835"><a href="#art" data-art="13"><div class="thumb"><img src="images/soft-folds.jpg" alt="Still life of fruit, a vase, and a patterned cloth draped over a cabinet" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Soft Folds</h3><p class="meta">Charcoal, 24 × 20 in, 2026</p><p class="desc">I set up this still life to practice one of the hardest subjects in drawing: drapery.</p></div></a></li>
+        <li class="tile" style="--r:0.748"><a href="#art" data-art="14"><div class="thumb"><img src="images/veiled.jpg" alt="A draped classical statue in front of drafted Greek columns and arches" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Veiled</h3><p class="meta">Charcoal, 24 × 18 in, 2026</p><p class="desc">The challenge in this drawing was drawing cloth that is actually stone.</p></div></a></li>
+        <li class="tile" style="--r:0.789"><a href="#art" data-art="15"><div class="thumb"><img src="images/product-sketches.jpg" alt="Product sketches over construction boxes: earbud case, perfume bottle, sports car" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Product sketches</h3><p class="meta">2026</p><p class="desc">An earbud case, a perfume bottle, and a sports car, each built up over pencil construction boxes.</p></div></a></li>
+        <li class="tile" style="--r:1.031"><a href="#art" data-art="16"><div class="thumb"><img src="images/one-point-perspective-street.jpg" alt="One-point perspective street scene" loading="lazy" decoding="async"></div><div class="tile-text"><h3>One-point perspective street</h3><p class="meta"></p></div></a></li>
+        <li class="tile" style="--r:0.698"><a href="#art" data-art="17"><div class="thumb"><img src="images/form-shading-study.jpg" alt="Three-stage form shading study" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Form shading study</h3><p class="meta"></p></div></a></li>
       </ol>
     </section>
 
@@ -498,15 +536,15 @@
 <footer class="site-foot">
   <div class="wrap">
     <span>© <span id="year">2026</span> Hannah Huang</span>
-    <span><a href="https://fa-inkwell.org/staff_name/hannah-h/" target="_blank" rel="noopener">The Inkwell</a> · <a href="https://morningsunart.com/portfolios/hannah-huang/" target="_blank" rel="noopener">Morning Sun Art</a> · Manhasset, NY</span>
+    <span><a href="https://fa-inkwell.org/staff_name/hannah-h/" target="_blank" rel="noopener">The Inkwell</a><a href="https://morningsunart.com/portfolios/hannah-huang/" target="_blank" rel="noopener">Morning Sun Art</a><span>Manhasset, NY</span></span>
   </div>
 </footer>
 
 <dialog class="lb" id="lb" aria-label="Image viewer">
   <div class="lb-inner">
     <div class="lb-top">
-      <button class="linkbtn" type="button" id="lb-close">← Close</button>
-      <div><span class="count" id="lb-count" aria-live="polite"></span><button class="arrow" type="button" id="lb-prev" aria-label="Previous">←</button><button class="arrow" type="button" id="lb-next" aria-label="Next">→</button></div>
+      <button class="linkbtn" type="button" id="lb-close">Close</button>
+      <div><span class="count" id="lb-count" aria-live="polite"></span><button class="linkbtn" type="button" id="lb-prev">Previous</button><button class="linkbtn" type="button" id="lb-next">Next</button></div>
     </div>
     <div class="lb-stage" id="lb-stage"><img id="lb-img" alt=""></div>
     <div class="lb-bottom"><button class="linkbtn" type="button" id="lb-more" aria-expanded="false">View description</button></div>
@@ -560,7 +598,7 @@
       role: "Pre-College Program, selected from 120 applicants",
       place: "Atlanta, GA",
       date: "Summer 2026",
-      link: { href: "#process", text: "Process record ↓" },
+      link: { href: "#process", text: "Process record" },
       record: true,
       points: [
         "Designed a working prototype of a **four-in-one medicine dispenser**, validated through direct user-research interviews with older adults and caregivers, translating that feedback into a **fully 3D-modeled and animated CAD design** within a **two-week sprint**.",
@@ -622,7 +660,7 @@
         linkedin: "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7526115942771228672?collapsed=1",
         caption: "Spinning around the model in Blender's Shading view, with the material settings for one of the parts open underneath." },
       place: "Personal project",
-      link: { href: "#hyperbike-photos", text: "Renders ↓" },
+      link: { href: "#hyperbike-photos", text: "Renders" },
       media: [
         { src: "hyperbike-render.jpg", tag: "Final", caption: "Final render, front view",
           desc: "This is the finished bike. The glossy fairing sits over a chrome tube frame, and I put copper on the hubs, the brake carriers and the thin pinstripes along the side. You can see the drilled brake rotors through the front wheel." },
@@ -842,7 +880,6 @@
   const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   const url = f => /^(data:|https?:)/.test(f) ? f : encodeURI(f);
   const isVideo = s => /\.(mp4|webm|mov)$|^data:video/i.test(s);
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const exp = id => EXPERIENCE.find(e => e.id === id);
   const firstSentences = (s, n = 1) => (String(s || "").match(/[^.!?]+[.!?]+/g) || [s || ""]).slice(0, n).join("").trim();
 
@@ -853,7 +890,7 @@
       thumb: MEDIPOD.stages[5].shots[1].src,
       slides: [MEDIPOD.stages[4].shots[0], MEDIPOD.stages[5].shots[0], MEDIPOD.stages[5].shots[1], MEDIPOD.stages[4].shots[2]],
       after: () => `<section id="process"><h2>Process record</h2><p>Every stage of the design, from the first boards to the animated model. Select a picture to see it up close.</p>
-        ${MEDIPOD.stages.map((s, k) => `<div class="stage"><h3>${k + 1}. ${esc(s.title)}</h3><p>${rich(s.note)}</p>${pics(s.shots, s.shots.length > 2)}</div>`).join("")}</section>`
+        ${MEDIPOD.stages.map((s, k) => `<div class="stage"><h3>${esc(s.title)}</h3><p>${rich(s.note)}</p>${pics(s.shots, s.shots.length > 2)}</div>`).join("")}</section>`
     },
     "cooper-union": {
       desc: "Co-led a 4-person team to design and fabricate a **gyroscope-stabilized cup holder** that keeps its balance under motion.",
@@ -893,7 +930,7 @@
   // One list drives the grid, the project pages, and previous / next.
   const PROJECTS = [
     {
-      id: "medi-pod", title: "Medi-Pod", kick: "Independent project · Jun to Nov 2026 · Queens, NY",
+      id: "medi-pod", title: "Medi-Pod", kick: "Independent project, Jun to Nov 2026, Queens, NY",
       sub: "A 4-in-1 medicine dispenser for elderly users with memory loss.",
       desc: "A medicine dispenser for older adults with memory loss, revised in CAD after testing with **55 elders and caregivers**.",
       thumb: MEDIPOD.cad[0].src,
@@ -902,13 +939,13 @@
       body: () => document.getElementById("tpl-medi").innerHTML
     },
     ...EXPERIENCE.map(e => ({
-      id: e.id, title: e.short || e.org, org: e.org, kick: [e.place, e.date].filter(Boolean).join(" · "),
+      id: e.id, title: e.short || e.org, org: e.org, kick: [e.place, e.date].filter(Boolean).join(", "),
       sub: e.role, points: e.points,
       side: Object.fromEntries(Object.entries({ Program: e.short ? e.org : "", Role: e.role, Where: e.place, When: e.date, Tools: e.tools }).filter(([, v]) => v)),
       ...EXTRA[e.id]
     })),
     {
-      id: "research", title: "Capstone research", kick: "Friends Academy capstone · Aug 2026 to present",
+      id: "research", title: "Capstone research", kick: "Friends Academy capstone, Aug 2026 to present",
       desc: "How should a computer solve a Rubik's Cube? I compare **BFS, A*, IDA*, and Monte Carlo Tree Search** in Python on the 2x2x2 cube. Presenting at LISEF.",
       thumb: "research/four_solver_plots.png", fit: true, href: "research.html"
     }
@@ -918,14 +955,13 @@
   // ---------- Grid ----------
   const thumbHTML = p => p.thumb
     ? `<div class="thumb${p.fit ? " fit" : ""}">${isVideo(p.thumb) ? `<video src="${url(p.thumb)}" muted playsinline preload="metadata"></video>` : `<img src="${url(p.thumb)}" alt=""${p.thumb.startsWith("data:") ? "" : ' loading="lazy"'} decoding="async">`}</div>`
-    : `<div class="thumb type"><b>${esc(p.org || p.title)}</b><span>${esc((p.side && p.side.Tools || "").split(", ").join(" · "))}</span></div>`;
-  PROJECTS.forEach((p, i) => p.n = String(i + 1).padStart(2, "0"));
+    : "";
   document.getElementById("work-grid").innerHTML = PROJECTS.map(p => `
-    <li class="tile" id="tile-${esc(p.id)}">
+    <li class="tile${p.thumb ? "" : " plain"}" id="tile-${esc(p.id)}">
       <a href="${p.href ? esc(p.href) : "#" + esc(p.id)}">
         ${thumbHTML(p)}
         <div class="tile-text">
-          <div class="tile-top"><span class="tile-num">${p.n}</span><h3>${esc(p.title)}</h3></div>
+          <h3>${esc(p.title)}</h3>
           <p class="meta">${esc(p.kick)}</p>
           <p class="desc">${rich(p.desc)}</p>
           <span class="more">${p.href ? "Read the research" : "View project"}</span>
@@ -937,7 +973,7 @@
   const ART_ALL = [...ART.paintings.map(a => ({ ...a, kind: "Painting" })), ...ART.drawings.map(a => ({ ...a, kind: "Drawing" }))];
   const artMeta = a => [a.medium, a.size, a.year].filter(Boolean).join(", ");
   const artTile = (a, i) => `
-    <li class="tile">
+    <li class="tile" style="--r:${(a.w / a.h).toFixed(3)}">
       <a href="#art" data-art="${i}">
         <div class="thumb"><img src="${url(a.src)}" alt="${esc(a.alt || a.title)}"${a.src.startsWith("data:") ? "" : ' loading="lazy"'} decoding="async"></div>
         <div class="tile-text">
@@ -983,7 +1019,7 @@
 
   // ---------- Project pages ----------
   const media = (m, cls = "") => isVideo(m.src)
-    ? `<video src="${url(m.src)}"${m.poster ? ` poster="${url(m.poster)}"` : ""} ${calm ? "controls" : "autoplay loop"} muted playsinline preload="metadata" aria-label="${esc(m.caption)}"></video>`
+    ? `<video src="${url(m.src)}"${m.poster ? ` poster="${url(m.poster)}"` : ""} controls loop muted playsinline preload="metadata" aria-label="${esc(m.caption)}"></video>`
     : `<img src="${url(m.src)}" alt="${esc(m.caption)}" decoding="async"${cls}>`;
 
   function slideshow(slides) {
@@ -1025,21 +1061,21 @@
     body.innerHTML = `
       <div class="pv${slides.length ? "" : " open"}">
         <div class="pv-top">
-          <a href="#work" data-home data-back>← All work</a>
-          <p class="pv-title" style="margin:0"><span>${esc(p.n)}</span>${esc(p.title)}</p>
-          <div class="pv-ctrl">${p.play ? `<a class="play-btn" href="${esc(p.play)}">▶ Play the game</a>` : ""}${slides.length > 1 ? `<span class="count" data-count></span><button class="arrow" type="button" data-prev aria-label="Previous picture">←</button><button class="arrow" type="button" data-next aria-label="Next picture">→</button>` : ""}</div>
+          <a href="#work" data-home data-back>All work</a>
+          <p class="pv-title" style="margin:0">${esc(p.title)}</p>
+          <div class="pv-ctrl">${p.play ? `<a class="btn solid" href="${esc(p.play)}">Play the game</a>` : ""}${slides.length > 1 ? `<span class="count" data-count></span><button class="linkbtn" type="button" data-prev aria-label="Previous picture">Previous</button><button class="linkbtn" type="button" data-next aria-label="Next picture">Next</button>` : ""}</div>
         </div>
-        <div class="pv-stage" data-stage>${slides.length ? "" : `<div class="pv-type"><b>${esc(p.org || p.title)}</b><span>${esc((p.side && p.side.Tools || "").split(", ").join(" · "))}</span></div>`}</div>
+        <div class="pv-stage" data-stage>${slides.length ? "" : `<div class="pv-type"><b>${esc(p.org || p.title)}</b><span>${esc((p.side && p.side.Tools || ""))}</span></div>`}</div>
         <div class="pv-bottom">
           <button class="linkbtn" type="button" data-desc aria-expanded="${slides.length ? "false" : "true"}">${slides.length ? "View description" : "Hide description"}</button>
-          <span class="pv-proj"><a href="${esc(link(prev))}">← ${esc(prev.title)}</a><a href="${esc(link(next))}">${esc(next.title)} →</a></span>
+          <span class="pv-proj"><span>Other projects</span><a href="${esc(link(prev))}">${esc(prev.title)}</a><a href="${esc(link(next))}">${esc(next.title)}</a></span>
         </div>
         <div class="pv-panel" data-panel>
           <div class="pv-top-row">
             <header class="p-head">
-              <p class="kick">${esc(p.n)} · ${esc(p.kick)}</p>
               <h1>${esc(p.org && p.org !== p.title ? p.org : p.title)}</h1>
               <p class="sub">${esc(p.sub || "")}</p>
+              <p class="kick">${esc(p.kick)}</p>
             </header>
             ${slides.length ? `<p class="pv-cap" data-cap></p>` : ""}
           </div>
@@ -1103,7 +1139,7 @@
       renderProject(p);
       home.hidden = true; proj.hidden = false;
       document.documentElement.style.overflow = "hidden";
-      document.title = `${p.title} · Hannah Huang`;
+      document.title = `${p.title} | Hannah Huang`;
       window.scrollTo(0, 0);
       return;
     }
@@ -1132,11 +1168,11 @@
     const lbList = ART_ALL.map(x => ({ src: x.src, title: x.title, meta: artMeta(x), desc: x.desc, alt: x.alt }));
     const caption = (el, a) => { el.innerHTML = `${esc(a.title)}<span>${esc(artMeta(a))}</span>`; };
 
-    // Paintings: a diagonal stream of tilted cards that flows in at the top left and exits at the bottom right.
+    // Paintings: a diagonal stream of tilted cards. It moves only when someone drags it or presses a button.
     const sHost = document.getElementById("paint-stream");
     if (sHost) {
       sHost.innerHTML = `<div class="stream" aria-label="Paintings. Drag to browse, select one to see it full screen."><div class="stream-ring"></div></div>
-        <div class="show-line"><p class="t" data-t></p><p class="h">Drag to browse. Select a painting to see it full screen.</p></div>`;
+        <div class="show-line"><p class="t" data-t></p><p class="h"><button class="linkbtn" type="button" data-prev aria-label="Previous painting">Previous</button><button class="linkbtn" type="button" data-next aria-label="Next painting">Next</button></p></div>`;
       const stage = sHost.querySelector(".stream"), ring = sHost.querySelector(".stream-ring"), tEl = sHost.querySelector("[data-t]");
       const items = ART.paintings, N = items.length;
       const cards = items.map((a, i) => {
@@ -1145,12 +1181,11 @@
         el.innerHTML = `<img src="${url(a.src)}" alt="" draggable="false" decoding="async"><span class="sr">${esc(a.title)}</span>`;
         ring.appendChild(el); return { el, last: "" };
       });
-      let off = 0, target = 0, vel = 0, hover = false, drag = null, moved = 0, onScreen = false, lastT = performance.now(), front = -1;
+      let off = 0, target = 0, vel = 0, drag = null, moved = 0, onScreen = false, lastT = performance.now(), front = -1;
       const wrap = p => ((p % N) + N + N / 2) % N - N / 2;
       function tick(now) {
         const dt = Math.min(64, now - lastT); lastT = now;
         if (onScreen && !document.getElementById("home").hidden) {
-          if (!drag && !hover) target += dt / 3200;       // one painting about every 3 seconds
           vel += (target - off) * .02 * (dt / 16.7); vel *= Math.pow(.8, dt / 16.7); off += vel * (dt / 16.7);
           const cw = parseFloat(getComputedStyle(stage).getPropertyValue("--cw")) || 300;
           let best = 9, bi = 0;
@@ -1174,8 +1209,6 @@
         requestAnimationFrame(tick);
       }
       new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(stage);
-      stage.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hover = true; });
-      stage.addEventListener("pointerleave", () => { hover = false; });
       stage.addEventListener("pointerdown", e => { if (e.button === 0) { drag = { x: e.clientX, t: target }; moved = 0; } });
       addEventListener("pointermove", e => {
         if (!drag) return;
@@ -1190,348 +1223,37 @@
         const el = e.target.closest(".stream-card");
         if (el) openLB(lbList, +el.dataset.i);
       });
+      sHost.querySelector("[data-prev]").onclick = () => { target = Math.round(target) - 1; };
+      sHost.querySelector("[data-next]").onclick = () => { target = Math.round(target) + 1; };
       caption(tEl, items[0]);
       requestAnimationFrame(tick);
     }
 
   })();
 
-  // ---------- Scroll-in ----------
+  // ---------- Hero light ----------
+  // The one thing on the page that moves by itself: the key light comes up, then drifts slowly across
+  // the name and the bike. It follows the mouse when there is one. Hannah wants it to play for every visitor.
   (() => {
-    const els = [...document.querySelectorAll(".grid .tile, .sec-head, .sub-title, .about, .contact-line")];
-    els.forEach(el => {
-      el.classList.add("rise");
-      const sib = el.classList.contains("tile") ? [...el.parentNode.children].indexOf(el) % 3 : 0;
-      el.style.setProperty("--d", (sib * .09) + "s");
-    });
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
-    els.forEach(el => io.observe(el));
-  })();
-
-  // ---------- Ring hero ----------
-  // The loader and the hero are one scene. Every card has a resting angle on a cylinder, and
-  // reelPose() turns that angle into a position. formation (0 to 1) deals the cards around a small
-  // tilted ring while the pictures load; expansion (0 to 1) opens that ring into the carousel.
-  const RING = (() => {
-    const SLOTS = 16, DEAL = 0.3;
-    const START = { radius: 300, perspective: 1300, tilt: -22, roll: -20, scale: .6 };
-    const END = { radius: 1800, perspective: 450, scale: 3.6, maxAngle: 80 };
-    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-    const angleOf = (slot, angle) => ((slot * 360 / SLOTS + angle + 180) % 360 + 360) % 360 - 180;
-    const scene = e => ({
-      radius: START.radius + (END.radius - START.radius) * e,
-      perspective: START.perspective + (END.perspective - START.perspective) * e,
-      tilt: START.tilt * (1 - e),
-      roll: START.roll * (1 - e),
-      scale: START.scale + (END.scale - START.scale) * e * e,
-      // Past this angle a card is edge-on to a camera inside the ring, so it is hidden.
-      maxAngle: 180 - (180 - END.maxAngle) * e
-    });
-    // 0 degrees is the far centre of the ring, plus or minus 180 is the card nearest the camera.
-    // Undealt cards wait at the front (-180) and swing out to their real angle in turn.
-    function pose(angle, formation, sc) {
-      const around = ((angle + 180) % 360 + 360) % 360;
-      const order = around / 360;
-      const t = clamp((formation - order * (1 - DEAL)) / DEAL);
-      const dealt = 1 - (1 - t) ** 3;
-      const placed = -180 + around * dealt;
-      const r = placed * Math.PI / 180;
-      const radius = sc.radius - (1 - dealt) * order * 24;
-      const z = -Math.cos(r) * radius;
-      return { x: -Math.sin(r) * radius, y: 0, z, yaw: placed, scale: sc.scale, appear: Math.min(1, t * 2.5), behindCamera: z > sc.perspective * .55 || Math.abs(placed) > sc.maxAngle };
-    }
-    return { SLOTS, DEAL, START, END, clamp, angleOf, scene, pose };
-  })();
-
-  (() => {
-    const hero = document.querySelector(".ring-hero");
+    const hero = document.querySelector(".hero");
     if (!hero) return;
-    const stage = hero.querySelector(".ring-stage"), ringEl = hero.querySelector(".ring");
-    const capEl = hero.querySelector(".ring-cap");
-    const root = document.documentElement;
-    const { SLOTS, clamp, angleOf, scene, pose } = RING;
-
-    // What the ring shows: project pictures and paintings, alternating. 16 cards can show any number.
-    const projItems = PROJECTS.filter(p => p.thumb && !isVideo(p.thumb))
-      .map(p => ({ src: p.thumb, fit: p.fit, title: p.title, meta: p.kick, href: p.href || "#" + p.id }));
-    const clip = exp("hyperbike")?.clip;
-    if (clip && clip.src) projItems.splice(4, 0, { video: clip.src, src: clip.poster, title: "Hyperbike in Blender", meta: "Personal project", href: "#hyperbike" });
-    const artItems = ART_ALL.map((a, i) => ({ src: a.src, title: a.title, meta: artMeta(a), art: i, alt: a.alt }));
-    const ITEMS = [];
-    const per = Math.max(1, Math.round(artItems.length / Math.max(1, projItems.length)));
-    for (let p = 0, a = 0; p < projItems.length || a < artItems.length;) {
-      if (p < projItems.length) ITEMS.push(projItems[p++]);
-      for (let k = 0; k < per && a < artItems.length; k++) ITEMS.push(artItems[a++]);
-    }
-    const N = ITEMS.length;
-    const artList = ART_ALL.map(x => ({ src: x.src, title: x.title, meta: artMeta(x), desc: x.desc, alt: x.alt }));
-
-    // ---------- Cards ----------
-    const cards = [];
-    function fill(card, idx) {
-      const it = ITEMS[((idx % N) + N) % N];
-      card.item = idx;
-      const el = card.el;
-      el.href = it.href || "#art";
-      el.className = "ring-card" + (it.fit ? " fit" : "");
-      if (it.art != null) el.dataset.ringArt = it.art; else delete el.dataset.ringArt;
-      el.innerHTML = it.video
-        ? `<video src="${url(it.video)}" poster="${url(it.src)}" muted loop playsinline preload="metadata"></video>`
-        : `<img src="${url(it.src)}" alt="" draggable="false" decoding="async">`;
-      el.insertAdjacentHTML("beforeend", `<span class="sr">${esc(it.title)}${it.meta ? ", " + esc(it.meta) : ""}</span>`);
-      card.video = el.querySelector("video");
-      card.playing = false;
-      card.it = it;
-    }
-    for (let s = 0; s < SLOTS; s++) {
-      const el = document.createElement("a");
-      el.draggable = false;
-      el.dataset.slot = s;
-      const card = { el, slot: s, item: -1, last: {} };
-      fill(card, s - SLOTS * Math.floor((s * 360 / SLOTS + 180) / 360));
-      ringEl.appendChild(el);
-      cards.push(card);
-    }
-
-    // ---------- State ----------
-    // Hannah wants the entrance and spin to play for every visitor, including ones with Reduce Motion on.
-    // Escape, Tab, and the Skip intro button still end it.
-    const reduce = false;
-    const deep = location.hash && location.hash !== "#top";
-    const intro = !reduce && !deep;
-    let formation = intro ? 0 : 1, expansion = intro ? 0 : 1;
-    let angle = 0, target = 0, vel = 0;
-    let dragging = false, hovering = null, pointer = null, frame = 0;
-
-    // Write a style only when its value changed.
-    const written = new Map();
-    const write = (key, value, apply) => { if (written.get(key) === value) return; written.set(key, value); apply(value); };
-
-    // Header height sets the hero height.
-    const head = document.querySelector(".site-head");
-    const setHead = () => write("head-h", head.offsetHeight + "px", v => root.style.setProperty("--head-h", v));
-    setHead(); addEventListener("resize", setHead);
-
-    function render() {
-      const sc = scene(expansion);
-      // Shared values live on the ring, not on each card.
-      write("rp", sc.perspective.toFixed(1), v => stage.style.setProperty("--rp", v));
-      write("rt", sc.tilt.toFixed(2), v => ringEl.style.setProperty("--rt", v));
-      write("rr", sc.roll.toFixed(2), v => ringEl.style.setProperty("--rr", v));
-      // Small anchor: as the tilt flattens, keep the ring's middle on one smooth path.
-      write("ry", (-40 * (1 - expansion) * (1 - expansion)).toFixed(1), v => ringEl.style.setProperty("--ry", v));
-      let front = null, frontA = 999;
-      for (const c of cards) {
-        const a = angleOf(c.slot, angle);
-        // Recycle on the back of the cylinder: a card that has wrapped past the camera takes the next item.
-        const wraps = Math.floor((c.slot * 360 / SLOTS + angle + 180) / 360);
-        const want = c.slot - wraps * SLOTS;
-        const p = pose(a, formation, sc);
-        const fade = p.behindCamera ? 0 : Math.min(clamp((sc.perspective * .55 - p.z) / (sc.perspective * .15)), clamp((sc.maxAngle - Math.abs(p.yaw)) / 8));
-        const op = p.appear * fade;
-        if (want !== c.item && (op === 0 || Math.abs(a) > 150)) fill(c, want);
-        const tf = `translate3d(${p.x.toFixed(1)}px,0,${p.z.toFixed(1)}px) rotateY(${p.yaw.toFixed(2)}deg) scale(${p.scale.toFixed(3)})`;
-        if (c.last.tf !== tf) { c.last.tf = tf; c.el.style.transform = tf; }
-        const o = op.toFixed(3);
-        if (c.last.o !== o) {
-          c.last.o = o; c.el.style.opacity = o;
-          const hide = op < .02;
-          c.el.style.visibility = hide ? "hidden" : "";
-          c.el.tabIndex = hide ? -1 : 0;
-        }
-        if (op > .5 && Math.abs(a) < frontA) { frontA = Math.abs(a); front = c; }
-        // Only cards facing the camera play video.
-        if (c.video) {
-          const play = expansion > .9 && Math.abs(a) < 78 && op > .5;
-          if (play !== c.playing) { c.playing = play; play ? c.video.play().catch(() => {}) : c.video.pause(); }
-        }
-      }
-      const show = hovering || front;
-      if (show && expansion > .5) write("cap", show.it.title + "|" + show.it.meta, () => {
-        capEl.textContent = [show.it.title, show.it.meta].filter(Boolean).join(", ") + ". Drag to turn.";
-      });
-    }
-
-    // ---------- Loop ----------
-    let lastT = performance.now();
-    function tick(now) {
-      const dt = Math.min(64, now - lastT); lastT = now;
-      frame++;
-      if (!home.hidden && onScreen) {
-        // Hover hit-test every third frame, before this frame's writes.
-        if (pointer && frame % 3 === 0 && !dragging) {
-          const hit = document.elementFromPoint(pointer.x, pointer.y);
-          const el = hit && hit.closest && hit.closest(".ring-card");
-          hovering = el ? cards[+el.dataset.slot] : null;
-        }
-        if (!dragging && !hovering && !reduce) target += dt * .004; // about 4 degrees a second
-        // The visible angle follows the target through a spring, so it never snaps.
-        vel += (target - angle) * .012 * (dt / 16.7);
-        vel *= Math.pow(.82, dt / 16.7);
-        angle += vel * (dt / 16.7);
-        render();
+    let light = 8, aim = null, seen = true, t0 = null, last = 0;
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(hero);
+    hero.addEventListener("pointermove", e => { if (e.pointerType === "mouse") aim = e.clientX / innerWidth * 100; });
+    hero.addEventListener("pointerleave", () => { aim = null; });
+    hero.style.setProperty("--on", 0);
+    requestAnimationFrame(function tick(now) {
+      if (t0 === null) t0 = last = now;
+      const dt = Math.min(64, now - last); last = now;
+      if (seen && !home.hidden) {
+        const on = Math.min(1, (now - t0) / 1500);
+        const goal = aim ?? 34 - 26 * Math.cos((now - t0) / 4200);
+        light += (goal - light) * (1 - Math.pow(.96, dt / 16.7));
+        hero.style.setProperty("--lx", light.toFixed(2));
+        hero.style.setProperty("--on", (1 - (1 - on) ** 3).toFixed(3));
       }
       requestAnimationFrame(tick);
-    }
-    let onScreen = true;
-    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(hero);
-
-    // ---------- Drag, swipe, wheel ----------
-    let down = null, moved = 0;
-    stage.addEventListener("pointerdown", e => {
-      if (e.button !== 0 || root.classList.contains("ring-lock")) return;
-      down = { x: e.clientX, y: e.clientY, t: target }; moved = 0;
     });
-    addEventListener("pointermove", e => {
-      pointer = e.pointerType === "mouse" ? { x: e.clientX, y: e.clientY } : null;
-      if (!down) return;
-      const dx = e.clientX - down.x, dy = e.clientY - down.y;
-      if (!dragging && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) { dragging = true; stage.classList.add("dragging"); }
-      if (dragging) { moved = Math.abs(dx); target = down.t - dx * (360 / Math.max(900, innerWidth * 1.6)); }
-    });
-    const up = () => { down = null; if (dragging) { dragging = false; stage.classList.remove("dragging"); } };
-    addEventListener("pointerup", up); addEventListener("pointercancel", up);
-    stage.addEventListener("pointerleave", () => { pointer = null; hovering = null; });
-    // Sideways wheel or trackpad turns the ring; up and down still scroll the page.
-    stage.addEventListener("wheel", e => {
-      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
-      if (!d) return;
-      e.preventDefault(); target += d * .06;
-    }, { passive: false });
-    stage.addEventListener("click", e => {
-      const el = e.target.closest(".ring-card");
-      if (moved > 6) { e.preventDefault(); moved = 0; return; }
-      if (el && el.dataset.ringArt != null) { e.preventDefault(); openLB(artList, +el.dataset.ringArt); }
-    }, true);
-    // Keyboard: focusing a card turns it to the front.
-    stage.addEventListener("focusin", e => {
-      const el = e.target.closest(".ring-card");
-      if (!el) return;
-      const a = angleOf(+el.dataset.slot, angle);
-      target = angle - a;
-    });
-
-    // ---------- Entrance ----------
-    if (!intro) { requestAnimationFrame(tick); return; }
-    root.classList.add("ring-intro", "ring-lock", "ring-white");
-    scrollTo(0, 0);
-
-    const loader = document.createElement("div");
-    loader.className = "loader";
-    loader.innerHTML = `
-      <p class="loader-brand" aria-hidden="true">Hannah Huang</p>
-      <div class="loader-ui">
-        <div class="loader-left">
-          <p class="loader-cap" aria-live="polite">Loading Hannah's work</p>
-          <button class="btn" type="button">Skip intro</button>
-        </div>
-        <div class="counter" aria-hidden="true">${[0, 1, 2].map(() => `<span class="col"><span class="strip">${"0123456789".split("").map(d => `<span>${d}</span>`).join("")}</span></span>`).join("")}<span class="pct">%</span></div>
-      </div>`;
-    document.body.appendChild(loader);
-    const brand = loader.querySelector(".loader-brand");
-    const cols = [...loader.querySelectorAll(".counter .col")];
-    const capL = loader.querySelector(".loader-cap");
-
-    let formed = false, revealed = false, finished = false;
-    // Real progress: the pictures on the first 16 cards, plus the fonts.
-    const media = cards.map(c => c.el.querySelector("img") || c.video);
-    let loaded = 0; const total = media.length + 1;
-    const bump = () => { loaded++; tryReveal(); };
-    document.fonts.ready.then(bump, bump);
-    media.forEach(m => {
-      if (m.tagName === "VIDEO") { if (m.readyState >= 2) bump(); else { m.addEventListener("loadeddata", bump, { once: true }); m.addEventListener("error", bump, { once: true }); } return; }
-      if (m.complete && m.naturalWidth) bump();
-      else m.decode().then(bump, bump);
-    });
-    const safety = setTimeout(() => { loaded = total; tryReveal(); }, 9000);
-
-    // Counter: each digit is a column that rolls. It never runs ahead of what has loaded.
-    let shown = -1, lastSet = 0;
-    function setCounter(v, force) {
-      const now = performance.now();
-      if (v === shown || (!force && now - lastSet < 260)) return;
-      shown = v; lastSet = now;
-      const s = String(v).padStart(3, "0");
-      cols.forEach((c, i) => {
-        c.firstElementChild.style.transform = `translateY(${-1.15 * +s[i]}em)`;
-      });
-    }
-    setCounter(0);
-
-    // Scrambled caption
-    const word = "Loading Hannah's work", glyphs = "abcdefghijklmnopqrstuvwxyz";
-    let scr = 0;
-    const scramble = setInterval(() => {
-      scr++;
-      capL.textContent = word.split("").map((ch, i) => ch === " " || i < scr / 2 ? ch : glyphs[Math.random() * 26 | 0]).join("");
-      if (scr > word.length * 2 + 4) scr = 0;
-    }, 55);
-
-    // Small tween helper (cubic-bezier easing)
-    function bezier(x1, y1, x2, y2) {
-      const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
-      const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t, dx = t => (3 * ax * t + 2 * bx) * t + cx;
-      return x => { let t = x; for (let i = 0; i < 6; i++) { const d = dx(t); if (Math.abs(d) < 1e-6) break; t -= (sx(t) - x) / d; } return sy(clamp(t)); };
-    }
-    const running = new Set();
-    function tween(dur, ease, step, done) {
-      const t0 = performance.now(), job = { stop: false };
-      running.add(job);
-      const go = now => {
-        if (job.stop) return;
-        const k = clamp((now - t0) / dur);
-        step(ease(k));
-        if (k < 1) requestAnimationFrame(go); else { running.delete(job); done && done(); }
-      };
-      requestAnimationFrame(go);
-      return job;
-    }
-
-    tween(2600, k => k, k => { formation = k; setCounter(Math.floor(100 * Math.min(k, loaded / total))); }, () => { formed = true; tryReveal(); });
-
-    function tryReveal() {
-      if (!formed || revealed || finished) return;
-      setCounter(Math.floor(100 * loaded / total), true);
-      if (loaded < total) return;
-      revealed = true;
-      clearTimeout(safety); clearInterval(scramble);
-      capL.textContent = word;
-      loader.classList.add("out");
-      root.classList.remove("ring-white");
-      // The brand word flies into the header wordmark: measure the real target.
-      const from = brand.getBoundingClientRect(), to = document.querySelector(".site-head .mark").getBoundingClientRect();
-      const s = to.height / from.height, ddx = to.left - from.left, ddy = to.top - from.top;
-      const strong = bezier(.5, 0, .15, 1);
-      tween(1000, bezier(.6, 0, .2, 1), k => { brand.style.transform = `translate(${ddx * k}px, ${ddy * k}px) scale(${1 + (s - 1) * k})`; });
-      tween(1900, strong, k => { expansion = k; }, finish);
-      // Header and caption start while the ring is still opening.
-      tween(1050, k => k, () => {}, showChrome);
-    }
-    function showChrome() {
-      root.classList.remove("ring-intro");
-      hero.style.zIndex = "";
-      brand.remove();
-    }
-    function finish() {
-      if (finished) return;
-      finished = true;
-      running.forEach(j => j.stop = true); running.clear();
-      clearTimeout(safety); clearInterval(scramble);
-      formation = 1; expansion = 1;
-      showChrome();
-      root.classList.remove("ring-lock", "ring-white");
-      loader.remove();
-      removeEventListener("keydown", onKey, true);
-    }
-    // Escape, Tab, and the skip button end the entrance at once.
-    function onKey(e) { if (e.key === "Escape" || e.key === "Tab") { finish(); } }
-    addEventListener("keydown", onKey, true);
-    loader.querySelector("button").addEventListener("click", finish);
-    // Scrolling does nothing while it plays.
-    addEventListener("wheel", e => { if (root.classList.contains("ring-lock")) e.preventDefault(); }, { passive: false });
-    addEventListener("touchmove", e => { if (root.classList.contains("ring-lock")) e.preventDefault(); }, { passive: false });
-
-    requestAnimationFrame(tick);
   })();
 </script>
 
