@@ -98,7 +98,7 @@ class Game {
         this.world.add(merged);
         this.biggestTier = Math.max(this.biggestTier, nextType.tier);
         points = this.score.addMerge(nextType.points);
-        this.particles.emitMerge(x, y, nextType.radius, nextType.shade, points);
+        this.particles.emitMerge(x, y, nextType.radius, 'black', points);
         if (nextType.hero) {
           this.heroesMade++;
           this.particles.emitHero(x, y, this.layout.box.w / 2, this.layout.box.h * 0.35);
@@ -107,7 +107,7 @@ class Game {
       } else {
         // Two heroes team up: they fly off for a jackpot and free up space.
         points = this.score.addMerge(a.type.points * 4);
-        this.particles.emitMerge(x, y, a.radius * 1.5, a.type.shade, points);
+        this.particles.emitMerge(x, y, a.radius * 1.5, 'black', points);
       }
       this.sound.merge(tier + 1);
     }
