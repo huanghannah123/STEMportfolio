@@ -93,7 +93,7 @@ export async function mount(canvas) {
   const mat = (color, roughness = .55, more = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness: 0, ...more });
   const M = {
     white: mat(0xf3f4f6), tray: mat(0xb9c3d8), navy: mat(0x131c55, .45), grey: mat(0x858b99, .45), dark: mat(0x1b1d25, .4),
-    divider: mat(0xc9cfe0, .5), grip: mat(0xc3c8d0, .7), inside: mat(0xb4b9c4, .8), gold: mat(0xd79a2b, .3, { metalness: .7 }),
+    divider: mat(0xc9cfe0, .5), grip: mat(0xc3c8d0, .7), inside: mat(0x97a1b6, .8), gold: mat(0xd79a2b, .3, { metalness: .7 }),
     red: mat(0xe8684a, .35), blue: mat(0x9ccdf0, .35), pill: mat(0xffffff, .4),
     lid: new THREE.MeshPhysicalMaterial({ color: 0x8fc8f2, roughness: .1, transparent: true, opacity: .36, side: THREE.DoubleSide, depthWrite: false, clearcoat: 1 }),
   };
@@ -128,15 +128,23 @@ export async function mount(canvas) {
 
   // The 3 pods
   const full = roundRect(60, 64, 10);
-  // The same outline with a slot cut in the front for the drawer. y = -32 is the front once it stands up.
+  // The body is a hollow shell, 2 mm thick
+  const shell = roundRect(60, 64, 10); shell.holes.push(roundRect(56, 60, 8, new THREE.Path()));
+  // The bottom part of the shell has a gap in the front for the drawer. y = -32 is the front once it stands up.
   const notch = new THREE.Shape();
   notch.moveTo(23.4, -31.4);
   notch.absarc(20, -22, 10, -1.22, 0, false); notch.lineTo(30, 22); notch.absarc(20, 22, 10, 0, Math.PI / 2, false);
   notch.lineTo(-20, 32); notch.absarc(-20, 22, 10, Math.PI / 2, Math.PI, false); notch.lineTo(-30, -22);
-  notch.absarc(-20, -22, 10, Math.PI, Math.PI + 1.92, false);
-  notch.lineTo(-23.4, 3); notch.lineTo(23.4, 3); notch.lineTo(23.4, -31.4);
+  notch.absarc(-20, -22, 10, Math.PI, Math.PI + 1.22, false);
+  notch.lineTo(-23.4, -29.3); notch.absarc(-20, -22, 8, Math.PI + 1.22, Math.PI, true); notch.lineTo(-28, 22);
+  notch.absarc(-20, 22, 8, Math.PI, Math.PI / 2, true); notch.lineTo(20, 30); notch.absarc(20, 22, 8, Math.PI / 2, 0, true);
+  notch.lineTo(28, -22); notch.absarc(20, -22, 8, 0, -1.22, true); notch.lineTo(23.4, -31.4);
+  // The floor under the pills, with one opening for each of the 4 compartments
+  const deck = roundRect(56, 60, 8), DOOR = 13, SPOTS = [[-13, -13], [13, -13], [-13, 13], [13, 13]];
+  SPOTS.forEach(([x, z]) => deck.holes.push(new THREE.Path().setFromPoints([[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([a, b]) => new THREE.Vector2(x + a * DOOR / 2, -z + b * DOOR / 2)))));
   const G = {
-    low: thick(full, 5, { up: true }), mid: thick(notch, 16.5, { up: true }), high: thick(full, 74.5, { up: true }),
+    low: thick(full, 5, { up: true }), mid: thick(notch, 16.5, { up: true }), high: thick(shell, 74.5, { up: true }), deck: thick(deck, 1.6, { up: true }),
+    door: new THREE.BoxGeometry(DOOR - .5, 1.4, DOOR - .5).translate((DOOR - .5) / 2, 0, 0), ramp: new THREE.BoxGeometry(55.6, 1.4, 52),
     grip: thick(roundRect(22, 56, 11), .5), lid: lidShape(58, 62, 30, 10, 14),
     wallA: new THREE.BoxGeometry(52, 17, 1.4), wallB: new THREE.BoxGeometry(1.4, 17, 54),
     label: thick(roundRect(50, 14, 4), 1.8, { bevel: .4 }), button: thick(roundRect(44, 20, 8), 4.6, { bevel: 1 }),
@@ -145,22 +153,27 @@ export async function mount(canvas) {
   const front = thick(roundRect(45.6, 15.4, 2.5), 2, { bevel: .4 });
   const pods = ["Morning", "Noon", "Night"].map((name, i) => {
     const pod = new THREE.Group(); pod.position.set(BAYS[i + 1], FLOOR, BAY_Z); root.add(pod);
-    put(pod, G.low, M.white); put(pod, G.mid, M.white, 0, 5, 0); put(pod, G.high, M.white, 0, 21.5, 0);
-    [1, -1].forEach(s => { const g = put(pod, G.grip, M.grip, s * 29.7, 50, 0, false); g.rotation.y = s * Math.PI / 2; });
+    // Morning gets its own copies of the materials so it can turn see-through
+    const see = i === 0 ? { white: M.white.clone(), grip: M.grip.clone(), dark: M.dark.clone(), grey: M.grey.clone() } : M;
+    const body = [put(pod, G.low, M.white), put(pod, G.mid, see.white, 0, 5, 0), put(pod, G.high, see.white, 0, 21.5, 0)];
+    [1, -1].forEach(s => { const g = put(pod, G.grip, see.grip, s * 29.7, 50, 0, false); g.rotation.y = s * Math.PI / 2; });
+    put(pod, G.deck, M.white, 0, 94.2, 0);
+    // Each door is hinged on the side near the outside wall and swings down
+    const doors = SPOTS.map(([x, z]) => { const h = new THREE.Group(), o = Math.sign(x); h.position.set(x + o * (DOOR - .5) / 2, 95, z); h.scale.x = -o; pod.add(h); put(h, G.door, M.divider); return h; });
+    const ramp = put(pod, G.ramp, M.inside, 0, 43.4, -14); ramp.rotation.x = Math.atan2(42, 30);
     const top = new THREE.Group(); top.position.y = 96; pod.add(top);
     put(top, G.wallA, M.divider, 0, 8.5, 0); put(top, G.wallB, M.divider, 0, 8.5, 0);
-    put(top, G.round, M.red, -13, 4.6, -12); const c = put(top, G.capsule, M.blue, 12, 3.6, 13); c.rotation.set(0, .5, Math.PI / 2); put(top, G.tablet, M.pill, 14, 1.4, -13);
+    const pills = [put(pod, G.round, M.red), put(pod, G.capsule, M.blue), put(pod, G.tablet, M.pill)];
     const lid = put(pod, G.lid, M.lid, 0, 96, 0, false); lid.renderOrder = 2;
     const label = new THREE.Group(); label.position.set(0, 76, 32); pod.add(label);
-    put(label, G.label, M.dark); const t1 = words([[name, 8, 7.2, 600]], 50, 14, "#ffffff"); t1.position.z = 2; label.add(t1);
+    put(label, G.label, see.dark); const t1 = words([[name, 8, 7.2, 600]], 50, 14, "#ffffff"); t1.position.z = 2; label.add(t1);
     const button = new THREE.Group(); button.position.set(0, 44, 32); pod.add(button);
-    put(button, G.button, M.grey); const t2 = words([["PUSH", 9.5, 10.4, 700]], 44, 20, "#ffffff"); t2.position.z = 4.8; button.add(t2);
+    put(button, G.button, see.grey); const t2 = words([["PUSH", 9.5, 10.4, 700]], 44, 20, "#ffffff"); t2.position.z = 4.8; button.add(t2);
     const drawer = new THREE.Group(); drawer.position.set(0, 5.4, 32); pod.add(drawer);
     put(drawer, front, M.navy, 0, 7.8, -1.2);
     put(drawer, new THREE.BoxGeometry(44, 1.2, 33), M.navy, 0, .8, -17); put(drawer, new THREE.BoxGeometry(44, 13.6, 1.6), M.navy, 0, 7.4, -33);
     [1, -1].forEach(s => put(drawer, new THREE.BoxGeometry(1.6, 13.6, 33), M.navy, s * 21.4, 7.4, -17));
-    const dose = put(drawer, G.round, M.red, -6, 6, -13); const dose2 = put(drawer, G.capsule, M.blue, 7, 5, -12); dose2.rotation.set(0, .4, Math.PI / 2);
-    return { pod, top, lid, label, button, drawer, dose: [dose, dose2] };
+    return { pod, top, lid, label, button, drawer, doors, pills, body, see, print: [t1.material, t2.material] };
   });
 
   // A soft dark spot under the tray so it looks like it is sitting on something
@@ -171,8 +184,26 @@ export async function mount(canvas) {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 170), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
   ground.rotation.x = -Math.PI / 2; ground.position.set(6, -.5, 6); root.add(ground);
 
+  // The path each pill takes from its compartment to the drawer: [time, x, y, z, turn x, turn z].
+  // The two in back land on the ramp and slide forward. The blue one in front falls straight in.
+  const H2 = Math.PI / 2;
+  const PATHS = [
+    [[0, -13, 100.6, -13, 0, 0], [.34, -13, 47.5, -13, 1, 0], [.62, -12.5, 28, .5, 3, 0], [.78, -12, 11.4, 9, 4, 0], [.86, -12, 13.2, 10.5, 4.4, 0], [.94, -12, 11.4, 11, 4.6, 0], [1, -12, 11.4, 11, 4.6, 0]],
+    [[.04, 13, 99.6, 13, 0, H2], [.12, 13, 96, 13, 0, .25], [.44, 9, 12.5, 15, 0, .1], [.52, 5, 14.6, 17, 0, .9], [.6, 2, 10.4, 19, 0, H2], [1, 2, 10.4, 19, 0, H2]],
+    [[.08, 13, 97.4, -13, 0, 0], [.16, 13, 94, -13, 0, 1.2], [.42, 13, 46, -13, .95, 0], [.7, 13, 27, 0, .95, 0], [.84, 12.5, 9.4, 8, .3, 0], [.91, 12.5, 10.4, 9, .1, 0], [.97, 12.5, 8.1, 9.5, 0, 0], [1, 12.5, 8.1, 9.5, 0, 0]],
+  ];
+  function along(path, t) {
+    if (t <= path[0][0]) return path[0];
+    for (let k = 1; k < path.length; k++) if (t <= path[k][0]) {
+      const a = path[k - 1], b = path[k], u = (t - a[0]) / (b[0] - a[0]);
+      const fall = b[2] < a[2] ? u * u : 1 - (1 - u) * (1 - u); // falling speeds up, bouncing slows down
+      return a.map((v, n) => v + (b[n] - v) * (n === 2 ? fall : u));
+    }
+    return path[path.length - 1];
+  }
+
   // Everything the scroll can change. GSAP moves these numbers and draw() uses them.
-  const state = { az: -36, el: 20, x: 0, y: 58, z: 0, wide: 330, tall: 190, spin: 0, push: 0, drawer: 0, lift: 0, apart: 0 };
+  const state = { az: -36, el: 20, x: 0, y: 58, z: 0, wide: 330, tall: 190, spin: 0, push: 0, see: 0, door: 0, fall: 0, drawer: 0, lift: 0, apart: 0 };
   const camera = new THREE.PerspectiveCamera(26, 1, 50, 6000), aim = new THREE.Vector3(), RAD = Math.PI / 180;
   let W = 1, H = 1, narrow = false, dpr = Math.min(devicePixelRatio || 1, phone ? 1.75 : 2);
 
@@ -195,7 +226,20 @@ export async function mount(canvas) {
       p.label.position.z = 32 + a * 34;
       p.button.position.z = 32 + a * 46 - s.push * 3 * hero;
       p.drawer.position.z = 32 + a * 62 + s.drawer * 29 * hero;
-      p.dose.forEach(d => { d.visible = hero === 1 && s.drawer > .02; });
+      p.doors.forEach(d => { d.rotation.z = -s.door * hero * 1.45 * Math.sign(d.scale.x); });
+      // Pills start in the top and end in the drawer, and move along with whichever one they are in
+      const fall = s.fall * hero, up = p.top.position.y - 96, out = p.drawer.position.z - 32;
+      p.pills.forEach((m, k) => {
+        const q = along(PATHS[k], fall);
+        m.position.set(q[1], q[2] + (fall < .5 ? up : 0), q[3] + (fall < .5 ? 0 : out));
+        m.rotation.set(q[4], 0, q[5]);
+      });
+      if (hero) {
+        const fade = (m, to) => { const o = 1 + (to - 1) * s.see; m.opacity = o; const t = o < .99; if (m.transparent !== t) { m.transparent = t; m.depthWrite = !t; m.needsUpdate = true; } };
+        fade(p.see.white, .13); fade(p.see.grip, .1); fade(p.see.dark, .2); fade(p.see.grey, .3);
+        p.print.forEach(m => { m.opacity = 1 - s.see * .45; });
+        p.body.forEach(m => { m.castShadow = !phone && s.see < .3; });
+      }
     });
     // Put the camera on a circle around the point we look at, far enough back that it all fits
     const rw = narrow ? .94 : .6, rh = narrow ? .6 : .82, t = Math.tan(camera.fov / 2 * RAD);
