@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Hannah Huang's capstone research: comparing BFS, A*, IDA* with pattern databases, and Monte Carlo Tree Search for solving the 2x2x2 Rubik's Cube in Python.">
-<title>Capstone research · Hannah Huang</title>
+<title>Capstone research | Hannah Huang</title>
 <link rel="canonical" href="https://huanghannah123.github.io/STEMportfolio/research.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Capstone research: solving the Rubik's Cube with search">
@@ -14,13 +14,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' fill='%23fff' text-anchor='middle'%3EHH%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Afacad:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap">
 <style>
+  @font-face { font-family: "Archivo"; src: url("fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Afacad"; src: url("fonts/afacad.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
   /* Matches the portfolio home page: white, black text, 1px #dcdcdc lines, #f4f4f4 panels. */
   :root { --ink: #111; --muted: #5c5c5c; --edge: #dcdcdc; --panel: #f4f4f4; --page: #fff;
-    --display: "Instrument Serif", Georgia, serif; --body: "Afacad", system-ui, sans-serif; --max: 1180px; }
+    --display: "Archivo", "Helvetica Neue", Arial, sans-serif; --body: "Afacad", system-ui, sans-serif; --max: 1180px; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
   body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--body); font-size: 1.08rem; line-height: 1.55; }
@@ -33,7 +32,7 @@
 
   .site-head { border-bottom: 1px solid var(--edge); position: sticky; top: 0; background: rgba(255,255,255,.96); z-index: 5; }
   .site-head .wrap { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; padding-top: 1.1rem; padding-bottom: 1rem; flex-wrap: wrap; }
-  .mark { font-family: var(--display); font-size: 1.75rem; line-height: 1; text-decoration: none; }
+  .mark { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 1.75rem; line-height: 1; text-decoration: none; }
   .site-head nav { display: flex; gap: 1.6rem; flex-wrap: wrap; font-size: .98rem; }
   .site-head nav a { text-decoration: none; color: var(--muted); }
   .site-head nav a:hover, .site-head nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
@@ -43,7 +42,7 @@
   .p-bar a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
   .p-head { padding: clamp(1.8rem, 4vw, 2.8rem) 0 1.4rem; max-width: 62rem; }
   .p-head .kick { font-size: .95rem; color: var(--muted); margin: 0 0 .6rem; }
-  .p-head h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.5rem, 5.5vw, 4rem); line-height: 1; margin: 0 0 .8rem; }
+  .p-head h1 { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: clamp(2.5rem, 5.5vw, 4rem); line-height: 1; margin: 0 0 .8rem; }
   .p-head .sub { font-size: 1.25rem; margin: 0; max-width: 56ch; }
 
   .top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2.5rem; padding: 1.6rem 0 2rem; border-top: 1px solid var(--edge); }
@@ -56,17 +55,16 @@
   .jump a:hover { border-color: #b9b9b9; }
 
   section { padding: 2.6rem 0 1rem; border-top: 1px solid var(--edge); }
-  .sec-title { font-family: var(--display); font-weight: 400; font-size: clamp(1.9rem, 3.4vw, 2.5rem); line-height: 1.05; margin: 0 0 1.1rem; }
-  .question { font-family: var(--display); font-size: 1.7rem; line-height: 1.2; margin: 0 0 .9rem; max-width: 40ch; }
+  .sec-title { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: clamp(1.9rem, 3.4vw, 2.5rem); line-height: 1.05; margin: 0 0 1.1rem; }
+  .question { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 1.7rem; line-height: 1.2; margin: 0 0 .9rem; max-width: 40ch; }
 
   .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; counter-reset: s; }
   .steps li { border: 1px solid var(--edge); border-radius: 10px; padding: 1rem 1.1rem; counter-increment: s; }
-  .steps li::before { content: counter(s); font-family: var(--display); font-size: 1.6rem; line-height: 1; display: block; margin-bottom: .45rem; color: var(--muted); }
   .steps li > strong { display: block; font-size: 1.1rem; margin-bottom: .3rem; }
   .steps li > span { font-size: .98rem; }
 
   .table-card { border: 1px solid var(--edge); border-radius: 10px; padding: 1.1rem 1.2rem; margin: 1.4rem 0; }
-  .table-card h3 { font-family: var(--display); font-weight: 400; font-size: 1.4rem; margin: 0 0 .5rem; }
+  .table-card h3 { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 1.4rem; margin: 0 0 .5rem; }
   .scroll { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: .97rem; }
   th { text-align: left; font-weight: 500; color: var(--muted); font-size: .88rem; padding: .55rem .7rem .55rem 0; border-bottom: 1px solid var(--edge); white-space: nowrap; }
@@ -85,7 +83,6 @@
 
   .findings { list-style: none; margin: 0; padding: 0; counter-reset: f; border-top: 1px solid var(--edge); }
   .findings li { counter-increment: f; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: .8rem; padding: 1rem 0; border-bottom: 1px solid var(--edge); }
-  .findings li::before { content: counter(f); font-family: var(--display); font-size: 1.6rem; line-height: 1.1; color: var(--muted); }
   .findings p { margin: 0; max-width: 72ch; }
 
   .spec { display: grid; grid-template-columns: 10rem minmax(0, 1fr); margin: 0 0 2rem; border-top: 1px solid var(--edge); }
@@ -96,7 +93,7 @@
   .road li { display: flex; gap: .7rem; align-items: baseline; }
   .road .box { flex: 0 0 auto; width: 1.05rem; height: 1.05rem; border: 1px solid #9a9a9a; border-radius: 4px; display: inline-grid; place-items: center; font-size: .72rem; line-height: 1; position: relative; top: .12rem; }
   .road .box.done { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .sub-h { font-family: var(--display); font-weight: 400; font-size: 1.6rem; margin: 1rem 0 .8rem; }
+  .sub-h { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 1.6rem; margin: 1rem 0 .8rem; }
 
   table.files td:first-child { white-space: nowrap; }
   .sources { margin: 0 0 1rem; padding-left: 1.2rem; display: grid; gap: .5rem; max-width: 76ch; }
@@ -115,6 +112,28 @@
     .spec dt { border-bottom: 0; padding-bottom: 0; }
     .callouts li { grid-template-columns: 1fr; gap: .1rem; }
   }
+
+  /* One bold typeface, open space, no boxes */
+  .mark { font-size: 1.2rem; }
+  .site-head .wrap { max-width: none; padding-left: clamp(1.1rem, 2.4vw, 2rem); padding-right: clamp(1.1rem, 2.4vw, 2rem); }
+  .p-head { max-width: none; padding-top: clamp(2.4rem, 5vw, 4rem); }
+  .p-head h1 { font-weight: 800; font-size: clamp(2.8rem, 10vw, 8rem); line-height: .88; letter-spacing: -.055em; margin-bottom: 1.6rem; }
+  .p-head .kick { margin: .5rem 0 0; }
+  .top { border-top: 0; }
+  section { border-top: 0; padding: clamp(2.8rem, 6vw, 4.8rem) 0 0; }
+  .sec-title { font-weight: 800; font-size: clamp(2.1rem, 5vw, 3.8rem); line-height: .95; letter-spacing: -.05em; margin-bottom: 1.5rem; }
+  .question { font-size: 1.45rem; }
+  .jump { gap: .5rem 1.4rem; }
+  .jump a { border: 0; border-radius: 0; padding: 0; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem 3rem; }
+  .steps li { border: 0; border-radius: 0; padding: 0; }
+  .steps li > strong { font-family: var(--display); font-weight: 700; font-size: 1.3rem; letter-spacing: -.03em; }
+  .table-card { border: 0; border-radius: 0; padding: 0; margin: 2rem 0 2.6rem; }
+  .table-card h3, .sub-h { font-size: 1.25rem; }
+  figure a { border: 0; border-radius: 0; }
+  .findings li { display: block; }
+  .site-foot .wrap > span:last-child { display: flex; gap: 1.3rem; flex-wrap: wrap; }
+  @media (max-width: 600px) { .steps { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -133,11 +152,11 @@
 </header>
 
 <main class="wrap" id="top">
-  <div class="p-bar"><a href="./#work">← All work</a><a href="https://github.com/huanghannah123/rubiks_cube_solver" target="_blank" rel="noopener">Code on GitHub ↗</a></div>
+  <div class="p-bar"><a href="./#work">All work</a><a href="https://github.com/huanghannah123/rubiks_cube_solver" target="_blank" rel="noopener">Code on GitHub</a></div>
   <header class="p-head">
-    <p class="kick">07 · Friends Academy capstone · Aug 2026 to present · Presenting at LISEF</p>
     <h1>Capstone research</h1>
     <p class="sub">A Comparative Analysis of Heuristic and Pattern Database Search Algorithms for Optimal Solving of the Rubik's Cube State Space</p>
+    <p class="kick">Friends Academy capstone, Aug 2026 to present. I will present it at LISEF.</p>
   </header>
   <div class="top">
     <div><p class="lede">I compete in Rubik's Cube competitions, and this project asks how a computer should solve one. In Python, I measured how much each step up in search strategy helps on the <strong>2x2x2 Rubik's Cube</strong> (the Pocket Cube). <strong>Breadth-first search, A*, IDA* with a pattern database, and Monte Carlo Tree Search</strong> each try to solve the same cube positions. The 2x2x2 is the pilot puzzle because its whole state space can be searched, so I can check every solver's answer against the true shortest solution. The 3x3x3 comes next.</p></div>
@@ -304,7 +323,7 @@
 <footer class="site-foot">
   <div class="wrap">
     <span>© 2026 Hannah Huang</span>
-    <span><a href="./">Back to the portfolio</a> · <a href="mailto:hannahhuang0407@gmail.com">hannahhuang0407@gmail.com</a></span>
+    <span><a href="./">Back to the portfolio</a><a href="mailto:hannahhuang0407@gmail.com">hannahhuang0407@gmail.com</a></span>
   </div>
 </footer>
 </body>
