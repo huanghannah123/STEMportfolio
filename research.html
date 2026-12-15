@@ -134,6 +134,18 @@
   .findings li { display: block; }
   .site-foot .wrap > span:last-child { display: flex; gap: 1.3rem; flex-wrap: wrap; }
   @media (max-width: 600px) { .steps { grid-template-columns: 1fr; } }
+  .back { font: inherit; font-size: 1rem; font-weight: 600; line-height: 1.2; background: var(--ink); color: #fff; border: 0; border-radius: 10px; padding: .6rem 1.15rem; min-height: 2.75rem; display: inline-flex; align-items: center; cursor: pointer; text-decoration: none; flex-shrink: 0; }
+  .p-bar a.back, .p-bar a.back:hover { color: #fff; text-decoration: none; }
+  .end-back { margin: clamp(2.8rem, 6vw, 4.8rem) 0 0; }
+  .g { border: 0; padding: 0; margin: 0; width: 100vw; height: 100vh; height: 100svh; max-width: none; max-height: none; background: var(--page); }
+  .g-in { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .g-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .5rem clamp(1rem, 2.5vw, 1.6rem); }
+  .g-top div { display: flex; align-items: center; gap: 1rem; }
+  .g-top span { color: var(--muted); font-size: .9rem; }
+  .g-top .step { font: inherit; background: none; border: 0; padding: .2rem 0; color: var(--ink); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .g-stage { min-height: 0; display: grid; place-items: center; padding: 0 clamp(.6rem, 2vw, 1.6rem); }
+  .g-stage img { max-height: calc(100svh - 7.5rem); width: auto; }
+  .g-cap { margin: 0; padding: .7rem 1rem 1rem; text-align: center; color: var(--muted); font-size: .95rem; }
 </style>
 </head>
 <body>
@@ -152,7 +164,7 @@
 </header>
 
 <main class="wrap" id="top">
-  <div class="p-bar"><a href="./#work">All work</a><a href="https://github.com/huanghannah123/rubiks_cube_solver" target="_blank" rel="noopener">Code on GitHub</a></div>
+  <div class="p-bar"><a class="back" href="./#work" data-back>Back</a><a href="https://github.com/huanghannah123/rubiks_cube_solver" target="_blank" rel="noopener">Code on GitHub</a></div>
   <header class="p-head">
     <h1>Capstone research</h1>
     <p class="sub">A Comparative Analysis of Heuristic and Pattern Database Search Algorithms for Optimal Solving of the Rubik's Cube State Space</p>
@@ -317,7 +329,7 @@
     <p>The full annotated list of 25 sources is in <a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/docs/research_sources.md" target="_blank" rel="noopener">research_sources.md</a>.</p>
   </section>
 
-
+  <p class="end-back"><a class="back" href="./#work" data-back>Back</a></p>
 </main>
 
 <footer class="site-foot">
@@ -326,5 +338,36 @@
     <span><a href="./">Back to the portfolio</a><a href="mailto:hannahhuang0407@gmail.com">hannahhuang0407@gmail.com</a></span>
   </div>
 </footer>
+<dialog class="g" id="g" aria-label="Graph viewer">
+  <div class="g-in">
+    <div class="g-top"><button class="back" type="button" id="g-back">Back</button><div><span id="g-count"></span><button class="step" type="button" id="g-prev">Previous</button><button class="step" type="button" id="g-next">Next</button></div></div>
+    <div class="g-stage" id="g-stage"><img id="g-img" alt=""></div>
+    <p class="g-cap" id="g-cap"></p>
+  </div>
+</dialog>
+<script>
+  // Graphs open full screen on this page, with a Back button, instead of in a new tab.
+  (() => {
+    const $ = id => document.getElementById(id), g = $("g"), figs = [...document.querySelectorAll("figure > a")];
+    let i = 0;
+    const show = k => {
+      i = (k + figs.length) % figs.length;
+      $("g-img").src = figs[i].href; $("g-img").alt = figs[i].firstElementChild.alt;
+      $("g-cap").textContent = figs[i].parentNode.querySelector("figcaption").textContent.replace(" Select any graph to open it full size.", "");
+      $("g-count").textContent = `${i + 1} / ${figs.length}`;
+    };
+    figs.forEach((a, k) => a.addEventListener("click", e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault(); show(k); g.showModal(); history.pushState({ picture: true }, "");
+    }));
+    $("g-back").onclick = () => g.close();
+    $("g-prev").onclick = () => show(i - 1);
+    $("g-next").onclick = () => show(i + 1);
+    $("g-stage").onclick = e => { if (e.target === e.currentTarget) g.close(); };
+    g.addEventListener("keydown", e => { if (e.key === "ArrowLeft") show(i - 1); if (e.key === "ArrowRight") show(i + 1); });
+    g.addEventListener("close", () => { if (history.state?.picture) history.back(); });
+    addEventListener("popstate", () => { if (g.open) g.close(); });
+  })();
+</script>
 </body>
 </html>

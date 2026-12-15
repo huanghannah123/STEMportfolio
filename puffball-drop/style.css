@@ -24,7 +24,8 @@ canvas {
   user-select: none;
   -webkit-user-select: none;
 }
-.controls { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+.controls > * { white-space: nowrap; flex-shrink: 0; }
+.controls { display: flex; align-items: center; gap: 8px; justify-content: center; margin-top: 10px; }
 button {
   font: inherit;
   font-weight: bold;
@@ -35,5 +36,6 @@ button {
   padding: 6px 14px;
   cursor: pointer;
 }
+.back { font-weight: bold; color: #fff; background: #4a3048; border: 2px solid #4a3048; border-radius: 999px; padding: 6px 14px; text-decoration: none; }
 button:hover { background: #fff3f8; }
 .hint { font-size: 13px; opacity: 0.75; margin: 8px 0 16px; }

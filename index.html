@@ -277,6 +277,8 @@
 
   @media (max-width: 600px) {
     .pv-title { display: none; }
+    .pv-ctrl:has(.btn) .count { display: none; }
+    .pv-ctrl .btn.solid { margin-right: 0; }
     .pv-proj { display: none; }
     .pv-panel .pv-top-row { grid-template-columns: 1fr; }
   }
@@ -373,7 +375,10 @@
   .stats b { font-size: 1.6rem; }
 
   /* Viewer */
-  .btn.solid { background: var(--ink); color: #fff; border-color: var(--ink); margin-right: .6rem; }
+  /* Back: the same button in the same corner of every full-screen view */
+  .back { font: inherit; font-size: 1rem; font-weight: 600; line-height: 1.2; background: var(--ink); color: #fff; border: 0; border-radius: 10px; padding: .6rem 1.15rem; min-height: 2.75rem; display: inline-flex; align-items: center; cursor: pointer; text-decoration: none; flex-shrink: 0; }
+  .pv-top, .lb-top { padding-top: .5rem; padding-bottom: .5rem; }
+  .btn.solid { white-space: nowrap; background: var(--ink); color: #fff; border-color: var(--ink); margin-right: .6rem; }
   .pv-title { font-size: 1.05rem; }
   .pv-ctrl, .lb-top div { gap: 1rem; align-items: center; }
   .linkbtn:disabled { opacity: .35; cursor: default; }
@@ -545,7 +550,7 @@
 <dialog class="lb" id="lb" aria-label="Image viewer">
   <div class="lb-inner">
     <div class="lb-top">
-      <button class="linkbtn" type="button" id="lb-close">Close</button>
+      <button class="back" type="button" id="lb-close">Back</button>
       <div><span class="count" id="lb-count" aria-live="polite"></span><button class="linkbtn" type="button" id="lb-prev">Previous</button><button class="linkbtn" type="button" id="lb-next">Next</button></div>
     </div>
     <div class="lb-stage" id="lb-stage"><img id="lb-img" alt=""></div>
@@ -996,9 +1001,13 @@
     lbList = list.filter(x => !isVideo(x.src)); if (!lbList.length) return;
     const target = list[i]; lbI = Math.max(0, lbList.indexOf(target)); if (lbI < 0) lbI = 0;
     setLbOpen(false); showLB(); lb.showModal();
+    history.pushState({ picture: true }, ""); // so the browser's or phone's own back closes the picture
   }
   const stepLB = d => { lbI = (lbI + d + lbList.length) % lbList.length; showLB(); };
   document.getElementById("lb-close").onclick = () => lb.close();
+  lbStage.addEventListener("click", e => { if (e.target === lbStage) lb.close(); });
+  lb.addEventListener("close", () => { if (history.state?.picture) history.back(); });
+  addEventListener("popstate", () => { if (lb.open) lb.close(); });
   document.getElementById("lb-prev").onclick = () => stepLB(-1);
   document.getElementById("lb-next").onclick = () => stepLB(1);
   lb.addEventListener("keydown", e => { if (e.key === "ArrowLeft") stepLB(-1); if (e.key === "ArrowRight") stepLB(1); });
@@ -1047,7 +1056,7 @@
     body.innerHTML = `
       <div class="pv${slides.length ? "" : " open"}">
         <div class="pv-top">
-          <a href="#work" data-home data-back>All work</a>
+          <a class="back" href="#work" data-home data-back>Back</a>
           <p class="pv-title" style="margin:0">${esc(p.title)}</p>
           <div class="pv-ctrl">${p.play ? `<a class="btn solid" href="${esc(p.play)}">Play the game</a>` : ""}${slides.length > 1 ? `<span class="count" data-count></span><button class="linkbtn" type="button" data-prev aria-label="Previous picture">Previous</button><button class="linkbtn" type="button" data-next aria-label="Next picture">Next</button>` : ""}</div>
         </div>
@@ -1116,11 +1125,15 @@
   // ---------- Routing ----------
   const home = document.getElementById("home"), proj = document.getElementById("project");
   const ALIAS = { stem: "work", process: "georgia-tech", "medi-pod-cad": "medi-pod", gallery: "art" };
-  let lastProject = null;
+  // Back returns people to the spot on the home page that they left, not to the top.
+  history.scrollRestoration = "manual";
+  let lastProject = null, openedFrom = null, homeY = 0;
+  addEventListener("scroll", () => { if (!home.hidden) homeY = scrollY; }, { passive: true });
   function route() {
     let h = decodeURIComponent(location.hash.slice(1)); h = ALIAS[h] || h;
     const p = PROJECTS.find(q => q.id === h && !q.href);
     if (p) {
+      if (proj.hidden) openedFrom = started ? { id: p.id, y: homeY } : null;
       lastProject = p.id;
       renderProject(p);
       home.hidden = true; proj.hidden = false;
@@ -1129,16 +1142,24 @@
       window.scrollTo(0, 0);
       return;
     }
+    const leaving = !proj.hidden;
     proj.hidden = true; home.hidden = false;
     document.documentElement.style.overflow = "";
     document.getElementById("project-body").innerHTML = "";
     document.title = "Hannah Huang | Engineering and art portfolio";
-    const target = h === "work" && lastProject ? document.getElementById("tile-" + lastProject) : document.getElementById(h);
-    if (target) requestAnimationFrame(() => target.scrollIntoView({ block: h === "work" && lastProject ? "center" : "start" }));
-    else if (!h) window.scrollTo(0, 0);
+    if (leaving && (!h || h === "work")) {
+      const same = openedFrom && openedFrom.id === lastProject;
+      requestAnimationFrame(() => same ? scrollTo(0, openedFrom.y) : document.getElementById("tile-" + lastProject).scrollIntoView({ block: "center" }));
+      return;
+    }
+    const target = document.getElementById(h);
+    if (target) requestAnimationFrame(() => target.scrollIntoView());
+    else if (!h) scrollTo(0, 0);
   }
+  let started = false;
   addEventListener("hashchange", route);
   route();
+  started = true;
 
   // ---------- Contact ----------
   document.getElementById("year").textContent = new Date().getFullYear();
