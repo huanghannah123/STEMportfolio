@@ -412,6 +412,30 @@
     .show-line .h { display: flex; }
     .site-head .wrap { gap: .5rem 1rem; }
   }
+
+  /* 3D Medi-Pod. The section is tall and the picture sticks to the screen, so scrolling plays it. */
+  .mp { position: relative; background: #eceef1; }
+  .mp canvas { display: none; }
+  .mp-flat { display: block; width: min(100%, 62rem); margin: 0 auto; }
+  .mp-steps { list-style: none; margin: 0 auto; padding: 2rem clamp(1.1rem, 4vw, 2.5rem) 3rem; max-width: var(--max); display: grid; gap: 1.6rem; }
+  .mp-steps h2, .mp-steps h3 { font-family: var(--display); font-weight: 800; font-size: clamp(2.1rem, 4.6vw, 4.2rem); line-height: .94; letter-spacing: -.05em; margin: 0 0 1rem; text-wrap: balance; }
+  .mp-steps h2 { font-size: clamp(2.8rem, 6.6vw, 6rem); }
+  .mp-steps p { margin: 0; font-size: 1.2rem; line-height: 1.45; max-width: 25rem; }
+  .mp-steps p + p { margin-top: 1.2rem; }
+  .mp-go { display: inline-block; background: var(--ink); color: #fff; text-decoration: none; font-weight: 600; font-size: 1rem; border-radius: 10px; padding: .7rem 1.15rem; }
+  .mp.live { height: 620vh; height: 620svh; }
+  .mp.live .mp-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .mp.live canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .mp.live .mp-flat { display: none; }
+  .mp.live .mp-steps { position: absolute; inset: 0; max-width: none; padding: 0 clamp(1.1rem, 4vw, 4rem); display: block; pointer-events: none; }
+  .mp.live .mp-steps li { position: absolute; left: clamp(1.1rem, 4vw, 4rem); top: 50%; transform: translateY(-46%); width: min(34vw, 30rem); visibility: hidden; }
+  .mp.live .mp-steps li.on { visibility: visible; pointer-events: auto; }
+  @media (max-width: 799px) {
+    .mp.live { height: 560vh; height: 560svh; }
+    .mp.live .mp-steps li { top: auto; bottom: clamp(1.4rem, 5svh, 3rem); transform: none; width: auto; right: 1.1rem; }
+    .mp-steps h2, .mp-steps h3 { margin-bottom: .6rem; }
+    .mp-steps p { font-size: 1.08rem; max-width: none; }
+  }
 </style>
 </head>
 <body>
@@ -459,6 +483,22 @@
       </div>
     </section>
 
+  </div>
+  <section class="mp" id="medipod-3d" aria-label="Medi-Pod in 3D">
+    <div class="mp-pin">
+      <canvas aria-hidden="true"></canvas>
+      <img class="mp-flat" src="medipod-drawing-sheet-1.jpg" alt="Exploded view and assembled view of the Medi-Pod" loading="lazy">
+      <ol class="mp-steps">
+        <li class="on"><h2>Medi-Pod</h2><p>A medicine dispenser I designed for older adults with memory loss. Scroll to see how it works.</p></li>
+        <li><h3>It shows the date</h3><p>The LCD screen shows only the date, so it is easy to read.</p></li>
+        <li><h3>One push, one dose</h3><p>The button is <strong>44 by 20 mm</strong>, big enough for a thumb or a palm. The pills come out in a drawer, so nobody has to pick them out of a small compartment.</p></li>
+        <li><h3>Each pod lifts out</h3><p>A pod is <strong>60 mm wide</strong> with rounded edges and a grip on both sides, so it fits in one hand.</p></li>
+        <li><h3>How it fits together</h3><p>Each pod has a clear lid, a divider that makes 4 compartments, a button, a time label, and a drawer. The tray underneath charges them.</p></li>
+        <li><h3>55 people helped me revise it</h3><p>I interviewed elders and caregivers at Allen Senior Home, then changed the design in CAD.</p><p><a class="mp-go" href="#medi-pod">See the full project</a></p></li>
+      </ol>
+    </div>
+  </section>
+  <div class="wrap">
     <section class="sec" id="work">
       <div class="sec-head">
         <h2>Engineering work</h2>
@@ -546,7 +586,7 @@
   </div>
 </footer>
 
-<dialog class="lb" id="lb" aria-label="Image viewer">
+<dialog class="lb" id="lb" data-lenis-prevent aria-label="Image viewer">
   <div class="lb-inner">
     <div class="lb-top">
       <button class="back" type="button" id="lb-close">Back</button>
@@ -1052,7 +1092,7 @@
     const slides = p.slides || [];
     const body = document.getElementById("project-body");
     body.innerHTML = `
-      <div class="pv" tabindex="-1">
+      <div class="pv" tabindex="-1" data-lenis-prevent>
         <div class="pv-top">
           <a class="back" href="#work" data-home data-back>Back</a>
           <p class="pv-title" style="margin:0">${esc(p.title)}</p>
@@ -1128,6 +1168,7 @@
   let lastProject = null, openedFrom = null, homeY = 0;
   addEventListener("scroll", () => { if (!home.hidden) homeY = scrollY; }, { passive: true });
   function route() {
+    if (window.lenis) { lenis.stop(); lenis.start(); } // forget any leftover smooth scrolling
     let h = decodeURIComponent(location.hash.slice(1)); h = ALIAS[h] || h;
     const p = PROJECTS.find(q => q.id === h && !q.href);
     if (p) {
@@ -1144,6 +1185,7 @@
     proj.hidden = true; home.hidden = false;
     document.documentElement.style.overflow = "";
     document.getElementById("project-body").innerHTML = "";
+    if (leaving) dispatchEvent(new Event("homeshown"));
     document.title = "Hannah Huang | Engineering and art portfolio";
     if (leaving && (!h || h === "work")) {
       const same = openedFrom && openedFrom.id === lastProject;
@@ -1154,6 +1196,8 @@
     if (target) requestAnimationFrame(() => target.scrollIntoView());
     else if (!h) scrollTo(0, 0);
   }
+  // The 3D Medi-Pod needs WebGL. Without it, people see the drawing and the words as a normal page.
+  if (document.createElement("canvas").getContext("webgl2")) document.getElementById("medipod-3d").classList.add("live");
   let started = false;
   addEventListener("hashchange", route);
   route();
@@ -1333,5 +1377,6 @@
   })();
 </script>
 
+<script id="motion-js" src="3d/motion.js" defer></script>
 </body>
 </html>

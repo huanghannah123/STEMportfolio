@@ -1,0 +1,9 @@
+{
+  "name": "medipod-3d",
+  "private": true,
+  "scripts": {
+    "build": "esbuild medipod.js --bundle --minify --format=esm --legal-comments=eof --outfile=../medipod.js && esbuild motion.js --bundle --minify --format=iife --external:*/medipod.js --legal-comments=eof --outfile=../motion.js"
+  },
+  "dependencies": { "gsap": "3.15.1", "lenis": "1.3.30", "three": "0.187.0" },
+  "devDependencies": { "esbuild": "*" }
+}
