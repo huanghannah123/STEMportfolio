@@ -1,0 +1,41 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: white;
+  color: black;
+  font-family: "Courier New", Courier, monospace;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.shell {
+  width: min(480px, 100vw, calc((100vh - 90px) * 0.6));
+  padding-top: 8px;
+  text-align: center;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.controls { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+.controls > * {
+  font: inherit;
+  font-size: 15px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: black;
+  background: white;
+  border: 2px solid black;
+  border-radius: 0;
+  padding: 7px 10px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.controls > *:hover { color: white; background: black; }
+.hint { font-size: 13px; margin: 10px 0 14px; }
+.hint a { color: black; }

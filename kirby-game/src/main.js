@@ -14,5 +14,5 @@ window.addEventListener('DOMContentLoaded', () => {
     e.currentTarget.blur();
   });
 
-  window.puffballGame = game; // handy for poking at state from the dev console
+  window.kirbyGame = game; // handy for poking at state from the dev console
 });

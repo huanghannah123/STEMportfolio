@@ -93,11 +93,11 @@ class ScorePopup extends Particle {
   draw(ctx) {
     ctx.save();
     ctx.globalAlpha = 1 - this.progress;
-    ctx.font = 'bold 20px "Trebuchet MS", sans-serif';
+    ctx.font = 'bold 20px "Courier New", monospace';
     ctx.textAlign = 'center';
     ctx.lineWidth = 4;
     ctx.strokeStyle = '#ffffff';
-    ctx.fillStyle = '#d14d84';
+    ctx.fillStyle = 'black';
     ctx.strokeText(this.text, this.x, this.y);
     ctx.fillText(this.text, this.x, this.y);
     ctx.restore();
@@ -119,12 +119,12 @@ class HeroBanner extends Particle {
     ctx.translate(this.x, this.y);
     ctx.scale(pop, pop);
     ctx.rotate(Math.sin(this.age * 6) * 0.04);
-    ctx.font = 'bold 34px "Trebuchet MS", sans-serif';
+    ctx.font = 'bold 34px "Courier New", monospace';
     ctx.textAlign = 'center';
     ctx.lineJoin = 'round';
     ctx.lineWidth = 8;
     ctx.strokeStyle = '#ffffff';
-    ctx.fillStyle = '#e8679e';
+    ctx.fillStyle = 'black';
     ctx.strokeText(this.text, 0, 0);
     ctx.fillText(this.text, 0, 0);
     ctx.restore();
@@ -149,8 +149,7 @@ class ParticleSystem {
   }
 
   emitHero(x, y, bannerX, bannerY) {
-    const colors = ['#ff4f8b', '#ffd34d', '#2bb7a8', '#ffffff', '#a387e3'];
-    for (let i = 0; i < 60; i++) this.add(new SparkParticle(x, y, colors[i % colors.length], 520));
+    for (let i = 0; i < 60; i++) this.add(new SparkParticle(x, y, 'black', 520));
     this.add(new HeroBanner(bannerX, bannerY, 'You made Poppy!'));
   }
 
