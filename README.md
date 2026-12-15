@@ -1,5 +1,7 @@
 <div align="center">
 
+<a href="https://huanghannah123.github.io/STEMportfolio/"><img src="docs/banner.png" alt="Hannah Huang, engineer and designer focused on human factors. Ink drawing of a rowing four in front of mountains." width="900"></a>
+
 # Hannah Huang
 
 Engineer and designer focused on human factors. Manhasset, NY
@@ -95,6 +97,7 @@ STEMportfolio/
 ├── morningsun-art/             # artwork photographs
 ├── sitemap.xml                 # sitemap for search engines
 ├── google89fb4fdf5433f344.html # Search Console verification (keep this file)
+├── docs/banner.png             # banner at the top of this README
 └── docs/preview.jpg            # screenshot used in this README
 ```
 
