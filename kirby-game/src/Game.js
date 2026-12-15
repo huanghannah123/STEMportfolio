@@ -1,21 +1,23 @@
-/**
- * Game: the orchestrator. Owns the game state machine ('playing' | 'over') and wires
- * together PhysicsWorld, PieceQueue, ScoreManager, ParticleSystem, SoundFX, Renderer
- * and InputController. Game rules (dropping, merging, losing) live here.
- */
+// The main game. It has the rules and uses all the other classes.
+
 class Game {
-  static FIXED_DT = 1 / 60;       // physics runs at a fixed rate for stable stacking
-  static DROP_COOLDOWN = 0.5;     // seconds between drops
-  static GRACE_PERIOD = 1.2;      // a freshly dropped ball may cross the line briefly
-  static DANGER_LIMIT = 2.5;      // seconds above the line before game over
+  // the physics runs 60 times a second
+  static FIXED_DT = 1 / 60;
+  // seconds you wait between drops
+  static DROP_COOLDOWN = 0.5;
+  // a new ball can be over the line for this long
+  static GRACE_PERIOD = 1.2;
+  // you lose if a ball stays over the line this many seconds
+  static DANGER_LIMIT = 2.5;
 
   constructor(canvas) {
     this.layout = {
       width: 480,
       height: 800,
-      box: { x: 40, y: 140, w: 400, h: 590 }, // the jar, in canvas coordinates
-      lineY: 95,                              // game-over line, in world (jar) coordinates
-      dropY: 45,                              // where the held puffball hangs
+      box: { x: 40, y: 140, w: 400, h: 590 },
+      // the line you can not go over
+      lineY: 95,
+      dropY: 45,
     };
     this.renderer = new Renderer(canvas, this.layout);
     this.sound = new SoundFX();
@@ -37,6 +39,7 @@ class Game {
     requestAnimationFrame((t) => this.loop(t));
   }
 
+  // Set everything back to the start
   restart() {
     const { box } = this.layout;
     this.world = new PhysicsWorld({ width: box.w, height: box.h });
@@ -58,21 +61,25 @@ class Game {
     if (this.onMuteChange) this.onMuteChange(muted);
   }
 
+  // Stop the ball from going through the walls
   clampAim(x, radius) {
     return Math.max(radius, Math.min(this.layout.box.w - radius, x));
   }
 
+  // Drop the ball you are holding
   drop() {
     if (this.state !== 'playing' || this.dropCooldown > 0) return;
     const type = CHARACTERS[this.queue.take()];
     const ball = new Ball(type, this.clampAim(this.aimX, type.radius), this.layout.dropY);
-    ball.vx = (Math.random() - 0.5) * 2; // tiny nudge so perfect stacks don't balance forever
+    // a tiny random push so the balls do not stack perfectly
+    ball.vx = (Math.random() - 0.5) * 2;
     this.world.add(ball);
     this.dropCooldown = Game.DROP_COOLDOWN;
     this.sound.drop();
   }
 
-  /** Contact listener: two identical puffballs touching get queued to merge. */
+  // When 2 balls touch, check if they are the same.
+  // If they are, save them in a list to merge after the physics is done.
   handleContact(a, b) {
     if (a.type !== b.type || a.removed || b.removed) return false;
     a.removed = true;
@@ -81,6 +88,7 @@ class Game {
     return true;
   }
 
+  // Take out the 2 old balls and put the next bigger one in the middle
   resolveMerges() {
     for (const [a, b] of this.pendingMerges) {
       this.world.remove(a);
@@ -93,7 +101,7 @@ class Game {
       if (nextType) {
         const merged = new Ball(nextType, x, y);
         merged.vx = (a.vx + b.vx) / 2;
-        merged.vy = Math.min(0, (a.vy + b.vy) / 2) - 120; // little hop
+        merged.vy = Math.min(0, (a.vy + b.vy) / 2) - 120;
         merged.spawnScale = 0.6;
         this.world.add(merged);
         this.biggestTier = Math.max(this.biggestTier, nextType.tier);
@@ -105,7 +113,7 @@ class Game {
           this.sound.fanfare();
         }
       } else {
-        // Two heroes team up: they fly off for a jackpot and free up space.
+        // 2 Poppys: there is nothing bigger, so they disappear for a lot of points
         points = this.score.addMerge(a.type.points * 4);
         this.particles.emitMerge(x, y, a.radius * 1.5, 'black', points);
       }
@@ -114,6 +122,7 @@ class Game {
     this.pendingMerges.length = 0;
   }
 
+  // You lose if a ball stays above the line too long
   checkGameOver(dt) {
     const { lineY } = this.layout;
     const overLine = this.world.bodies.some(
@@ -144,8 +153,9 @@ class Game {
     this.checkGameOver(dt);
   }
 
+  // The game loop. Update, draw, then do it again for the next frame.
   loop(now) {
-    const dt = Math.min(0.05, (now - this.lastTime) / 1000); // clamp after tab switches
+    const dt = Math.min(0.05, (now - this.lastTime) / 1000);
     this.lastTime = now;
     this.update(dt);
     this.renderer.render(this, dt);

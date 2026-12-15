@@ -1,13 +1,7 @@
-/**
- * Renderer: draws a Game snapshot onto the canvas. It reads game state but never changes it,
- * which keeps drawing code separate from game rules. Also handles high-DPI scaling and
- * converts screen coordinates into world coordinates for the InputController.
- */
+// Draws everything on the canvas.
+// The game is black and white. Only the characters have color.
+
 class Renderer {
-  /**
-   * @param {HTMLCanvasElement} canvas
-   * @param {object} layout logical sizes shared with Game
-   */
   constructor(canvas, layout) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
@@ -18,19 +12,21 @@ class Renderer {
     window.addEventListener('resize', () => this.resize());
   }
 
+  // Make it sharp on screens with more pixels
   resize() {
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.canvas.width = this.layout.width * this.dpr;
     this.canvas.height = this.layout.height * this.dpr;
   }
 
-  /** Screen X (CSS pixels) -> world X inside the jar. */
+  // Change the mouse position into a position inside the jar
   toWorldX(clientX) {
     const rect = this.canvas.getBoundingClientRect();
     const logicalX = ((clientX - rect.left) / rect.width) * this.layout.width;
     return logicalX - this.layout.box.x;
   }
 
+  // This runs every frame. It clears the screen and draws it all again.
   render(game, dt) {
     this.time += dt;
     const ctx = this.ctx;
@@ -41,11 +37,10 @@ class Renderer {
     this.drawHeader(ctx, game);
     this.drawJar(ctx, box);
 
-    // Everything inside the jar uses world coordinates.
     ctx.save();
     ctx.translate(box.x, box.y);
     ctx.beginPath();
-    ctx.rect(-box.x, -box.y, this.layout.width, box.h + box.y); // clip only the bottom/sides lightly
+    ctx.rect(-box.x, -box.y, this.layout.width, box.h + box.y);
     ctx.clip();
     this.drawDangerLine(ctx, game);
     if (game.state === 'playing') this.drawAim(ctx, game);
@@ -63,6 +58,7 @@ class Renderer {
     ctx.fillRect(0, 0, width, height);
   }
 
+  // The title, score, best score, goal, and next ball
   drawHeader(ctx, game) {
     const { width } = this.layout;
     ctx.textBaseline = 'alphabetic';
@@ -81,7 +77,6 @@ class Renderer {
     ctx.fillStyle = 'black';
     ctx.fillText(String(game.score.best), 150, 96);
 
-    // goal: the hero
     const hero = CHARACTERS[HERO_TIER];
     ctx.font = 'bold 14px "Courier New", monospace';
     ctx.fillStyle = 'black';
@@ -101,7 +96,6 @@ class Renderer {
       ctx.fillText(`Chain x${game.score.chain}!`, 24, 122);
     }
 
-    // next-piece preview card
     const cx = width - 62;
     const cy = 62;
     ctx.strokeStyle = 'black';
@@ -126,6 +120,7 @@ class Renderer {
     ctx.strokeRect(box.x - 2, box.y - 2, box.w + 4, box.h + 4);
   }
 
+  // The dashed line. It flashes when the balls are too high.
   drawDangerLine(ctx, game) {
     const { box, lineY } = this.layout;
     const danger = game.dangerTime > 0;
@@ -141,6 +136,7 @@ class Renderer {
     ctx.restore();
   }
 
+  // The ball you are about to drop, and the line showing where it will go
   drawAim(ctx, game) {
     const { dropY, box } = this.layout;
     const type = CHARACTERS[game.queue.current];
@@ -161,6 +157,7 @@ class Renderer {
     ctx.restore();
   }
 
+  // The row of all the characters at the bottom
   drawEvolutionChain(ctx) {
     const { width, height } = this.layout;
     const y = height - 26;
@@ -177,6 +174,7 @@ class Renderer {
     });
   }
 
+  // The box that shows up when you lose
   drawGameOver(ctx, game) {
     const { width, height } = this.layout;
     ctx.save();

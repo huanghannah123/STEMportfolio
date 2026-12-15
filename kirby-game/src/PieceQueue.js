@@ -1,12 +1,7 @@
-/**
- * PieceQueue: decides which puffball you hold now and which comes next.
- * Only the smallest tiers are ever dropped; bigger ones must be earned by merging.
- */
+// Picks which ball you drop now and which one is next.
+// Only the 5 smallest can be dropped. You have to merge to get the bigger ones.
+
 class PieceQueue {
-  /**
-   * @param {number} maxDropTier highest tier that can be dropped (inclusive)
-   * @param {() => number} [random] injectable RNG, handy for tests
-   */
   constructor(maxDropTier = 4, random = Math.random) {
     this.maxDropTier = maxDropTier;
     this.random = random;
@@ -14,11 +9,12 @@ class PieceQueue {
     this.next = this.roll();
   }
 
+  // Pick a random number from 0 to 4
   roll() {
     return Math.floor(this.random() * (this.maxDropTier + 1));
   }
 
-  /** Returns the current tier and advances the queue. */
+  // Use the current ball, move the next one up, and pick a new next one
   take() {
     const tier = this.current;
     this.current = this.next;
