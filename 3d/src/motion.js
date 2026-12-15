@@ -16,7 +16,7 @@ if (sec && sec.classList.contains("live")) {
   const near = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     near.disconnect();
-    import(new URL("medipod.js", document.getElementById("motion-js").src).href).then(m => m.mount(sec.querySelector("canvas"))).then(start)
+    import(new URL("medipod.js?v=2", document.getElementById("motion-js").src).href).then(m => m.mount(sec.querySelector("canvas"))).then(start)
       .catch(err => { console.warn(err); sec.classList.remove("live"); ScrollTrigger.refresh(); });
   }, { rootMargin: "900px" });
   near.observe(sec);
@@ -32,12 +32,15 @@ function start(pod) {
   const tl = gsap.timeline({ defaults: { duration: 1, ease: "power2.inOut" }, onUpdate: () => { dirty = true; show(); } });
   tl.to({}, { duration: .35 })
     .to(s, { az: -14, el: 9, x: -84, y: 62, z: 10, wide: 180, tall: 150 }).to({}, { duration: .5 })
-    .to(s, { az: 27, el: 24, x: -30, y: 56, z: 24, wide: 170, tall: 165 })
-    .to(s, { push: 1, duration: .25 }).to(s, { push: 0, duration: .25 }).to(s, { drawer: 1, duration: .6 }, "<").to({}, { duration: .5 })
-    .to(s, { drawer: 0, duration: .5 }).to(s, { lift: 1, az: -8, el: 13, x: -20, y: 104, z: 20, wide: 250, tall: 235 }, "<.15").to({}, { duration: .5 })
-    .to(s, { lift: 0, duration: .9 }).to(s, { apart: 1, az: -37, el: 23, x: 4, y: 94, z: 14, wide: 385, tall: 320, duration: 1.3 }, "<.25").to({}, { duration: .6 })
-    .to(s, { apart: 0, az: 26, el: 15, x: 0, y: 60, z: 0, wide: 345, tall: 200, duration: 1.2 }).to({}, { duration: .5 });
-  const stops = [0, .9, 2.35, 3.95, 5.55, 7.6], all = tl.duration(); // when each set of words comes in
+    // Dispense: the pod turns see-through, push, the doors open, the pills fall, then the drawer slides out
+    .to(s, { az: 13, el: 15, x: -26, y: 64, z: 10, wide: 150, tall: 165 }, "dose").to(s, { see: 1, duration: .5 }, "dose+=.6")
+    .to(s, { push: 1, duration: .25 }).to(s, { door: 1, duration: .3 }, ">-.05").to(s, { push: 0, duration: .25 }, "<.1")
+    .to(s, { fall: 1, duration: 1.8, ease: "none" }, "<").to(s, { door: 0, duration: .3 }).to(s, { see: 0, duration: .5 }, "<")
+    .to(s, { drawer: 1, duration: .7 }, ">-.1").to(s, { az: 22, el: 36, x: -30, y: 46, z: 30, wide: 140, tall: 135, duration: .9 }, "<").to({}, { duration: .7 })
+    .to(s, { drawer: 0, duration: .5 }, "lift").to(s, { lift: 1, az: -8, el: 13, x: -20, y: 104, z: 20, wide: 250, tall: 235 }, "lift+=.15").to({}, { duration: .5 })
+    .to(s, { lift: 0, duration: .9 }, "apart").to(s, { apart: 1, az: -37, el: 23, x: 4, y: 94, z: 14, wide: 385, tall: 320, duration: 1.3 }, "apart+=.25").to({}, { duration: .6 })
+    .to(s, { apart: 0, az: 26, el: 15, x: 0, y: 60, z: 0, wide: 345, tall: 200, duration: 1.2 }, "end").to({}, { duration: .5 });
+  const L = tl.labels, stops = [0, .75, L.dose + .4, L.lift + .5, L.apart + .6, L.end + .5], all = tl.duration(); // when each set of words comes in
   let on = -1;
   function show() {
     const t = tl.time(); let i = 0;
