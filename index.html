@@ -206,7 +206,7 @@
     .embed iframe { height: 460px; }
   }
 
-  /* Gallery: everything below the hero. Every picture sits in the same 4:5 frame, and selecting one opens a full-screen viewer with the text hidden until asked for. */
+  /* Gallery: everything below the hero. Every picture sits in the same 4:5 frame, and selecting one opens a full-screen viewer with the text under the picture. */
   .sec { padding-top: clamp(3rem, 6vw, 5rem); }
   .sec-head { align-items: end; margin-bottom: clamp(1.8rem, 3vw, 2.6rem); }
   .sec-head h2 { font-size: clamp(2.6rem, 5.4vw, 4.2rem); line-height: 1; }
@@ -225,15 +225,19 @@
 
   /* Full-screen viewer (projects and art share the look) */
   #project { position: fixed; inset: 0; z-index: 50; background: var(--page); }
-  .pv { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  /* The picture fills the first screen and the description sits under it, so people can scroll down to read. */
+  .pv, .lb { --bar: 3.75rem; --foot: 3.1rem; overflow-y: auto; overscroll-behavior: contain; }
+  .pv { position: absolute; inset: 0; outline: none; }
+  .pv-top, .lb-top { position: sticky; top: 0; z-index: 2; height: var(--bar); background: var(--page); }
+  .pv-bottom, .lb-bottom { height: var(--foot); }
   .pv-top, .pv-bottom, .lb-top, .lb-bottom { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .9rem clamp(1rem, 2.5vw, 1.6rem); font-size: .95rem; }
   .pv-top a { text-decoration: none; }
   .pv-title { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pv-ctrl { display: flex; align-items: center; gap: .4rem; }
   .pv-ctrl .count, .lb-top .count { font-size: .8rem; color: var(--muted); min-width: 3.4rem; text-align: center; font-feature-settings: "zero" 1; }
-  .pv-stage { position: relative; min-height: 0; display: grid; place-items: center; padding: 0 clamp(.6rem, 2vw, 1.6rem); }
+  .pv-stage { position: relative; height: calc(100svh - var(--bar) - var(--foot)); display: grid; place-items: center; padding: 0 clamp(.6rem, 2vw, 1.6rem); }
   .pv-stage { overflow: hidden; }
-  .pv-stage img, .pv-stage video { display: block; max-width: 100%; max-height: calc(100svh - 8.4rem); width: auto; height: auto; object-fit: contain; border-radius: 8px; }
+  .pv-stage img, .pv-stage video { display: block; max-width: 100%; max-height: calc(100svh - var(--bar) - var(--foot) - .6rem); width: auto; height: auto; object-fit: contain; border-radius: 8px; }
   .pv-type { width: min(36rem, 100%); aspect-ratio: 4 / 3; background: var(--panel); border-radius: 12px; display: grid; align-content: space-between; padding: 2rem; }
   .pv-type b { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1; }
   .pv-type span { color: var(--muted); }
@@ -241,9 +245,7 @@
   .pv-proj { display: flex; gap: 1.4rem; }
   .pv-proj a { color: var(--muted); text-decoration: none; }
   .pv-proj a:hover { color: var(--ink); }
-  .pv-panel { position: absolute; left: 0; right: 0; top: 3.9rem; bottom: 3.6rem; overflow: auto; overscroll-behavior: contain; background: var(--page); border-top: 1px solid var(--edge);
-    padding: 1rem clamp(1rem, 4vw, 2.5rem) 1rem; transform: translateY(16px); opacity: 0; visibility: hidden; transition: opacity .3s ease, transform .4s cubic-bezier(.2, .7, .2, 1), visibility 0s .4s; }
-  .pv.open .pv-panel { opacity: 1; transform: none; visibility: visible; transition: opacity .3s ease, transform .4s cubic-bezier(.2, .7, .2, 1); }
+  .pv-panel, .lb-foot { background: var(--page); border-top: 1px solid var(--edge); scroll-margin-top: var(--bar); padding: 1.6rem clamp(1rem, 2.5vw, 1.6rem) 4.5rem; }
   .pv-panel .wrap { padding: 0; }
   .pv-panel .p-head { padding: 0 0 1rem; max-width: none; }
   .pv-panel .p-head h1 { font-size: clamp(1.8rem, 3vw, 2.5rem); margin-bottom: .35rem; }
@@ -263,13 +265,10 @@
   .pv-cap .d { display: block; color: var(--muted); margin-top: .25rem; }
 
   /* Art and picture viewer */
-  .lb-inner { grid-template-rows: auto minmax(0, 1fr) auto; position: relative; }
-  .lb-stage, .lb-stage.zoom { padding: 0 clamp(.6rem, 2vw, 1.6rem); min-height: 0; overflow: hidden; place-items: center; }
-  .lb-stage img, .lb-stage.zoom img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100svh - 8.4rem); object-fit: contain; border-radius: 8px; cursor: default; }
-  .lb-foot { position: absolute; left: 0; right: 0; bottom: 3.6rem; max-width: none; margin: 0; text-align: left; background: var(--page); border-top: 1px solid var(--edge);
-    padding: 1.3rem clamp(1rem, 4vw, 2.5rem) 1.6rem; max-height: calc(100% - 7.5rem); overflow: auto; opacity: 0; visibility: hidden; transform: translateY(12px);
-    transition: opacity .3s ease, transform .4s cubic-bezier(.2, .7, .2, 1), visibility 0s .4s; }
-  .lb.open .lb-foot { opacity: 1; visibility: visible; transform: none; transition: opacity .3s ease, transform .4s cubic-bezier(.2, .7, .2, 1); }
+  .lb-inner { display: block; height: auto; }
+  .lb-stage, .lb-stage.zoom { height: calc(100svh - var(--bar) - var(--foot)); padding: 0 clamp(.6rem, 2vw, 1.6rem); overflow: hidden; place-items: center; }
+  .lb-stage img, .lb-stage.zoom img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100svh - var(--bar) - var(--foot) - .6rem); object-fit: contain; border-radius: 8px; cursor: default; }
+  .lb-foot { max-width: none; margin: 0; text-align: left; }
   .lb-foot .t { font-size: 1.6rem; }
   .lb-foot .d { margin: .5rem 0 0; max-width: 70ch; }
   .lb-top div { display: flex; gap: .4rem; }
@@ -554,7 +553,7 @@
       <div><span class="count" id="lb-count" aria-live="polite"></span><button class="linkbtn" type="button" id="lb-prev">Previous</button><button class="linkbtn" type="button" id="lb-next">Next</button></div>
     </div>
     <div class="lb-stage" id="lb-stage"><img id="lb-img" alt=""></div>
-    <div class="lb-bottom"><button class="linkbtn" type="button" id="lb-more" aria-expanded="false">View description</button></div>
+    <div class="lb-bottom"><button class="linkbtn" type="button" id="lb-more">View description</button></div>
     <div class="lb-foot" id="lb-foot"><p class="t" id="lb-title"></p><p class="m" id="lb-meta"></p><p class="d" id="lb-desc"></p></div>
   </div>
 </dialog>
@@ -992,15 +991,14 @@
     document.getElementById("lb-desc").textContent = it.desc || "";
     document.getElementById("lb-count").textContent = lbList.length > 1 ? `${lbI + 1} / ${lbList.length}` : "";
     document.getElementById("lb-prev").disabled = document.getElementById("lb-next").disabled = lbList.length < 2;
-    document.getElementById("lb-more").hidden = !(it.title || it.caption || it.meta || it.desc);
+    document.getElementById("lb-more").hidden = document.getElementById("lb-foot").hidden = !(it.title || it.caption || it.meta || it.desc);
+    lb.scrollTop = 0;
   }
-  const lbMore = document.getElementById("lb-more");
-  const setLbOpen = o => { lb.classList.toggle("open", o); lbMore.textContent = o ? "Hide description" : "View description"; lbMore.setAttribute("aria-expanded", o); };
-  lbMore.onclick = () => setLbOpen(!lb.classList.contains("open"));
+  document.getElementById("lb-more").onclick = () => document.getElementById("lb-foot").scrollIntoView({ behavior: "smooth" });
   function openLB(list, i) {
     lbList = list.filter(x => !isVideo(x.src)); if (!lbList.length) return;
     const target = list[i]; lbI = Math.max(0, lbList.indexOf(target)); if (lbI < 0) lbI = 0;
-    setLbOpen(false); showLB(); lb.showModal();
+    showLB(); lb.showModal(); lb.scrollTop = 0;
     history.pushState({ picture: true }, ""); // so the browser's or phone's own back closes the picture
   }
   const stepLB = d => { lbI = (lbI + d + lbList.length) % lbList.length; showLB(); };
@@ -1046,7 +1044,7 @@
   }
   const pics = (shots, three) => `<div class="pics${three ? " three" : ""}">${shots.map(s => `<figure><div class="box">${media(s, ' data-zoom')}</div><figcaption>${esc(s.caption)}</figcaption></figure>`).join("")}</div>`;
 
-  // Full-screen viewer: one picture at a time, text hidden behind "View description".
+  // Full-screen viewer: one picture at a time, then the description under it.
   function renderProject(p) {
     const i = PROJECTS.indexOf(p);
     const prev = PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length], next = PROJECTS[(i + 1) % PROJECTS.length];
@@ -1054,7 +1052,7 @@
     const slides = p.slides || [];
     const body = document.getElementById("project-body");
     body.innerHTML = `
-      <div class="pv${slides.length ? "" : " open"}">
+      <div class="pv" tabindex="-1">
         <div class="pv-top">
           <a class="back" href="#work" data-home data-back>Back</a>
           <p class="pv-title" style="margin:0">${esc(p.title)}</p>
@@ -1062,7 +1060,7 @@
         </div>
         <div class="pv-stage" data-stage>${slides.length ? "" : `<div class="pv-type"><b>${esc(p.org || p.title)}</b><span>${esc((p.side && p.side.Tools || ""))}</span></div>`}</div>
         <div class="pv-bottom">
-          <button class="linkbtn" type="button" data-desc aria-expanded="${slides.length ? "false" : "true"}">${slides.length ? "View description" : "Hide description"}</button>
+          <button class="linkbtn" type="button" data-desc>View description</button>
           <span class="pv-proj"><span>Other projects</span><a href="${esc(link(prev))}">${esc(prev.title)}</a><a href="${esc(link(next))}">${esc(next.title)}</a></span>
         </div>
         <div class="pv-panel" data-panel>
@@ -1084,8 +1082,8 @@
         </div>
       </div>`;
     const pv = body.querySelector(".pv"), btn = body.querySelector("[data-desc]");
-    const setOpen = o => { pv.classList.toggle("open", o); btn.textContent = o ? "Hide description" : "View description"; btn.setAttribute("aria-expanded", o); };
-    btn.onclick = () => setOpen(!pv.classList.contains("open"));
+    btn.onclick = () => body.querySelector("[data-panel]").scrollIntoView({ behavior: "smooth" });
+    pv.focus({ preventScroll: true }); // so the arrow keys, Space, and Page Down scroll right away
     let k = 0;
     const draw = () => {
       if (!slides.length) return;
@@ -1096,20 +1094,20 @@
       const img = body.querySelector("[data-stage] img");
       if (img && p.play && k === 0) { img.style.cursor = "pointer"; img.title = "Play the game"; img.onclick = () => { location.href = p.play; }; }
     };
-    const step = d => { k = (k + d + slides.length) % slides.length; draw(); };
+    const step = d => { k = (k + d + slides.length) % slides.length; draw(); pv.scrollTop = 0; };
     body.querySelector("[data-prev]")?.addEventListener("click", () => step(-1));
     body.querySelector("[data-next]")?.addEventListener("click", () => step(1));
     pvKeys = e => {
       if (lb.open) return;
       if (e.key === "ArrowLeft" && slides.length > 1) step(-1);
       else if (e.key === "ArrowRight" && slides.length > 1) step(1);
-      else if (e.key === "Escape") { if (pv.classList.contains("open") && slides.length) setOpen(false); else location.hash = "#work"; }
+      else if (e.key === "Escape") { if (pv.scrollTop > 40) pv.scrollTo({ top: 0, behavior: "smooth" }); else location.hash = "#work"; }
     };
     // Swipe between pictures on phones
-    let sx = null;
+    let sx = null, sy = 0;
     const st = body.querySelector("[data-stage]");
-    st.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
-    st.addEventListener("touchend", e => { if (sx == null || slides.length < 2) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); sx = null; });
+    st.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    st.addEventListener("touchend", e => { if (sx == null || slides.length < 2) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1); sx = null; });
     draw();
     body.querySelectorAll(".pics").forEach(g => {
       const imgs = [...g.querySelectorAll("figure")];
