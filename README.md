@@ -76,7 +76,7 @@ Oil paintings and mixed media, plus drawings in pencil, ink, and charcoal, inclu
 
 ## How the site is built
 
-- Hand-written HTML, CSS, and JavaScript with no frameworks and no build step. The homepage is one self-contained `index.html`, and the capstone research has its own page, `research.html`.
+- Hand-written HTML, CSS, and JavaScript with no frameworks and no build step. The homepage is `index.html`, its pictures and clips are in `images/`, and the capstone research has its own page, `research.html`.
 - Hosted with GitHub Pages from the `main` branch.
 - The homepage opens with a loader that deals my project photos and paintings into a small tilted ring while a counter tracks the pictures loading. At 100 the ring opens into a full-width 3D carousel over a sky backdrop, which visitors can drag or swipe. It is built with CSS 3D transforms and one pose function, no WebGL.
 - Each project opens full screen, one picture at a time, with the write-up behind a small "View description" button.
@@ -88,6 +88,7 @@ Oil paintings and mixed media, plus drawings in pencil, ink, and charcoal, inclu
 STEMportfolio/
 ├── index.html                  # homepage (STEM and Art)
 ├── research.html               # capstone research page
+├── images/                     # project photos, clips, and artwork used on the homepage
 ├── research/                   # research figures
 ├── og-image.jpg                # link preview image (Medi-Pod sketch)
 ├── hero-sky.jpg                # sky backdrop behind the homepage carousel
