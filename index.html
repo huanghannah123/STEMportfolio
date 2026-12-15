@@ -355,14 +355,12 @@
 
   #work-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(3rem, 6vw, 5rem) clamp(1.2rem, 2.6vw, 2.2rem); }
   #work-grid .tile { grid-column: span 7; }
-  #work-grid .tile:nth-child(3), #work-grid .tile:nth-child(4), #work-grid .tile:nth-child(7) { grid-column: span 5; }
-  #work-grid .tile:first-child { grid-column: 1 / -1; }
+  #work-grid .tile:nth-child(3), #work-grid .tile:nth-child(4) { grid-column: span 5; }
+  #work-grid .tile:is(:first-child, :last-child) { grid-column: 1 / -1; }
   #work-grid .thumb { aspect-ratio: auto; max-height: none; height: clamp(15rem, 31vw, 25rem); border-radius: 6px; }
-  #work-grid .tile:first-child a { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(1.2rem, 2.6vw, 2.2rem); align-items: end; }
-  #work-grid .tile:first-child .thumb { height: auto; aspect-ratio: 2600 / 1682; }
-  #work-grid .tile:first-child h3 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: .95; letter-spacing: -.045em; }
-  #work-grid .tile.plain { align-self: end; }
-  #work-grid .tile.plain h3 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: .95; letter-spacing: -.045em; }
+  #work-grid .tile:is(:first-child, :last-child) a { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(1.2rem, 2.6vw, 2.2rem); align-items: end; }
+  #work-grid .tile:is(:first-child, :last-child) .thumb { height: auto; aspect-ratio: 2600 / 1682; }
+  #work-grid .tile:is(:first-child, :last-child) h3 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: .95; letter-spacing: -.045em; }
 
   #drawing-grid { display: flex; flex-wrap: wrap; gap: 2.4rem clamp(1rem, 2vw, 1.6rem); }
   #drawing-grid .tile { flex: var(--r, 1) 1 calc(var(--r, 1) * 19rem); min-width: 0; }
@@ -401,7 +399,7 @@
     .spec.bl, .spec.br { bottom: 5.2rem; }
     .dock { bottom: 1.2rem; } .dock a { padding: .55rem .7rem; }
     #work-grid .tile:nth-child(n) { grid-column: 1 / -1; }
-    #work-grid .tile:first-child a { grid-template-columns: 1fr; gap: 0; }
+    #work-grid .tile:is(:first-child, :last-child) a { grid-template-columns: 1fr; gap: 0; }
     #work-grid .thumb { height: 62vw; }
     .stats a, .stats a:nth-child(n) { grid-template-columns: 7.5rem minmax(0, 1fr); }
     .stats b { font-size: 1.35rem; }
@@ -467,7 +465,6 @@
         <li class="tile" id="tile-medi-pod"><a href="#medi-pod"><div class="thumb"><img src="medipod-drawing-sheet-1.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Medi-Pod</h3><p class="meta">Independent project, Jun to Nov 2026, Queens, NY</p><p class="desc">A medicine dispenser for older adults with memory loss, revised in CAD after testing with <strong>55 elders and caregivers</strong>.</p><span class="more">View project</span></div></a></li>
         <li class="tile" id="tile-georgia-tech"><a href="#georgia-tech"><div class="thumb"><img src="images/blender-model-date-panel-three-modules.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Georgia Tech</h3><p class="meta">Atlanta, GA, Summer 2026</p><p class="desc">Selected from 120 applicants. Built and demoed the <strong>first working prototype of Medi-Pod</strong> in a two-week sprint.</p><span class="more">View project</span></div></a></li>
         <li class="tile" id="tile-cooper-union"><a href="#cooper-union"><div class="thumb"><img src="images/final-printed-prototype-cup-held-in.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Cooper Union</h3><p class="meta">New York, NY, Jun to Aug 2025</p><p class="desc">Co-led a 4-person team to design and fabricate a <strong>gyroscope-stabilized cup holder</strong> that keeps its balance under motion.</p><span class="more">View project</span></div></a></li>
-        <li class="tile plain" id="tile-upenn"><a href="#upenn"><div class="tile-text"><h3>UPenn</h3><p class="meta">Virtual, Oct 2024 to Feb 2025</p><p class="desc">Led the technical design of a <strong>smart pet camera and automated treat dispenser</strong>, plus a complete mobile app blueprint.</p><span class="more">View project</span></div></a></li>
         <li class="tile" id="tile-girls-who-code"><a href="#girls-who-code"><div class="thumb"><img src="puffball-drop-cover.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Girls Who Code</h3><p class="meta">Virtual, Summer 2024 &amp; 2025</p><p class="desc">Built <strong>Puffball Drop</strong>, a merge-and-drop puzzle game with 10 original characters, in <strong>JavaScript</strong>, and <strong>mentored 150+ girls</strong> worldwide in coding.</p><span class="more">View project</span></div></a></li>
         <li class="tile" id="tile-hyperbike"><a href="#hyperbike"><div class="thumb"><img src="hyperbike-render.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Hyperbike</h3><p class="meta">Personal project</p><p class="desc">A motorcycle I <strong>built and rendered myself in Blender</strong>, from the bare frame out to a glossy fairing.</p><span class="more">View project</span></div></a></li>
         <li class="tile" id="tile-research"><a href="research.html"><div class="thumb fit"><img src="research/four_solver_plots.png" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Capstone research</h3><p class="meta">Friends Academy capstone, Aug 2026 to present</p><p class="desc">How should a computer solve a Rubik's Cube? I compare <strong>BFS, A*, IDA*, and Monte Carlo Tree Search</strong> in Python on the 2x2x2 cube. Presenting at LISEF.</p><span class="more">Read the research</span></div></a></li>
@@ -515,7 +512,7 @@
         </div>
         <div class="stats">
           <a href="#medi-pod"><b>55</b><span>elders and caregivers who tested Medi-Pod</span></a>
-          <a href="#work" data-home><b>4</b><span>pre-college engineering and design programs</span></a>
+          <a href="#work" data-home><b>3</b><span>pre-college engineering and design programs</span></a>
           <a href="#girls-who-code"><b>150+</b><span>girls mentored in coding through Girls Who Code</span></a>
           <a href="research.html"><b>3,674,160</b><span>positions of the 2x2x2 cube my research searches</span></a>
         </div>
@@ -629,19 +626,6 @@
       points: [
         "Built a **portfolio of technical drawings** demonstrating **precise spatial tolerancing** and design-for-manufacturability (DFM) principles, validated through professional faculty review, through hands-on CAD modeling and technical drafting training.",
         "**Co-led a 4-person team** to design and fabricate a **gyroscope-stabilized cup holder** that achieves self-correcting balance under motion, applying kinetic stability principles to a physical prototype build."
-      ]
-    },
-    {
-      org: "University of Pennsylvania",
-      short: "UPenn",
-      id: "upenn",
-      tools: "Hardware-Software Integration, UI/UX Wireframing, Market Research, User Interviews",
-      role: "Social Innovation Program",
-      place: "Virtual",
-      date: "Oct 2024 to Feb 2025",
-      points: [
-        "Led the technical design of a **smart pet camera and automated treat dispenser**, validated by market research and user interviews confirming product demand, directing the hardware-software integration strategy.",
-        "Authored a **complete mobile app blueprint** spanning user flows and UI/UX wireframes, used to align the hardware and software design, mapping every touchpoint between the device and its companion app."
       ]
     },
     {
@@ -901,9 +885,6 @@
       desc: "Co-led a 4-person team to design and fabricate a **gyroscope-stabilized cup holder** that keeps its balance under motion.",
       thumb: (exp("cooper-union").media || [])[0]?.src,
       slides: exp("cooper-union").media
-    },
-    "upenn": {
-      desc: "Led the technical design of a **smart pet camera and automated treat dispenser**, plus a complete mobile app blueprint."
     },
     "girls-who-code": {
       desc: "Built **Puffball Drop**, a merge-and-drop puzzle game with 10 original characters, in **JavaScript**, and **mentored 150+ girls** worldwide in coding.",
