@@ -281,17 +281,22 @@
     .pv-panel .pv-top-row { grid-template-columns: 1fr; }
   }
 
-  /* Art motion: paintings flow through a tilted diagonal stream (after "Glass Exit Carousel"). */
-  .art-show { position: relative; margin: 0 0 2.4rem; }
-  #paint-stream { width: calc(100vw - 2 * clamp(.6rem, 1.4vw, 1rem)); margin-left: calc(50% - 50vw + clamp(.6rem, 1.4vw, 1rem)); }
-  #paint-stream .show-line { max-width: var(--max); margin: 0 auto; padding-left: clamp(1.1rem, 4vw, 2.5rem); padding-right: clamp(1.1rem, 4vw, 2.5rem); }
-  .stream { --cw: clamp(220px, min(27vw, 50svh), 440px); position: relative; height: clamp(420px, calc(100svh - 7rem), 860px); border-radius: 12px; background: var(--panel); overflow: hidden;
-    perspective: 1300px; perspective-origin: 50% 42%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-  .stream.dragging { cursor: grabbing; }
-  .stream-ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
-  .stream-card { position: absolute; width: var(--cw, 300px); aspect-ratio: 5 / 4; left: calc(var(--cw, 300px) / -2); top: calc(var(--cw, 300px) * -.4);
-    border-radius: 10px; overflow: hidden; background: #ddd; display: block; will-change: transform, opacity; -webkit-user-drag: none; }
-  .stream-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+  /* Sky ring: the paintings on a 3D ring in front of a blue sky. It deals itself out small and tilted the
+     first time it is on screen, then opens into a full-width carousel (after avivashishta.com). */
+  .art-show { position: relative; margin: 0 0 4rem; }
+  #paintings { width: calc(100vw - 2 * clamp(.6rem, 1.4vw, 1rem)); margin-left: calc(50% - 50vw + clamp(.6rem, 1.4vw, 1rem)); scroll-margin-top: 4.5rem; }
+  #paintings .show-line { max-width: var(--max); margin: 0 auto; padding-left: clamp(1.1rem, 4vw, 2.5rem); padding-right: clamp(1.1rem, 4vw, 2.5rem); }
+  .sec.art { padding-top: 2rem; }
+  .ring-frame { position: relative; isolation: isolate; height: clamp(420px, calc(100svh - 7.6rem), 900px); border-radius: 12px; overflow: hidden; background: var(--panel); }
+  .ring-bg { position: absolute; inset: 0; background: #7fb4e6 url("hero-sky.jpg") center 62% / cover no-repeat; opacity: 0; transition: opacity 1.1s ease; }
+  .ring-frame.sky .ring-bg { opacity: 1; }
+  .ring-stage { position: absolute; inset: 0; perspective: calc(var(--rp, 450) * 1px); perspective-origin: 50% 50%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .ring-stage.dragging { cursor: grabbing; }
+  .ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d;
+    transform: translateY(calc(var(--ry, 0) * 1px)) rotateZ(calc(var(--rr, 0) * 1deg)) rotateX(calc(var(--rt, 0) * 1deg)); }
+  .ring-card { position: absolute; left: -90px; top: -160px; width: 180px; height: 320px; display: block; border-radius: 10px; overflow: hidden;
+    background: var(--panel); will-change: transform, opacity; -webkit-user-drag: none; }
+  .ring-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
   .show-line { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .8rem .2rem 0; }
   .show-line p { margin: 0; }
   .show-line .t { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; font-size: 1.35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -299,13 +304,14 @@
   .show-line .h { color: var(--muted); font-size: .92rem; flex-shrink: 0; }
 
   @media (max-width: 600px) {
-    .stream { --cw: 62vw; height: 70svh; }
+    .ring-frame { height: 70svh; }
+    #paintings { scroll-margin-top: 5.8rem; }
     .show-line .h { display: none; }
   }
 
   /* Hero: one name set edge to edge, the hyperbike cutout over it, one key light from the upper left,
-     facts pinned to the corners, one glass dock. The moving light is the only thing on the site that
-     moves on its own. --lx is where the light is (0 to 100), --on is how far it has come up. */
+     facts pinned to the corners, one glass dock. This and the sky ring in Art are
+     the only things that move on their own. --lx is where the light is (0 to 100), --on is how far it has come up. */
   @property --on { syntax: "<number>"; inherits: true; initial-value: 1; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .hero { --lx: 22; --on: 1; position: relative; height: calc(100svh - 3.65rem); min-height: 480px; max-height: 1000px; overflow: hidden; isolation: isolate;
@@ -349,14 +355,12 @@
 
   #work-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(3rem, 6vw, 5rem) clamp(1.2rem, 2.6vw, 2.2rem); }
   #work-grid .tile { grid-column: span 7; }
-  #work-grid .tile:nth-child(3), #work-grid .tile:nth-child(4), #work-grid .tile:nth-child(7) { grid-column: span 5; }
-  #work-grid .tile:first-child { grid-column: 1 / -1; }
+  #work-grid .tile:nth-child(3), #work-grid .tile:nth-child(4) { grid-column: span 5; }
+  #work-grid .tile:is(:first-child, :last-child) { grid-column: 1 / -1; }
   #work-grid .thumb { aspect-ratio: auto; max-height: none; height: clamp(15rem, 31vw, 25rem); border-radius: 6px; }
-  #work-grid .tile:first-child a { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(1.2rem, 2.6vw, 2.2rem); align-items: end; }
-  #work-grid .tile:first-child .thumb { height: auto; aspect-ratio: 2600 / 1682; }
-  #work-grid .tile:first-child h3 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: .95; letter-spacing: -.045em; }
-  #work-grid .tile.plain { align-self: end; }
-  #work-grid .tile.plain h3 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: .95; letter-spacing: -.045em; }
+  #work-grid .tile:is(:first-child, :last-child) a { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(1.2rem, 2.6vw, 2.2rem); align-items: end; }
+  #work-grid .tile:is(:first-child, :last-child) .thumb { height: auto; aspect-ratio: 2600 / 1682; }
+  #work-grid .tile:is(:first-child, :last-child) h3 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: .95; letter-spacing: -.045em; }
 
   #drawing-grid { display: flex; flex-wrap: wrap; gap: 2.4rem clamp(1rem, 2vw, 1.6rem); }
   #drawing-grid .tile { flex: var(--r, 1) 1 calc(var(--r, 1) * 19rem); min-width: 0; }
@@ -395,7 +399,7 @@
     .spec.bl, .spec.br { bottom: 5.2rem; }
     .dock { bottom: 1.2rem; } .dock a { padding: .55rem .7rem; }
     #work-grid .tile:nth-child(n) { grid-column: 1 / -1; }
-    #work-grid .tile:first-child a { grid-template-columns: 1fr; gap: 0; }
+    #work-grid .tile:is(:first-child, :last-child) a { grid-template-columns: 1fr; gap: 0; }
     #work-grid .thumb { height: 62vw; }
     .stats a, .stats a:nth-child(n) { grid-template-columns: 7.5rem minmax(0, 1fr); }
     .stats b { font-size: 1.35rem; }
@@ -461,7 +465,6 @@
         <li class="tile" id="tile-medi-pod"><a href="#medi-pod"><div class="thumb"><img src="medipod-drawing-sheet-1.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Medi-Pod</h3><p class="meta">Independent project, Jun to Nov 2026, Queens, NY</p><p class="desc">A medicine dispenser for older adults with memory loss, revised in CAD after testing with <strong>55 elders and caregivers</strong>.</p><span class="more">View project</span></div></a></li>
         <li class="tile" id="tile-georgia-tech"><a href="#georgia-tech"><div class="thumb"><img src="images/blender-model-date-panel-three-modules.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Georgia Tech</h3><p class="meta">Atlanta, GA, Summer 2026</p><p class="desc">Selected from 120 applicants. Built and demoed the <strong>first working prototype of Medi-Pod</strong> in a two-week sprint.</p><span class="more">View project</span></div></a></li>
         <li class="tile" id="tile-cooper-union"><a href="#cooper-union"><div class="thumb"><img src="images/final-printed-prototype-cup-held-in.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Cooper Union</h3><p class="meta">New York, NY, Jun to Aug 2025</p><p class="desc">Co-led a 4-person team to design and fabricate a <strong>gyroscope-stabilized cup holder</strong> that keeps its balance under motion.</p><span class="more">View project</span></div></a></li>
-        <li class="tile plain" id="tile-upenn"><a href="#upenn"><div class="tile-text"><h3>UPenn</h3><p class="meta">Virtual, Oct 2024 to Feb 2025</p><p class="desc">Led the technical design of a <strong>smart pet camera and automated treat dispenser</strong>, plus a complete mobile app blueprint.</p><span class="more">View project</span></div></a></li>
         <li class="tile" id="tile-girls-who-code"><a href="#girls-who-code"><div class="thumb"><img src="puffball-drop-cover.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Girls Who Code</h3><p class="meta">Virtual, Summer 2024 &amp; 2025</p><p class="desc">Built <strong>Puffball Drop</strong>, a merge-and-drop puzzle game with 10 original characters, in <strong>JavaScript</strong>, and <strong>mentored 150+ girls</strong> worldwide in coding.</p><span class="more">View project</span></div></a></li>
         <li class="tile" id="tile-hyperbike"><a href="#hyperbike"><div class="thumb"><img src="hyperbike-render.jpg" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Hyperbike</h3><p class="meta">Personal project</p><p class="desc">A motorcycle I <strong>built and rendered myself in Blender</strong>, from the bare frame out to a glossy fairing.</p><span class="more">View project</span></div></a></li>
         <li class="tile" id="tile-research"><a href="research.html"><div class="thumb fit"><img src="research/four_solver_plots.png" alt="" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Capstone research</h3><p class="meta">Friends Academy capstone, Aug 2026 to present</p><p class="desc">How should a computer solve a Rubik's Cube? I compare <strong>BFS, A*, IDA*, and Monte Carlo Tree Search</strong> in Python on the 2x2x2 cube. Presenting at LISEF.</p><span class="more">Read the research</span></div></a></li>
@@ -473,8 +476,7 @@
         <h2>Art</h2>
         <p>Paintings and drawings from my portfolio at <a href="https://morningsunart.com/portfolios/hannah-huang/" target="_blank" rel="noopener">Morning Sun Art</a>. Select a piece to see it larger and read about it.</p>
       </div>
-      <h3 class="sub-title" id="paintings">Paintings</h3>
-      <div class="art-show" id="paint-stream"><ol class="grid">
+      <div class="art-show" id="paintings"><ol class="grid">
         <!-- Plain copy for search engines and visitors without JavaScript. The script below replaces it, so edit the text there. -->
         <li class="tile"><div class="thumb"><img src="images/seasick-green.jpg" alt="Sailboats on a green sea under a stormy sky" loading="lazy" decoding="async"></div><div class="tile-text"><h3>Seasick Green</h3><p class="meta">Oil Paint, 20 × 24 in, 2026</p><p class="desc">Sailboats moving across a green sea. A study of motion and water, using layered strokes of color to suggest wind and surface movement.</p></div></li>
         <li class="tile"><div class="thumb"><img src="images/veevees-carapace.jpg" alt="A turtle swimming in blue water" loading="lazy" decoding="async"></div><div class="tile-text"><h3>VeeVee's Carapace</h3><p class="meta">Oil Paint, 20 × 24 in, 2026</p><p class="desc">This is my pet turtle, VeeVee. I painted VeeVee up close so the shell fills most of the frame. Every section of the shell has its own pattern, so I built it slowly in layers of color. The hardest part was keeping the pattern accurate without making it look stiff. I wanted VeeVee to feel alive, not like a diagram. Painting VeeVee made me notice details I had walked past every day.</p></div></li>
@@ -510,7 +512,7 @@
         </div>
         <div class="stats">
           <a href="#medi-pod"><b>55</b><span>elders and caregivers who tested Medi-Pod</span></a>
-          <a href="#work" data-home><b>4</b><span>pre-college engineering and design programs</span></a>
+          <a href="#work" data-home><b>3</b><span>pre-college engineering and design programs</span></a>
           <a href="#girls-who-code"><b>150+</b><span>girls mentored in coding through Girls Who Code</span></a>
           <a href="research.html"><b>3,674,160</b><span>positions of the 2x2x2 cube my research searches</span></a>
         </div>
@@ -624,19 +626,6 @@
       points: [
         "Built a **portfolio of technical drawings** demonstrating **precise spatial tolerancing** and design-for-manufacturability (DFM) principles, validated through professional faculty review, through hands-on CAD modeling and technical drafting training.",
         "**Co-led a 4-person team** to design and fabricate a **gyroscope-stabilized cup holder** that achieves self-correcting balance under motion, applying kinetic stability principles to a physical prototype build."
-      ]
-    },
-    {
-      org: "University of Pennsylvania",
-      short: "UPenn",
-      id: "upenn",
-      tools: "Hardware-Software Integration, UI/UX Wireframing, Market Research, User Interviews",
-      role: "Social Innovation Program",
-      place: "Virtual",
-      date: "Oct 2024 to Feb 2025",
-      points: [
-        "Led the technical design of a **smart pet camera and automated treat dispenser**, validated by market research and user interviews confirming product demand, directing the hardware-software integration strategy.",
-        "Authored a **complete mobile app blueprint** spanning user flows and UI/UX wireframes, used to align the hardware and software design, mapping every touchpoint between the device and its companion app."
       ]
     },
     {
@@ -896,9 +885,6 @@
       desc: "Co-led a 4-person team to design and fabricate a **gyroscope-stabilized cup holder** that keeps its balance under motion.",
       thumb: (exp("cooper-union").media || [])[0]?.src,
       slides: exp("cooper-union").media
-    },
-    "upenn": {
-      desc: "Led the technical design of a **smart pet camera and automated treat dispenser**, plus a complete mobile app blueprint."
     },
     "girls-who-code": {
       desc: "Built **Puffball Drop**, a merge-and-drop puzzle game with 10 original characters, in **JavaScript**, and **mentored 150+ girls** worldwide in coding.",
@@ -1162,77 +1148,148 @@
     setTimeout(() => e.target.textContent = "Copy email", 2000);
   });
 
-  // ---------- Art motion ----------
-  (() => {
-    const P = ART.paintings.length;
-    const lbList = ART_ALL.map(x => ({ src: x.src, title: x.title, meta: artMeta(x), desc: x.desc, alt: x.alt }));
-    const caption = (el, a) => { el.innerHTML = `${esc(a.title)}<span>${esc(artMeta(a))}</span>`; };
+  // ---------- Sky ring (paintings) ----------
+  // Every card has a resting angle on a cylinder, and pose() turns that angle into a position.
+  // formation (0 to 1) deals the cards around a small tilted ring; expansion (0 to 1) opens it into the carousel.
+  const RING = (() => {
+    const SLOTS = 16, DEAL = 0.3;
+    const START = { radius: 205, perspective: 1300, tilt: -22, roll: -20, scale: .41 };
+    const END = { radius: 1800, perspective: 450, scale: 3.6, maxAngle: 80 };
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const angleOf = (slot, angle) => ((slot * 360 / SLOTS + angle + 180) % 360 + 360) % 360 - 180;
+    const scene = e => ({
+      radius: START.radius + (END.radius - START.radius) * e,
+      perspective: START.perspective + (END.perspective - START.perspective) * e,
+      tilt: START.tilt * (1 - e),
+      roll: START.roll * (1 - e),
+      scale: START.scale + (END.scale - START.scale) * e * e,
+      // Past this angle a card is edge-on to a camera inside the ring, so it is hidden.
+      maxAngle: 180 - (180 - END.maxAngle) * e
+    });
+    // 0 degrees is the far centre of the ring, plus or minus 180 is the card nearest the camera.
+    // Undealt cards wait at the front (-180) and swing out to their real angle in turn.
+    function pose(angle, formation, sc) {
+      const around = ((angle + 180) % 360 + 360) % 360;
+      const order = around / 360;
+      const t = clamp((formation - order * (1 - DEAL)) / DEAL);
+      const dealt = 1 - (1 - t) ** 3;
+      const placed = -180 + around * dealt;
+      const r = placed * Math.PI / 180;
+      const radius = sc.radius - (1 - dealt) * order * 24;
+      const z = -Math.cos(r) * radius;
+      return { x: -Math.sin(r) * radius, y: 0, z, yaw: placed, scale: sc.scale, appear: Math.min(1, t * 2.5), behindCamera: z > sc.perspective * .55 || Math.abs(placed) > sc.maxAngle };
+    }
+    return { SLOTS, DEAL, START, END, clamp, angleOf, scene, pose };
+  })();
 
-    // Paintings: a diagonal stream of tilted cards. It moves only when someone drags it or presses a button.
-    const sHost = document.getElementById("paint-stream");
-    if (sHost) {
-      sHost.innerHTML = `<div class="stream" aria-label="Paintings. Drag to browse, select one to see it full screen."><div class="stream-ring"></div></div>
-        <div class="show-line"><p class="t" data-t></p><p class="h"><button class="linkbtn" type="button" data-prev aria-label="Previous painting">Previous</button><button class="linkbtn" type="button" data-next aria-label="Next painting">Next</button></p></div>`;
-      const stage = sHost.querySelector(".stream"), ring = sHost.querySelector(".stream-ring"), tEl = sHost.querySelector("[data-t]");
-      const items = ART.paintings, N = items.length;
-      const cards = items.map((a, i) => {
-        const el = document.createElement("a");
-        el.href = "#art"; el.className = "stream-card"; el.draggable = false; el.dataset.i = i;
-        el.innerHTML = `<img src="${url(a.src)}" alt="" draggable="false" decoding="async"><span class="sr">${esc(a.title)}</span>`;
-        ring.appendChild(el); return { el, last: "" };
-      });
-      let off = 0, target = 0, vel = 0, drag = null, moved = 0, onScreen = false, lastT = performance.now(), front = -1;
-      const wrap = p => ((p % N) + N + N / 2) % N - N / 2;
-      function tick(now) {
-        const dt = Math.min(64, now - lastT); lastT = now;
-        if (onScreen && !document.getElementById("home").hidden) {
-          vel += (target - off) * .02 * (dt / 16.7); vel *= Math.pow(.8, dt / 16.7); off += vel * (dt / 16.7);
-          const cw = parseFloat(getComputedStyle(stage).getPropertyValue("--cw")) || 300;
-          let best = 9, bi = 0;
-          cards.forEach((c, i) => {
-            const p = wrap(i - off), ap = Math.abs(p);
-            if (ap < best) { best = ap; bi = i; }
-            // The ribbon sweeps from the top left (far) to the bottom right (near) and twists as it goes,
-            // so the cards read as a spiral. Past the front a card speeds up, tips over, and leaves: the "exit".
-            const ex = Math.max(0, p - .5);
-            const x = p * cw * .6 + ex * ex * cw * .2;
-            const y = p * cw * .31 + Math.sin(p * .7) * cw * .05 + ex * ex * cw * .09;
-            const z = p * 70 - p * p * 12 + ex * 60;
-            const ry = -30 + p * 3 - ex * 10, rx = 10 + p * 1.5 + ex * 14, rz = -10 + p * 2 - ex * 5;
-            const tf = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
-            const op = Math.max(0, Math.min(1, 4.4 - ap)).toFixed(3);
-            const key = tf + op;
-            if (c.last !== key) { c.last = key; c.el.style.transform = tf; c.el.style.opacity = op; c.el.style.visibility = +op < .02 ? "hidden" : ""; }
-          });
-          if (bi !== front) { front = bi; caption(tEl, items[bi]); }
-        }
-        requestAnimationFrame(tick);
-      }
-      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(stage);
-      stage.addEventListener("pointerdown", e => { if (e.button === 0) { drag = { x: e.clientX, t: target }; moved = 0; } });
-      addEventListener("pointermove", e => {
-        if (!drag) return;
-        const dx = e.clientX - drag.x; moved = Math.max(moved, Math.abs(dx));
-        if (moved > 6) stage.classList.add("dragging");
-        target = drag.t - dx / 230;
-      });
-      addEventListener("pointerup", () => { drag = null; stage.classList.remove("dragging"); });
-      stage.addEventListener("click", e => {
-        e.preventDefault();
-        if (moved > 6) { moved = 0; return; }
-        const el = e.target.closest(".stream-card");
-        if (el) openLB(lbList, +el.dataset.i);
-      });
-      sHost.querySelector("[data-prev]").onclick = () => { target = Math.round(target) - 1; };
-      sHost.querySelector("[data-next]").onclick = () => { target = Math.round(target) + 1; };
-      caption(tEl, items[0]);
-      requestAnimationFrame(tick);
+  (() => {
+    const host = document.getElementById("paintings");
+    if (!host) return;
+    const { SLOTS, clamp, angleOf, scene, pose } = RING, STEP = 360 / SLOTS;
+    const ITEMS = ART.paintings, N = ITEMS.length;
+    const list = ART_ALL.map(x => ({ src: x.src, title: x.title, meta: artMeta(x), desc: x.desc, alt: x.alt }));
+    host.innerHTML = `<div class="ring-frame"><div class="ring-bg"></div><div class="ring-stage" role="group" aria-label="Paintings. Drag to turn the ring, select one to see it full screen."><div class="ring"></div></div></div>
+      <div class="show-line"><p class="t" data-t></p><p class="h"><button class="linkbtn" type="button" data-prev aria-label="Previous painting">Previous</button><button class="linkbtn" type="button" data-next aria-label="Next painting">Next</button></p></div>`;
+    const frame = host.querySelector(".ring-frame"), stage = host.querySelector(".ring-stage"), ringEl = host.querySelector(".ring"), tEl = host.querySelector("[data-t]");
+
+    const cards = [];
+    function fill(c, idx) {
+      const n = ((-idx % N) + N) % N; // the ring turns left to right, so this keeps Next in the paintings' order
+      c.item = idx; c.n = n;
+      c.el.dataset.i = n;
+      c.el.innerHTML = `<img src="${url(ITEMS[n].src)}" alt="" draggable="false" decoding="async"><span class="sr">${esc(ITEMS[n].title)}</span>`;
+    }
+    for (let s = 0; s < SLOTS; s++) {
+      const el = document.createElement("a");
+      el.href = "#art"; el.className = "ring-card"; el.draggable = false; el.dataset.slot = s;
+      const c = { el, slot: s, tf: "", o: "" };
+      fill(c, s - SLOTS * Math.floor((s * STEP + 180) / 360));
+      ringEl.appendChild(el); cards.push(c);
     }
 
+    let formation = 0, expansion = 0, angle = 0, target = 0, vel = 0, front = -1;
+    let onScreen = false, opening = null, hover = false, drag = null, moved = 0, last = performance.now();
+
+    function render() {
+      const sc = scene(expansion);
+      stage.style.setProperty("--rp", sc.perspective.toFixed(1));
+      ringEl.style.setProperty("--rt", sc.tilt.toFixed(2));
+      ringEl.style.setProperty("--rr", sc.roll.toFixed(2));
+      ringEl.style.setProperty("--ry", (-14 * (1 - expansion) ** 2).toFixed(1));
+      let best = 999, f = null;
+      for (const c of cards) {
+        const a = angleOf(c.slot, angle);
+        const want = c.slot - Math.floor((c.slot * STEP + angle + 180) / 360) * SLOTS;
+        const p = pose(a, formation, sc);
+        const op = p.behindCamera ? 0 : p.appear * Math.min(clamp((sc.perspective * .55 - p.z) / (sc.perspective * .15)), clamp((sc.maxAngle - Math.abs(p.yaw)) / 8));
+        // A card takes its next painting while it is out of sight behind the camera.
+        if (want !== c.item && (op === 0 || Math.abs(a) > 150)) fill(c, want);
+        const tf = `translate3d(${p.x.toFixed(1)}px,0,${p.z.toFixed(1)}px) rotateY(${p.yaw.toFixed(2)}deg) scale(${p.scale.toFixed(3)})`;
+        if (c.tf !== tf) c.el.style.transform = c.tf = tf;
+        const o = op.toFixed(3);
+        if (c.o !== o) { c.el.style.opacity = c.o = o; c.el.style.visibility = op < .02 ? "hidden" : ""; c.el.tabIndex = op < .02 ? -1 : 0; }
+        if (Math.abs(a) < best) { best = Math.abs(a); f = c; }
+      }
+      if (f.n !== front) { front = f.n; tEl.innerHTML = `${esc(ITEMS[front].title)}<span>${esc(artMeta(ITEMS[front]))}</span>`; }
+    }
+
+    // Deal 1.5 s, then open 1.7 s. It plays once, for every visitor.
+    const ease = k => k < .5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2;
+    function tick(now) {
+      const dt = Math.min(64, now - last); last = now;
+      if (onScreen && !home.hidden) {
+        if (opening !== null && expansion < 1) {
+          opening += dt;
+          formation = clamp(opening / 1500);
+          expansion = ease(clamp((opening - 1400) / 1700));
+          if (opening > 1400) frame.classList.add("sky");
+        }
+        if (!drag && !hover && expansion === 1) target += dt * .004; // about 4 degrees a second
+        vel += (target - angle) * .012 * (dt / 16.7);
+        vel *= Math.pow(.82, dt / 16.7);
+        angle += vel * (dt / 16.7);
+        render();
+      }
+      requestAnimationFrame(tick);
+    }
+    let ready = false, seen = false;
+    const start = () => { if (ready && seen && opening === null) opening = 0; };
+    Promise.race([Promise.all(cards.map(c => c.el.querySelector("img").decode().catch(() => {}))), new Promise(d => setTimeout(d, 5000))]).then(() => { ready = true; start(); });
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (e.intersectionRatio > .4) { seen = true; start(); } }, { threshold: [0, .4] }).observe(frame);
+
+    stage.addEventListener("pointerover", e => { hover = e.pointerType === "mouse" && !!e.target.closest(".ring-card"); });
+    stage.addEventListener("pointerleave", () => { hover = false; });
+    stage.addEventListener("pointerdown", e => { if (e.button === 0) { drag = { x: e.clientX, t: target }; moved = 0; } });
+    addEventListener("pointermove", e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x; moved = Math.max(moved, Math.abs(dx));
+      if (moved > 6) { stage.classList.add("dragging"); target = drag.t - dx * 360 / Math.max(900, innerWidth * 1.6); }
+    });
+    const drop = () => { drag = null; stage.classList.remove("dragging"); };
+    addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
+    stage.addEventListener("wheel", e => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); target += e.deltaX * .06;
+    }, { passive: false });
+    stage.addEventListener("click", e => {
+      e.preventDefault();
+      if (moved > 6) { moved = 0; return; }
+      const el = e.target.closest(".ring-card");
+      if (el) openLB(list, +el.dataset.i);
+    });
+    stage.addEventListener("focusin", e => {
+      const el = e.target.closest(".ring-card");
+      if (el && el.matches(":focus-visible")) target = angle - angleOf(+el.dataset.slot, angle);
+    });
+    const turn = d => { target = (Math.round(target / STEP) + d) * STEP; };
+    host.querySelector("[data-prev]").onclick = () => turn(-1);
+    host.querySelector("[data-next]").onclick = () => turn(1);
+    render();
+    requestAnimationFrame(tick);
   })();
 
   // ---------- Hero light ----------
-  // The one thing on the page that moves by itself: the key light comes up, then drifts slowly across
+  // The key light comes up, then drifts slowly across
   // the name and the bike. It follows the mouse when there is one. Hannah wants it to play for every visitor.
   (() => {
     const hero = document.querySelector(".hero");
