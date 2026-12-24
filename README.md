@@ -46,7 +46,7 @@ A 4-in-1 medicine dispenser for elderly users with memory loss. Self-led pilot p
 
 ## Capstone research
 
-[Read the research page](https://huanghannah123.github.io/STEMportfolio/research.html). Friends Academy capstone, August 2026 to present, presenting at LISEF.
+[Read the research page](https://huanghannah123.github.io/STEMportfolio/research.html). Friends Academy capstone, August 2026 to present, presenting at LISEF. The paper is a [preprint on Zenodo](https://doi.org/10.5281/zenodo.25607883).
 
 My question is whether more advanced search methods solve the 2x2x2 Rubik's Cube more efficiently. I compare breadth-first search (BFS), A*, IDA* with a 40,320-entry corner pattern database, and Monte Carlo tree search (MCTS) on accuracy, run time, and peak memory, across 178 positions grouped by their true optimal distance. IDA* solved every position optimally with a few kilobytes of memory, while MCTS solved none of the 9-move positions. The code is in [rubiks_cube_solver](https://github.com/huanghannah123/rubiks_cube_solver).
 
