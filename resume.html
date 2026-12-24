@@ -144,8 +144,10 @@
   .g-stage { min-height: 0; display: grid; place-items: center; padding: 0 clamp(.6rem, 2vw, 1.6rem); }
   .g-stage img { max-height: calc(100svh - 7.5rem); width: auto; }
   .g-cap { margin: 0; padding: .7rem 1rem 1rem; text-align: center; color: var(--muted); font-size: .95rem; }
-  .sheet { display: block; border: 1px solid var(--edge); max-width: 900px; margin: 0 auto 3rem; background: #fff; }
+  .sheet { position: relative; display: block; border: 1px solid var(--edge); max-width: 900px; margin: 0 auto 3rem; background: #fff; }
   .sheet img { width: 100%; }
+  .sheet a { position: absolute; }
+  .sheet a:hover { background: rgba(0,0,0,.08); }
 </style>
 </head>
 <body>
@@ -165,7 +167,21 @@
 <main class="wrap">
   <div class="p-bar"><a href="./">Back</a><a href="Hannah_Huang_Resume.pdf">Open the PDF</a></div>
   <div class="p-head"><h1>Resume</h1></div>
-  <a class="sheet" href="Hannah_Huang_Resume.pdf"><img src="resume.svg" width="612" height="792" alt="Hannah Huang's resume, one page. Open the PDF for selectable text."></a>
+  <div class="sheet"><img src="resume.svg" width="612" height="792" alt="Hannah Huang's resume, one page. Open the PDF for selectable text.">
+    <a href="mailto:hannahhuang0407@gmail.com" aria-label="Email Hannah Huang" style="left:29.93%;top:6.92%;width:21.45%;height:1.59%"></a>
+    <a href="./" aria-label="huanghannah123.github.io/STEMportfolio" style="left:52.58%;top:7.34%;width:29.36%;height:1.19%"></a>
+    <a href="./research.html" aria-label="Friends Academy Capstone" style="left:25.29%;top:19.06%;width:18.97%;height:1.19%"></a>
+    <a href="https://github.com/huanghannah123/rubiks_cube_solver" target="_blank" rel="noopener" aria-label="code on GitHub" style="left:74.09%;top:20.56%;width:10.96%;height:1.19%"></a>
+    <a href="https://doi.org/10.5281/zenodo.25607883" target="_blank" rel="noopener" aria-label="doi.org/10.5281/zenodo.25607883" style="left:45.51%;top:28.07%;width:23.69%;height:1.19%"></a>
+    <a href="./#medi-pod" aria-label="Medi-Pod" style="left:27.87%;top:29.83%;width:6.86%;height:1.19%"></a>
+    <a href="./#georgia-tech" aria-label="Georgia Tech Pre-College Program" style="left:15.62%;top:37.59%;width:24.35%;height:1.19%"></a>
+    <a href="./#cooper-union" aria-label="Cooper Union Summer STEM Program" style="left:47.36%;top:42.35%;width:27.35%;height:1.19%"></a>
+    <a href="./#girls-who-code" aria-label="Girls Who Code" style="left:39.59%;top:53.37%;width:11.25%;height:1.19%"></a>
+    <a href="./kirby-game/" aria-label="JavaScript games" style="left:19.02%;top:56.38%;width:11.96%;height:1.19%"></a>
+    <a href="https://fa-inkwell.org/staff_name/hannah-h/" target="_blank" rel="noopener" aria-label="fa-inkwell.org" style="left:27.08%;top:65.62%;width:9.77%;height:1.19%"></a>
+    <a href="https://www.worldcubeassociation.org/persons/2022HUAN10" target="_blank" rel="noopener" aria-label="World Cube Association" style="left:65.23%;top:81.38%;width:16.96%;height:1.19%"></a>
+    <a href="./#hyperbike" aria-label="Blender" style="left:31.82%;top:87.11%;width:5.43%;height:1.19%"></a>
+  </div>
 </main>
 <footer class="site-foot">
   <div class="wrap">
