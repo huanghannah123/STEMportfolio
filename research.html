@@ -3,15 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Hannah Huang's capstone research: comparing BFS, A*, IDA* with pattern databases, and Monte Carlo Tree Search for solving the 2x2x2 Rubik's Cube in Python.">
-<title>Capstone research | Hannah Huang</title>
+<meta name="description" content="Rubik's Cube research paper by Hannah Huang (Friends Academy). Compares BFS, A*, IDA* with a pattern database, and Monte Carlo tree search on the 2x2x2 cube.">
+<title>Rubik's Cube search algorithms research paper | Hannah Huang</title>
 <link rel="canonical" href="https://huanghannah123.github.io/STEMportfolio/research.html">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Capstone research: solving the Rubik's Cube with search">
+<meta property="og:title" content="Rubik's Cube search algorithms research paper by Hannah Huang">
 <meta property="og:description" content="BFS, A*, IDA*, and MCTS tested on 178 positions of the 2x2x2 Rubik's Cube.">
 <meta property="og:url" content="https://huanghannah123.github.io/STEMportfolio/research.html">
 <meta property="og:image" content="https://huanghannah123.github.io/STEMportfolio/research/fig1_success_rate.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Hannah Huang">
+<meta name="citation_title" content="A Comparative Analysis of Heuristic and Pattern Database Search Algorithms for Optimal Solving of the Rubik's Cube State Space">
+<meta name="citation_author" content="Huang, Hannah">
+<meta name="citation_author_institution" content="Friends Academy">
+<meta name="citation_publication_date" content="2026/12/24">
+<meta name="citation_doi" content="10.5281/zenodo.25607883">
+<meta name="citation_pdf_url" content="https://huanghannah123.github.io/STEMportfolio/research/Huang_Rubiks_Cube_Search_2026.pdf">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "A Comparative Analysis of Heuristic and Pattern Database Search Algorithms for Optimal Solving of the Rubik's Cube State Space",
+  "name": "A Comparative Analysis of Heuristic and Pattern Database Search Algorithms for Optimal Solving of the Rubik's Cube State Space",
+  "author": {
+    "@type": "Person",
+    "name": "Hannah Huang",
+    "url": "https://huanghannah123.github.io/STEMportfolio/",
+    "affiliation": {
+      "@type": "HighSchool",
+      "name": "Friends Academy"
+    }
+  },
+  "datePublished": "2026-12-24",
+  "creativeWorkStatus": "Preprint",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Zenodo"
+  },
+  "identifier": "https://doi.org/10.5281/zenodo.25607883",
+  "sameAs": [
+    "https://doi.org/10.5281/zenodo.25607883",
+    "https://zenodo.org/records/25607883"
+  ],
+  "url": "https://huanghannah123.github.io/STEMportfolio/research.html",
+  "mainEntityOfPage": "https://huanghannah123.github.io/STEMportfolio/research.html",
+  "encoding": {
+    "@type": "MediaObject",
+    "contentUrl": "https://huanghannah123.github.io/STEMportfolio/research/Huang_Rubiks_Cube_Search_2026.pdf",
+    "encodingFormat": "application/pdf"
+  },
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "keywords": "Rubik's Cube, 2x2x2 Rubik's Cube, search algorithms, heuristic search, A* search, IDA*, breadth-first search, Monte Carlo tree search, pattern databases, state-space search",
+  "abstract": "Search algorithms help computers plan routes and play games. The Rubik's Cube is a common test for them because every position has a shortest solution, but the 3x3x3 cube has about 4.3 × 10^19 positions, which is too many to check one by one. This paper compares four algorithms on the smaller 2x2x2 cube: breadth-first search (BFS), A*, iterative-deepening A* (IDA*), and Monte Carlo tree search (MCTS) with two different scores. A*, IDA*, and MCTS were tested on the same 178 positions, which are 1 to 9 moves from one fixed solved orientation. BFS was tested on the 98 positions that are up to 5 moves away. I measured solve rate, run time, states generated, peak memory, and extra moves beyond the shortest solution. My hypothesis was that the more complex algorithms would find the shortest path with fewer states, less time, and less memory than BFS, and it was partly right. A* and IDA* used the same pattern database and solved all 178 positions with the shortest solution. At 9 moves A* was faster (a median of 10.1 seconds as compared to 14.7), but it used about 927 MB of memory and IDA* used about 5 KB. MCTS had 5 seconds for each position. It solved every position up to 3 moves away and 12 of 20 at 5 moves with the better score, but none past 6. Having an accurate estimate of the remaining distance helped much more than using a more complicated algorithm."
+}
+</script>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='28' fill='%23fff' text-anchor='middle'%3EHH%3C/text%3E%3C/svg%3E">
 <style>
@@ -169,6 +214,7 @@
   <header class="p-head">
     <h1>Capstone research</h1>
     <p class="sub">A Comparative Analysis of Heuristic and Pattern Database Search Algorithms for Optimal Solving of the Rubik's Cube State Space</p>
+    <p class="kick">By Hannah Huang</p>
     <p class="kick">Friends Academy capstone, Aug 2026 to present. I will present it at LISEF. The paper is a <a href="https://doi.org/10.5281/zenodo.25607883" target="_blank" rel="noopener">preprint on Zenodo</a> (December 2026).</p>
   </header>
   <div class="top">
@@ -183,6 +229,7 @@
       </ul>
   </div>
   <div class="jump" role="navigation" aria-label="Sections on this page">
+      <a href="#paper">Paper</a>
       <a href="#question">Question</a>
       <a href="#solvers">Solvers</a>
       <a href="#results">Results</a>
@@ -191,6 +238,12 @@
       <a href="#code">Code</a>
       <a href="#sources">Sources</a>
     </div>
+
+  <section id="paper" aria-labelledby="paper-title">
+    <h2 class="sec-title" id="paper-title">Paper</h2>
+    <p class="lede">Search algorithms help computers plan routes and play games. The Rubik's Cube is a common test for them because every position has a shortest solution, but the 3x3x3 cube has about 4.3 × 10<sup>19</sup> positions, which is too many to check one by one. This paper compares four algorithms on the smaller 2x2x2 cube: breadth-first search (BFS), A*, iterative-deepening A* (IDA*), and Monte Carlo tree search (MCTS) with two different scores. A*, IDA*, and MCTS were tested on the same 178 positions, which are 1 to 9 moves from one fixed solved orientation. BFS was tested on the 98 positions that are up to 5 moves away. I measured solve rate, run time, states generated, peak memory, and extra moves beyond the shortest solution. My hypothesis was that the more complex algorithms would find the shortest path with fewer states, less time, and less memory than BFS, and it was partly right. A* and IDA* used the same pattern database and solved all 178 positions with the shortest solution. At 9 moves A* was faster (a median of 10.1 seconds as compared to 14.7), but it used about 927 MB of memory and IDA* used about 5 KB. MCTS had 5 seconds for each position. It solved every position up to 3 moves away and 12 of 20 at 5 moves with the better score, but none past 6. Having an accurate estimate of the remaining distance helped much more than using a more complicated algorithm.</p>
+    <p><a href="research/Huang_Rubiks_Cube_Search_2026.pdf">Read the PDF</a> (5 pages), or see the <a href="https://doi.org/10.5281/zenodo.25607883" target="_blank" rel="noopener">preprint on Zenodo</a>. It has not been peer reviewed.</p>
+  </section>
 
   <section id="question" aria-labelledby="q-title">
     <h2 class="sec-title" id="q-title">Research question</h2>
