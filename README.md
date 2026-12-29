@@ -67,7 +67,7 @@ My question is whether more advanced search methods solve the 2x2x2 Rubik's Cube
 
 ## Art
 
-Oil paintings and mixed media, plus drawings in pencil, ink, and charcoal, including design process boards, charcoal still lifes, a figure study, and product sketches. On the site, the paintings move through a tilted stream and the drawings flip like a split-flap sign.
+Oil paintings and mixed media, plus drawings in pencil, ink, and charcoal, including charcoal still lifes, a figure study, and product sketches. On the site, the paintings move through a tilted stream and the drawings flip like a split-flap sign.
 
 <p align="center">
   <img src="stroke-by-stroke.jpg" alt="Painting of a rowing crew passing under bridge arches" width="360">
