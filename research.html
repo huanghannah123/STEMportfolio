@@ -215,10 +215,10 @@
     <h1>Capstone research</h1>
     <p class="sub">A Comparative Analysis of Heuristic and Pattern Database Search Algorithms for Optimal Solving of the Rubik's Cube State Space</p>
     <p class="kick">By Hannah Huang</p>
-    <p class="kick">Friends Academy capstone, Aug 2026 to present. I will present it at LISEF. The paper is a <a href="https://doi.org/10.5281/zenodo.25607883" target="_blank" rel="noopener">preprint on Zenodo</a> (December 2026).</p>
+    <p class="kick">Friends Academy capstone, Aug 2026 to present. I will present it at LISEF and NYSSEF. The paper is a <a href="https://doi.org/10.5281/zenodo.25607883" target="_blank" rel="noopener">preprint on Zenodo</a> (December 2026).</p>
   </header>
   <div class="top">
-    <div><p class="lede">I compete in Rubik's Cube competitions, and this project asks how a computer should solve one. In Python, I measured how much each step up in search strategy helps on the <strong>2x2x2 Rubik's Cube</strong> (the Pocket Cube). <strong>Breadth-first search, A*, IDA* with a pattern database, and Monte Carlo Tree Search</strong> each try to solve the same cube positions. The 2x2x2 is the pilot puzzle because its whole state space can be searched, so I can check every solver's answer against the true shortest solution. The 3x3x3 comes next.</p></div>
+    <div><p class="lede">I compete in Rubik's Cube competitions, and this project asks how a computer should solve one. In Python, I measured how much each step up in search strategy helps on the <strong>2x2x2 Rubik's Cube</strong> (the Pocket Cube). <strong>Breadth-first search, A*, IDA* with a pattern database, and Monte Carlo Tree Search</strong> each try to solve the same cube positions. The 2x2x2 is the pilot puzzle because it is small enough to find shortest solutions on a laptop. IDA* found the true distance of every test position, BFS confirmed those distances up to 5 moves, and A* matched all 178. The 3x3x3 comes next.</p></div>
     <ul class="callouts" aria-label="Project facts">
         <li><span class="label">Puzzle</span><span>2x2x2 cube, all 3,674,160 positions mapped</span></li>
         <li><span class="label">Solvers</span><span>BFS, A*, IDA*, and two versions of MCTS</span></li>
@@ -332,7 +332,7 @@
       <dt>MCTS</dt><dd>UCT selection with exploration constant √2, random rollouts of 20 moves, and a budget of 5 seconds or 50,000 iterations per position.</dd>
       <dt>Statistics</dt><dd>Success rates carry 95% Wilson confidence intervals. Run time counts solved runs only, since a failed MCTS run always lasts its full time limit. Peak memory comes from Python's <code>tracemalloc</code> in a separate, untimed rerun of the same search.</dd>
       <dt>Reproducible</dt><dd>Every random choice is seeded (seed 2026). All runs used my laptop, an Asus Zenbook 14 with an AMD Ryzen 7.</dd>
-      <dt>Limitations</dt><dd>IDA* had no time limit, and 24 of its 178 solves took longer than the 5 seconds MCTS received (the slowest took 118 seconds). On failed positions, the sticker MCTS reached a median of about 44,000 iterations and the slower corner version about 25,000, so the two did not search equal amounts. <code>tracemalloc</code> does not count Python's recursion stack, so IDA*'s memory reads slightly low.</dd>
+      <dt>Limitations</dt><dd>A cube counts as solved in one fixed orientation, so 36 of the 178 positions are closer to solved if you ignore turning the whole cube. The full map of 3,674,160 positions comes from a separate model that holds one corner still, and I did not use it to grade the 178 positions. Each timing was run once, and I ran no significance tests. IDA* had no time limit, and 24 of its 178 solves took longer than the 5 seconds MCTS received (the slowest took 118 seconds). On failed positions, the sticker MCTS reached a median of about 44,000 iterations and the slower corner version about 25,000, so the two did not search equal amounts. <code>tracemalloc</code> does not count Python's recursion stack, so IDA*'s memory reads slightly low.</dd>
     </dl>
 
     <h3 class="sub-h">Roadmap</h3>
@@ -381,7 +381,7 @@
       <li>Kocsis and Szepesvári (2006), Bandit based Monte-Carlo planning; and Browne et al. (2012), A survey of Monte Carlo tree search methods.</li>
       <li>Agostinelli et al. (2019), Solving the Rubik's cube with deep reinforcement learning and search (DeepCubeA), a learned heuristic I use for comparison.</li>
     </ol>
-    <p>The full annotated list of 25 sources is in <a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/docs/research_sources.md" target="_blank" rel="noopener">research_sources.md</a>.</p>
+    <p>The full annotated list of 26 sources is in <a href="https://github.com/huanghannah123/rubiks_cube_solver/blob/main/docs/research_sources.md" target="_blank" rel="noopener">research_sources.md</a>.</p>
   </section>
 
   <p class="end-back"><a class="back" href="./#work" data-back>Back</a></p>
