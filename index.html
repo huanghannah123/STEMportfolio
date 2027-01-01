@@ -471,7 +471,7 @@
     <p class="spec bl"><b>Hyperbike</b>Modeled in Blender</p>
     <p class="spec br"><b>Manhasset</b>New York</p>
     <div class="dock">
-      <a href="#medi-pod">Medi-Pod</a><a href="research.html">Research</a><a href="#art" data-home>Art</a><a class="go" href="#medipod-3d" data-home>See the work</a>
+      <a href="#medi-pod">Medi-Pod</a><a href="research.html">Research</a><a href="#art" data-home>Art</a><a class="go" href="#medipod-3d" data-home aria-label="Learn more about Medi-Pod">Learn more</a>
     </div>
   </section>
   <div class="wrap">
@@ -496,7 +496,7 @@
         <li><h3>One push, one dose</h3><p>Push the button and the Morning pills drop from the clear top into the blue drawer, which slides out. The button is <strong>44 by 20 mm</strong>, big enough for a thumb or a palm.</p></li>
         <li><h3>Each pod lifts out</h3><p>A pod is <strong>60 mm wide</strong> with rounded edges and a grip on both sides, so it fits in one hand.</p></li>
         <li><h3>How it fits together</h3><p>Each pod has a clear lid, a divider that makes 4 compartments, a button, a time label, and a drawer. The tray underneath charges them.</p></li>
-        <li><h3>55 people helped me revise it</h3><p>I interviewed elders and caregivers at Allen Senior Home, then changed the design in CAD.</p><p><a class="mp-go" href="#medi-pod">See the full project</a></p></li>
+        <li><h3>55 people helped me revise it</h3><p>I interviewed elders and caregivers at Allen Senior Home, then changed the design in CAD.</p><p><a class="mp-go" href="#medi-pod" aria-label="Learn more about the Medi-Pod project">Learn more</a></p></li>
       </ol>
     </div>
   </section>
@@ -940,7 +940,7 @@
       ],
       after: () => `<section><h2>Kirby Game</h2>
         <p>A merge-and-drop puzzle game I wrote from scratch in <strong>plain JavaScript and HTML canvas</strong>, with no game engine. Each part of the game is its own class: the physics world, the balls, the character types, scoring, input, particles and sound. Matching puffballs merge into bigger ones, all the way up to <strong>Poppy</strong>.</p>
-        <p class="game-links"><a href="kirby-game/">Play the game</a><a href="https://github.com/huanghannah123/puffball-drop" target="_blank" rel="noopener">View the code</a></p></section>`
+        <p class="game-links"><a href="kirby-game/" aria-label="Play Kirby Game">Play</a><a href="https://github.com/huanghannah123/puffball-drop" target="_blank" rel="noopener">View the code</a></p></section>`
     },
     "hyperbike": {
       desc: "A motorcycle I **built and rendered myself in Blender**, from the bare frame out to a glossy fairing.",
@@ -1092,7 +1092,7 @@
         <div class="pv-top">
           <a class="back" href="#work" data-home data-back>Back</a>
           <p class="pv-title" style="margin:0">${esc(p.title)}</p>
-          <div class="pv-ctrl">${p.play ? `<a class="btn solid" href="${esc(p.play)}">Play the game</a>` : ""}${slides.length > 1 ? `<span class="count" data-count></span><button class="linkbtn" type="button" data-prev aria-label="Previous picture">Previous</button><button class="linkbtn" type="button" data-next aria-label="Next picture">Next</button>` : ""}</div>
+          <div class="pv-ctrl">${p.play ? `<a class="btn solid" href="${esc(p.play)}" aria-label="Play Kirby Game">Play</a>` : ""}${slides.length > 1 ? `<span class="count" data-count></span><button class="linkbtn" type="button" data-prev aria-label="Previous picture">Previous</button><button class="linkbtn" type="button" data-next aria-label="Next picture">Next</button>` : ""}</div>
         </div>
         <div class="pv-stage" data-stage>${slides.length ? "" : `<div class="pv-type"><b>${esc(p.org || p.title)}</b><span>${esc((p.side && p.side.Tools || ""))}</span></div>`}</div>
         <div class="pv-bottom">
