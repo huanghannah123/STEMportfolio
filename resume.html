@@ -149,9 +149,12 @@
   .sheet img { width: 100%; }
   .sheet a { position: absolute; }
   .sheet a:hover { background: rgba(0,0,0,.08); }
+  /* Buttons shrink a little when pressed, then spring back */
+  .back { transition: transform .4s cubic-bezier(.3,1.9,.5,1); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .back:active:not(:disabled) { transform: scale(.9); transition: transform .09s ease-out; }
 </style>
 </head>
-<body>
+<body ontouchstart="">
 <header class="site-head">
   <div class="wrap">
     <a class="mark" href="./">Hannah Huang</a>

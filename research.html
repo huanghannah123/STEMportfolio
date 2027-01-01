@@ -184,17 +184,21 @@
   .p-bar a.back, .p-bar a.back:hover { color: #fff; text-decoration: none; }
   .end-back { margin: clamp(2.8rem, 6vw, 4.8rem) 0 0; }
   .g { border: 0; padding: 0; margin: 0; width: 100vw; height: 100vh; height: 100svh; max-width: none; max-height: none; background: var(--page); }
+  .g::backdrop { background: none; }
   .g-in { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
   .g-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .5rem clamp(1rem, 2.5vw, 1.6rem); }
   .g-top div { display: flex; align-items: center; gap: 1rem; }
   .g-top span { color: var(--muted); font-size: .9rem; }
   .g-top .step { font: inherit; background: none; border: 0; padding: .2rem 0; color: var(--ink); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-  .g-stage { min-height: 0; display: grid; place-items: center; padding: 0 clamp(.6rem, 2vw, 1.6rem); }
+  .g-stage { min-height: 0; overflow: hidden; display: grid; place-items: center; padding: 0 clamp(.6rem, 2vw, 1.6rem); }
   .g-stage img { max-height: calc(100svh - 7.5rem); width: auto; }
   .g-cap { margin: 0; padding: .7rem 1rem 1rem; text-align: center; color: var(--muted); font-size: .95rem; }
+  /* Buttons shrink a little when pressed, then spring back */
+  .back { transition: transform .4s cubic-bezier(.3,1.9,.5,1); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .back:active:not(:disabled) { transform: scale(.9); transition: transform .09s ease-out; }
 </style>
 </head>
-<body>
+<body ontouchstart="">
 
 <header class="site-head">
   <div class="wrap">
@@ -397,32 +401,42 @@
 <dialog class="g" id="g" aria-label="Graph viewer">
   <div class="g-in">
     <div class="g-top"><button class="back" type="button" id="g-back">Back</button><div><span id="g-count"></span><button class="step" type="button" id="g-prev">Previous</button><button class="step" type="button" id="g-next">Next</button></div></div>
-    <div class="g-stage" id="g-stage"><img id="g-img" alt=""></div>
+    <div class="g-stage" id="g-stage"></div>
     <p class="g-cap" id="g-cap"></p>
   </div>
 </dialog>
+<script src="ui-motion.js?v=1"></script>
 <script>
   // Graphs open full screen on this page, with a Back button, instead of in a new tab.
   (() => {
     const $ = id => document.getElementById(id), g = $("g"), figs = [...document.querySelectorAll("figure > a")];
+    const stage = UI.slider($("g-stage"));
     let i = 0;
-    const show = k => {
+    const show = (k, dir = 0) => {
       i = (k + figs.length) % figs.length;
-      $("g-img").src = figs[i].href; $("g-img").alt = figs[i].firstElementChild.alt;
+      stage.show(i, () => Object.assign(new Image(), { src: figs[i].href, alt: figs[i].firstElementChild.alt }), dir);
+      UI.preload([1, -1].map(d => figs[(i + d + figs.length) % figs.length].href));
       $("g-cap").textContent = figs[i].parentNode.querySelector("figcaption").textContent.replace(" Select any graph to open it full size.", "");
       $("g-count").textContent = `${i + 1} / ${figs.length}`;
     };
     figs.forEach((a, k) => a.addEventListener("click", e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault(); show(k); g.showModal(); history.pushState({ picture: true }, "");
+      e.preventDefault(); show(k); g.showModal(); UI.open(g, stage.el, a.firstElementChild, g.querySelectorAll(".g-top, .g-cap")); history.pushState({ picture: true }, "");
     }));
-    $("g-back").onclick = () => g.close();
-    $("g-prev").onclick = () => show(i - 1);
-    $("g-next").onclick = () => show(i + 1);
-    $("g-stage").onclick = e => { if (e.target === e.currentTarget) g.close(); };
-    g.addEventListener("keydown", e => { if (e.key === "ArrowLeft") show(i - 1); if (e.key === "ArrowRight") show(i + 1); });
+    const close = () => {
+      if (!g.open) return;
+      const pic = UI.leave(g, stage.el);
+      g.close();
+      UI.land(pic, figs[i].firstElementChild);
+    };
+    $("g-back").onclick = close;
+    $("g-prev").onclick = () => show(i - 1, -1);
+    $("g-next").onclick = () => show(i + 1, 1);
+    $("g-stage").onclick = e => { if (e.target === e.currentTarget) close(); };
+    g.addEventListener("cancel", e => { e.preventDefault(); close(); }); // the Escape key
+    g.addEventListener("keydown", e => { if (e.key === "ArrowLeft") show(i - 1, -1); if (e.key === "ArrowRight") show(i + 1, 1); });
     g.addEventListener("close", () => { if (history.state?.picture) history.back(); });
-    addEventListener("popstate", () => { if (g.open) g.close(); });
+    addEventListener("popstate", close);
   })();
 </script>
 </body>
